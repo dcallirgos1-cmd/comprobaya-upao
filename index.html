@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ComprobaYa | Cobro con Comprobante - Trujillo</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Librería real para generar archivos PDF en el navegador -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     body {
@@ -131,7 +133,7 @@
         </div>
       </div>
 
-      <!-- CAJA PARA INGRESAR EL CELULAR DEL CLIENTE Y ENVIAR POR TU WHATSAPP -->
+      <!-- CAJA PARA INGRESAR EL CELULAR DEL CLIENTE Y ENVIAR PDF -->
       <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3 mb-2.5">
         <label class="block text-[11px] font-extrabold text-emerald-900 mb-1">
           📱 Número de WhatsApp del cliente (9 dígitos):
@@ -143,18 +145,18 @@
       </div>
 
       <div class="grid grid-cols-2 gap-2">
-        <button onclick="launchWhatsAppReal()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 px-3 rounded-xl text-xs flex items-center justify-center gap-1.5 shadow">
-          <span>💬</span> Enviar WhatsApp
+        <button onclick="sendPdfToWhatsApp()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 px-3 rounded-xl text-xs flex items-center justify-center gap-1.5 shadow">
+          <span>📄</span> Enviar PDF WhatsApp
         </button>
-        <button onclick="switchToConsumerFromModal()" class="bg-amber-400 hover:bg-amber-500 text-[#0f2952] font-extrabold py-2.5 px-3 rounded-xl text-xs flex items-center justify-center gap-1.5 shadow">
-          <span>🎟️</span> Ver como Cliente
+        <button onclick="downloadPdfOnly()" class="bg-slate-800 hover:bg-slate-900 text-white font-bold py-2.5 px-3 rounded-xl text-xs flex items-center justify-center gap-1.5 shadow">
+          <span>⬇️</span> Descargar PDF
         </button>
       </div>
     </div>
   </div>
 
   <!-- TOAST NOTIFICACIÓN -->
-  <div id="toast" class="hidden fixed top-20 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-xl z-50 whitespace-nowrap">
+  <div id="toast" class="hidden fixed top-20 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-xl z-50 max-w-[90%] text-center">
   </div>
 </div>
 
@@ -194,7 +196,7 @@
     const t = document.getElementById('toast');
     t.textContent = msg;
     t.classList.remove('hidden');
-    setTimeout(() => t.classList.add('hidden'), 3000);
+    setTimeout(() => t.classList.add('hidden'), 4000);
   }
 
   function switchRole(role) {
@@ -277,14 +279,19 @@
     state.monthlyTotal += p.amount;
     state.annualTotal += p.amount;
 
+    const now = new Date();
+    const fechaStr = now.toLocaleDateString('es-PE') + ' ' + now.toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit' });
+
     const boletaData = {
       id: Date.now(),
       time: 'Ahora',
+      fechaCompleta: fechaStr,
       wallet: p.wallet,
       concept: p.concept,
       amount: p.amount,
       hasBoleta: true,
       serie,
+      cliente: p.amount > 700 ? `DNI: ${p.customerDni}` : 'Consumidor Final',
       validatedByClient: false
     };
 
@@ -295,7 +302,7 @@
     document.getElementById('modalSerie').textContent = `BOLETA ELECTRÓNICA ${serie}`;
     document.getElementById('modalConcepto').textContent = p.concept;
     document.getElementById('modalWallet').textContent = `${p.wallet} (Respaldado)`;
-    document.getElementById('modalCliente').textContent = p.amount > 700 ? `DNI: ${p.customerDni}` : 'Consumidor Final (Sin DNI)';
+    document.getElementById('modalCliente').textContent = boletaData.cliente;
     document.getElementById('modalMonto').textContent = `S/ ${p.amount.toFixed(2)}`;
 
     document.getElementById('waPhoneInput').value = '';
@@ -304,11 +311,91 @@
     render();
   }
 
-  function closeModal() {
-    document.getElementById('boletaModal').classList.add('hidden');
+  // GENERA UN ARCHIVO PDF REAL FORMATO TICKET SUNAT
+  function buildBoletaPdfFile(b) {
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({
+      orientation: 'portrait',
+      unit: 'mm',
+      format: [80, 145]
+    });
+
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(11);
+    doc.text('VERDURAS Y TUBERCULOS "DONA ROSA"', 40, 12, { align: 'center', maxWidth: 70 });
+
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(8);
+    doc.text('RUC: 10181459201 - Nuevo RUS Cat. 1', 40, 21, { align: 'center' });
+    doc.text('Puesto 142 - Mercado La Hermelinda', 40, 25, { align: 'center' });
+    doc.text('Trujillo, La Libertad - Peru', 40, 29, { align: 'center' });
+
+    doc.setLineDashPattern([1, 1], 0);
+    doc.line(5, 33, 75, 33);
+
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(10);
+    doc.text('BOLETA DE VENTA ELECTRONICA', 40, 39, { align: 'center' });
+    doc.text(b.serie, 40, 44, { align: 'center' });
+
+    doc.line(5, 48, 75, 48);
+
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(8);
+    doc.text(`Fecha: ${b.fechaCompleta || 'Hoy'}`, 6, 54);
+    doc.text(`Cliente: ${b.cliente || 'Consumidor Final'}`, 6, 59);
+    doc.text(`Medio Pago: ${b.wallet} (Verificado)`, 6, 64);
+
+    doc.line(5, 68, 75, 68);
+
+    doc.setFont('helvetica', 'bold');
+    doc.text('DESCRIPCION', 6, 73);
+    doc.text('IMPORTE', 74, 73, { align: 'right' });
+
+    doc.setFont('helvetica', 'normal');
+    doc.text(b.concept, 6, 79, { maxWidth: 48 });
+    doc.text(`S/ ${b.amount.toFixed(2)}`, 74, 79, { align: 'right' });
+
+    doc.line(5, 90, 75, 90);
+
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(11);
+    doc.text('TOTAL PAGADO:', 6, 97);
+    doc.text(`S/ ${b.amount.toFixed(2)}`, 74, 97, { align: 'right' });
+
+    doc.line(5, 102, 75, 102);
+
+    // Código QR simulado vectorial dentro del PDF
+    doc.setFillColor(20, 20, 20);
+    doc.rect(30, 106, 20, 20, 'S');
+    doc.rect(32, 108, 5, 5, 'F');
+    doc.rect(43, 108, 5, 5, 'F');
+    doc.rect(32, 119, 5, 5, 'F');
+    doc.rect(39, 115, 4, 4, 'F');
+    doc.rect(44, 120, 4, 4, 'F');
+
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(7);
+    doc.text('Representacion impresa de la Boleta Electronica', 40, 131, { align: 'center' });
+    doc.text('Valida en SUNAT y Sorteo Municipal Trujillo', 40, 135, { align: 'center' });
+    doc.text('Emitido con ComprobaYa - UPAO', 40, 139, { align: 'center' });
+
+    const fileName = `Boleta-${b.serie}.pdf`;
+    const pdfBlob = doc.output('blob');
+    const pdfFile = new File([pdfBlob], fileName, { type: 'application/pdf' });
+
+    return { doc, pdfFile, fileName };
   }
 
-  function launchWhatsAppReal() {
+  function downloadPdfOnly() {
+    const b = state.lastIssuedBoleta;
+    if (!b) return;
+    const { doc, fileName } = buildBoletaPdfFile(b);
+    doc.save(fileName);
+    showToast(`⬇️ PDF descargado: ${fileName}`);
+  }
+
+  async function sendPdfToWhatsApp() {
     const rawPhone = document.getElementById('waPhoneInput').value.replace(/\D/g, '');
     if (rawPhone.length !== 9) {
       showToast('⚠️ Ingresa el número celular de 9 dígitos del cliente');
@@ -317,27 +404,34 @@
     }
 
     const b = state.lastIssuedBoleta;
-    const mensaje =
-`*BOLETA DE VENTA ELECTRONICA - ComprobaYa*
-*Comercio:* Verduras y Tuberculos "Dona Rosa"
-*RUC:* 10181459201 (Nuevo RUS)
-*Comprobante:* ${b.serie}
-*Detalle:* ${b.concept}
-*Pago:* ${b.wallet}
-*Total Pagado:* S/ ${b.amount.toFixed(2)}
+    const { doc, pdfFile, fileName } = buildBoletaPdfFile(b);
 
-Valida tu boleta y participa en el Sorteo Municipal de Trujillo:
-${window.location.href}`;
+    // 1. En celulares (Android/iOS): comparte el archivo PDF real directo a WhatsApp
+    if (navigator.canShare && navigator.canShare({ files: [pdfFile] })) {
+      try {
+        await navigator.share({
+          files: [pdfFile],
+          title: `Boleta ${b.serie}`,
+          text: `Boleta Electronica ${b.serie} - Verduras Dona Rosa (S/ ${b.amount.toFixed(2)})`
+        });
+        closeModal();
+        return;
+      } catch (err) {
+        // Si el usuario cancela el menú compartir, continúa al flujo alternativo
+      }
+    }
 
-    const url = `https://wa.me/51${rawPhone}?text=${encodeURIComponent(mensaje)}`;
-    window.open(url, '_blank');
+    // 2. En computadora (Windows/Mac): descarga el PDF real y abre el chat del cliente en WhatsApp
+    doc.save(fileName);
+    const msg = `Hola, te adjunto tu Boleta Electronica ${b.serie} por S/ ${b.amount.toFixed(2)} de Verduras "Dona Rosa".`;
+    const waUrl = `https://wa.me/51${rawPhone}?text=${encodeURIComponent(msg)}`;
+    window.open(waUrl, '_blank');
     closeModal();
-    showToast('💬 Abriendo WhatsApp para autorizar el envío...');
+    showToast(`📄 PDF ${fileName} descargado. Arrástralo al chat de WhatsApp.`);
   }
 
-  function switchToConsumerFromModal() {
-    closeModal();
-    switchRole('consumer');
+  function closeModal() {
+    document.getElementById('boletaModal').classList.add('hidden');
   }
 
   function reconcileSingle(id) {
@@ -446,7 +540,7 @@ ${window.location.href}`;
           </div>
           <div class="flex justify-between items-center text-xs mt-1">
             <span class="text-slate-500">Comprobante (D. Leg. 937):</span>
-            <span class="font-bold text-[#1e40af]">Boleta Electrónica</span>
+            <span class="font-bold text-[#1e40af]">Boleta Electrónica (PDF)</span>
           </div>
         </div>
 
