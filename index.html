@@ -26,9 +26,7 @@
   </style>
 </head>
 <body class="antialiased text-slate-800">
-
 <div class="phone-frame" id="app">
-
   <!-- ========================================================= -->
   <!-- 1. PANTALLA PRINCIPAL DE ACCESO (LOCK SCREEN INICIAL)     -->
   <!-- ========================================================= -->
@@ -44,7 +42,6 @@
       <h1 class="text-2xl font-extrabold tracking-tight">ComprobaYa</h1>
       <p class="text-xs text-blue-200 mt-1">Puesto 142 • Mercado La Hermelinda</p>
     </div>
-
     <!-- TARJETA CENTRAL DE SELECCIÓN DE USUARIO -->
     <div class="bg-white text-slate-800 rounded-3xl p-5 shadow-2xl my-6">
       <h2 class="text-sm font-extrabold text-[#0f2952] text-center uppercase tracking-wider mb-1">
@@ -53,7 +50,6 @@
       <p class="text-xs text-slate-500 text-center mb-4">
         Selecciona tu perfil para continuar
       </p>
-
       <!-- PASO A: ELEGIR USUARIO -->
       <div class="grid grid-cols-2 gap-2.5 mb-4">
         <button type="button" onclick="selectLoginUser('owner')" id="loginCardOwner"
@@ -62,7 +58,6 @@
           <span class="block text-sm font-extrabold text-slate-900">Doña Rosa</span>
           <span class="block text-[11px] font-bold text-amber-800 mt-0.5">Dueña (Total)</span>
         </button>
-
         <button type="button" onclick="selectLoginUser('assistant')" id="loginCardAssistant"
           class="p-3.5 rounded-2xl border-2 border-slate-200 bg-slate-50 hover:bg-slate-100 text-center transition">
           <span class="block text-2xl mb-1">👩‍💼</span>
@@ -70,7 +65,6 @@
           <span class="block text-[11px] font-bold text-slate-500 mt-0.5">Ayudante (Caja)</span>
         </button>
       </div>
-
       <!-- PASO B: INGRESAR PIN -->
       <div class="mb-3">
         <label id="loginPinLabel" class="block text-xs font-bold text-slate-600 text-center mb-2">
@@ -80,16 +74,13 @@
           onkeydown="if(event.key==='Enter') handleLoginSubmit()"
           class="w-full text-center tracking-[0.7em] text-2xl font-extrabold py-3 px-4 rounded-2xl border-2 border-slate-300 focus:border-[#1e40af] focus:outline-none bg-slate-50" />
       </div>
-
       <p id="loginErrorMsg" class="hidden text-xs font-bold text-rose-600 text-center mb-3">
         ❌ PIN incorrecto. Verifica tu clave e intenta de nuevo.
       </p>
-
       <button onclick="handleLoginSubmit()"
         class="w-full bg-gradient-to-r from-[#0f2952] to-[#1e40af] hover:from-blue-950 hover:to-blue-800 text-white font-extrabold py-3.5 rounded-2xl text-sm shadow-lg transition active:scale-[0.99]">
         Ingresar al Puesto →
       </button>
-
       <!-- SEPARADOR PARA CLIENTES -->
       <div class="relative my-4">
         <div class="absolute inset-0 flex items-center">
@@ -99,13 +90,11 @@
           <span class="bg-white px-2 text-slate-400 font-semibold">¿Eres comprador del mercado?</span>
         </div>
       </div>
-
       <button onclick="enterAsConsumer()"
         class="w-full bg-amber-400 hover:bg-amber-500 text-[#0f2952] font-extrabold py-3 rounded-2xl text-xs shadow-xs transition flex items-center justify-center gap-1.5">
         <span>🎟️</span> Entrar como Cliente (Validar Boleta y Sorteo)
       </button>
     </div>
-
     <p class="text-[11px] text-blue-200/80 text-center pb-2">
       Sistema protegido • Cumplimiento tributario Nuevo RUS (D. Leg. 937)
     </p>
@@ -130,13 +119,11 @@
             <p class="text-[11px] text-blue-200 mt-0.5" id="headerSubtitle">Puesto 142 • Mercado La Hermelinda</p>
           </div>
         </div>
-
         <!-- BOTÓN CERRAR SESIÓN / VOLVER A PANTALLA DE USUARIOS -->
         <button onclick="logoutToHome()" class="bg-rose-500/20 hover:bg-rose-500/30 border border-rose-300/40 text-white text-[11px] font-extrabold px-2.5 py-1.5 rounded-xl flex items-center gap-1 transition">
           <span>🔒</span> Salir
         </button>
       </div>
-
       <!-- BARRA DE SESIÓN ACTIVA -->
       <div id="staffBar" class="bg-blue-950/70 border border-blue-400/25 px-3 py-1.5 rounded-xl flex items-center justify-between">
         <div class="flex items-center gap-2 text-[11px]" id="activeStaffLabel">
@@ -144,17 +131,17 @@
         <span id="badgeCumple" class="text-emerald-300 text-[10px] font-bold">★ Comercio que Cumple</span>
       </div>
     </header>
-
     <!-- CONTENIDO DINÁMICO -->
     <main class="flex-1 overflow-y-auto pb-24 px-4 pt-4 space-y-4" id="mainContent">
     </main>
-
     <!-- NAVEGACIÓN INFERIOR (COMERCIANTE) -->
     <nav id="merchantNav" class="bg-white border-t border-slate-200 px-2 py-2 fixed bottom-0 w-full max-w-[430px] grid grid-cols-4 gap-1 z-30 shadow-lg">
     </nav>
   </div>
 
-  <!-- MODAL DE BOLETA EMITIDA -->
+  <!-- ========================================================= -->
+  <!-- MODAL DE BOLETA EMITIDA (ADAPTADO A LA GUÍA VISUAL)       -->
+  <!-- ========================================================= -->
   <div id="boletaModal" class="hidden fixed inset-0 bg-slate-900/70 backdrop-blur-xs z-50 flex items-center justify-center p-4 overflow-y-auto">
     <div class="bg-white rounded-3xl max-w-sm w-full p-5 shadow-2xl border border-slate-100 my-auto">
       <div class="flex justify-between items-start mb-2">
@@ -164,42 +151,67 @@
         <button onclick="closeModal()" class="text-slate-400 hover:text-slate-700 font-bold text-lg leading-none">✕</button>
       </div>
 
-      <div class="border-2 border-dashed border-slate-200 rounded-2xl p-3.5 my-3 bg-slate-50 text-center">
-        <p class="text-xs font-extrabold text-slate-800 uppercase">Verduras y Tubérculos "Doña Rosa"</p>
-        <p class="text-[11px] text-slate-500">RUC: 10181459201 • Nuevo RUS Cat. 1</p>
-        <p class="text-[11px] text-slate-500 mb-2">Mercado La Hermelinda - Trujillo</p>
-        <div class="bg-white py-1 px-3 rounded-lg border border-slate-200 inline-block mb-2">
-          <p class="text-xs font-extrabold text-[#1e40af]" id="modalSerie">BOLETA ELECTRÓNICA EB01-000148</p>
+      <!-- TICKET VISUAL ADAPTADO AL FORMATO DE LA IMAGEN GUÍA -->
+      <div class="rounded-xl p-4 my-3 bg-[#f8f6f0] text-slate-900 border border-slate-300 shadow-inner">
+        <!-- Encabezado del negocio -->
+        <div class="text-center">
+          <p class="text-sm font-extrabold uppercase tracking-tight text-slate-900">Verduras y Tubérculos "Doña Rosa"</p>
+          <p class="text-[11px] text-slate-700 mt-0.5">Puesto 142 - Mercado La Hermelinda, Trujillo</p>
+          <p class="text-xs font-extrabold text-slate-900 mt-0.5">RUC 10181459201</p>
         </div>
-        <div class="text-left text-xs space-y-1 border-t border-slate-200 pt-2 mt-1">
-          <div class="flex justify-between">
-            <span class="text-slate-500">Detalle:</span>
-            <span class="font-bold text-slate-800" id="modalConcepto">Papa y cebolla</span>
+
+        <!-- Recuadro redondeado con Serie -->
+        <div class="border-[1.5px] border-slate-800 rounded-lg py-1.5 px-3 my-2.5 text-center">
+          <p class="text-[11px] font-extrabold tracking-wide text-slate-900">BOLETA DE VENTA ELECTRÓNICA</p>
+          <p class="text-sm font-extrabold text-slate-900" id="modalSerie">EB01-000148</p>
+        </div>
+
+        <!-- Datos de Fecha y Cliente -->
+        <div class="text-left text-[11px] space-y-0.5 text-slate-800 mb-2">
+          <p>Fecha: <span id="modalFecha">Hoy</span></p>
+          <p>Cliente: <span id="modalCliente">Consumidor Final</span></p>
+          <p>DNI: <span id="modalDni">--------</span></p>
+        </div>
+
+        <!-- Tabla de productos -->
+        <div class="border-t border-dashed border-slate-500 pt-2 text-[11px]">
+          <div class="flex justify-between font-extrabold text-slate-900 mb-1">
+            <span>CANT DESCRIPCIÓN</span>
+            <span>IMPORTE</span>
           </div>
-          <div class="flex justify-between">
-            <span class="text-slate-500">Medio de pago:</span>
-            <span class="font-bold text-purple-700" id="modalWallet">Yape (Cobro verificado)</span>
-          </div>
-          <div class="flex justify-between">
-            <span class="text-slate-500">Cliente:</span>
-            <span class="font-bold text-slate-800" id="modalCliente">Consumidor Final</span>
-          </div>
-          <div class="flex justify-between">
-            <span class="text-slate-500">Atendido por:</span>
-            <span class="font-bold text-[#0f2952]" id="modalSeller">Doña Rosa (Dueña)</span>
-          </div>
-          <div class="flex justify-between text-sm pt-1 border-t border-slate-200">
-            <span class="font-bold text-slate-700">TOTAL PAGADO:</span>
-            <span class="font-extrabold text-emerald-700" id="modalMonto">S/ 18.50</span>
+          <div class="flex justify-between items-start text-slate-800">
+            <span class="pr-2" id="modalConcepto">1 UND Papa y cebolla</span>
+            <span class="font-medium shrink-0" id="modalSubtotalItem">18.50</span>
           </div>
         </div>
 
-        <!-- QR REAL ESCANEABLE CON CÁMARA -->
-        <div class="mt-2.5 flex flex-col items-center">
-          <div class="w-24 h-24 bg-white p-1.5 rounded-xl border border-slate-200 shadow-xs flex items-center justify-center">
+        <!-- Totales y régimen Nuevo RUS -->
+        <div class="border-t border-dashed border-slate-500 pt-2 mt-2.5 text-[11px] space-y-1">
+          <div class="flex justify-between text-slate-700">
+            <span>Op. inafecta (Nuevo RUS)</span>
+            <span id="modalOpInafecta">S/ 18.50</span>
+          </div>
+          <div class="flex justify-between text-[10px] text-slate-600">
+            <span id="modalWallet">Medio: Yape (Verificado)</span>
+            <span id="modalSeller">Atendió: Doña Rosa</span>
+          </div>
+          <div class="flex justify-between items-center text-base font-extrabold text-slate-900 pt-1">
+            <span>TOTAL</span>
+            <span id="modalMonto">S/ 18.50</span>
+          </div>
+        </div>
+
+        <!-- QR Real Escaneable + Pie SUNAT -->
+        <div class="mt-3 flex flex-col items-center">
+          <div class="w-24 h-24 bg-white p-1 border border-slate-200 flex items-center justify-center">
             <img id="modalQrImage" alt="QR Oficial SUNAT" class="w-full h-full object-contain" />
           </div>
-          <span class="text-[10px] text-slate-500 font-semibold mt-1">Escanea con tu cámara para ver datos SUNAT</span>
+          <p class="text-[10px] text-slate-700 text-center leading-tight mt-2">
+            Representación impresa de la<br>boleta de venta electrónica
+          </p>
+          <p class="text-[10px] font-semibold text-slate-800 text-center mt-1">
+            Consúltala en www.sunat.gob.pe
+          </p>
         </div>
       </div>
 
@@ -224,7 +236,6 @@
     owner: '1234',
     assistant: '0000'
   };
-
   const state = {
     isAuthenticated: false,
     role: 'merchant', // 'merchant' | 'consumer'
@@ -278,7 +289,6 @@
     const lbl = document.getElementById('loginPinLabel');
     document.getElementById('loginErrorMsg').classList.add('hidden');
     document.getElementById('loginPinInput').value = '';
-
     if (user === 'owner') {
       cardO.className = 'p-3.5 rounded-2xl border-2 border-amber-400 bg-amber-50/80 text-center transition shadow-xs';
       cardA.className = 'p-3.5 rounded-2xl border-2 border-slate-200 bg-slate-50 hover:bg-slate-100 text-center transition';
@@ -294,19 +304,16 @@
   function handleLoginSubmit() {
     const enteredPin = document.getElementById('loginPinInput').value.trim();
     const user = state.selectedLoginUser;
-
     if (enteredPin === STAFF_PINS[user]) {
       state.isAuthenticated = true;
       state.role = 'merchant';
       state.staffRole = user;
       state.merchantTab = 'cobrar';
-
       document.getElementById('loginScreen').classList.add('hidden');
       document.getElementById('mainAppShell').classList.remove('hidden');
       document.getElementById('merchantNav').classList.remove('hidden');
       document.getElementById('staffBar').classList.remove('hidden');
       document.getElementById('headerSubtitle').textContent = 'Puesto 142 • Mercado La Hermelinda';
-
       updateStaffHeaderUI();
       showToast(user === 'owner'
         ? '🔓 Bienvenida, Doña Rosa (Control Total)'
@@ -322,13 +329,11 @@
   function enterAsConsumer() {
     state.isAuthenticated = true;
     state.role = 'consumer';
-
     document.getElementById('loginScreen').classList.add('hidden');
     document.getElementById('mainAppShell').classList.remove('hidden');
     document.getElementById('merchantNav').classList.add('hidden');
     document.getElementById('staffBar').classList.add('hidden');
     document.getElementById('headerSubtitle').textContent = 'Vecino Trujillo • Sorteo Municipal';
-
     render();
   }
 
@@ -361,9 +366,7 @@
     const docTipoCliente = b.dniCliente ? '1' : '0';
     const docNumCliente = b.dniCliente || '00000000';
     const fechaIso = new Date().toISOString().split('T')[0];
-
     const sunatPayload = `10181459201|03|${seriePart}|${corrPart}|0.00|${b.amount.toFixed(2)}|${fechaIso}|${docTipoCliente}|${docNumCliente}|`;
-
     const qr = new QRious({
       value: sunatPayload,
       size: 240,
@@ -384,7 +387,6 @@
   function renderNavBar() {
     const nav = document.getElementById('merchantNav');
     const isOwner = state.staffRole === 'owner';
-
     if (isOwner) {
       nav.className = 'bg-white border-t border-slate-200 px-2 py-2 fixed bottom-0 w-full max-w-[430px] grid grid-cols-4 gap-1 z-30 shadow-lg';
       nav.innerHTML = `
@@ -437,7 +439,6 @@
     const amountInput = document.getElementById('customAmountInput');
     const conceptInput = document.getElementById('customConceptInput');
     const walletInput = document.getElementById('customWalletInput');
-
     const val = parseFloat(amountInput.value);
     if (isNaN(val) || val <= 0) {
       showToast('⚠️ Ingresa un monto válido mayor a S/ 0.00');
@@ -445,7 +446,6 @@
     }
     const concept = conceptInput.value.trim() || 'Venta de productos del puesto';
     const wallet = walletInput.value;
-
     simulateIncoming(wallet, val, concept);
   }
 
@@ -459,15 +459,12 @@
       showToast('⚠️ Ventas > S/ 700 requieren DNI de 8 dígitos (R.S. 007-99/SUNAT)');
       return;
     }
-
     const serie = `EB01-000${state.correlativo++}`;
     state.monthlyTotal += p.amount;
     state.annualTotal += p.amount;
-
     const now = new Date();
     const fechaStr = now.toLocaleDateString('es-PE') + ' ' + now.toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit' });
     const sellerName = getCurrentSellerName();
-
     const boletaData = {
       id: Date.now(),
       time: 'Ahora',
@@ -479,32 +476,26 @@
       serie,
       seller: sellerName,
       dniCliente: p.amount > 700 ? p.customerDni : '',
-      cliente: p.amount > 700 ? `DNI: ${p.customerDni}` : 'Consumidor Final',
+      cliente: p.amount > 700 ? 'Cliente Identificado' : 'Consumidor Final',
       validatedByClient: false
     };
-
     boletaData.qrDataUrl = generateRealQrDataUrl(boletaData);
     state.lastIssuedBoleta = boletaData;
     state.transactions.unshift(boletaData);
 
+    // Actualizar Modal con el nuevo formato de la imagen guía
     document.getElementById('emitTime').textContent = (Math.random() * (2.6 - 1.5) + 1.5).toFixed(1);
-    document.getElementById('modalSerie').textContent = `BOLETA ELECTRÓNICA ${serie}`;
-    document.getElementById('modalConcepto').textContent = p.concept;
-
-    const modalWalletEl = document.getElementById('modalWallet');
-    if (p.wallet === 'Efectivo') {
-      modalWalletEl.textContent = 'Efectivo (Pago al contado)';
-      modalWalletEl.className = 'font-bold text-emerald-700';
-    } else {
-      modalWalletEl.textContent = `${p.wallet} (Cobro verificado)`;
-      modalWalletEl.className = 'font-bold text-purple-700';
-    }
-
+    document.getElementById('modalSerie').textContent = serie;
+    document.getElementById('modalFecha').textContent = fechaStr;
     document.getElementById('modalCliente').textContent = boletaData.cliente;
-    document.getElementById('modalSeller').textContent = `${sellerName} (${state.staffRole === 'owner' ? 'Dueña' : 'Ayudante'})`;
+    document.getElementById('modalDni').textContent = boletaData.dniCliente || '--------';
+    document.getElementById('modalConcepto').textContent = `1 UND ${p.concept}`;
+    document.getElementById('modalSubtotalItem').textContent = p.amount.toFixed(2);
+    document.getElementById('modalOpInafecta').textContent = `S/ ${p.amount.toFixed(2)}`;
+    document.getElementById('modalWallet').textContent = `Medio: ${p.wallet}`;
+    document.getElementById('modalSeller').textContent = `Atendió: ${sellerName}`;
     document.getElementById('modalMonto').textContent = `S/ ${p.amount.toFixed(2)}`;
     document.getElementById('modalQrImage').src = boletaData.qrDataUrl;
-
     document.getElementById('boletaModal').classList.remove('hidden');
     render();
   }
@@ -514,69 +505,94 @@
     const doc = new jsPDF({
       orientation: 'portrait',
       unit: 'mm',
-      format: [80, 155]
+      format: [80, 152]
     });
 
+    // Fondo ligeramente cálido tipo ticket (como en la imagen guía)
+    doc.setFillColor(248, 246, 240);
+    doc.rect(0, 0, 80, 152, 'F');
+    doc.setTextColor(25, 25, 25);
+
+    // 1. ENCABEZADO DEL NEGOCIO
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(11);
-    doc.text('VERDURAS Y TUBERCULOS "DONA ROSA"', 40, 12, { align: 'center', maxWidth: 70 });
+    doc.text('VERDURAS Y TUBÉRCULOS "DOÑA ROSA"', 40, 11, { align: 'center', maxWidth: 72 });
 
     doc.setFont('helvetica', 'normal');
-    doc.setFontSize(8);
-    doc.text('RUC: 10181459201 - Nuevo RUS Cat. 1', 40, 21, { align: 'center' });
-    doc.text('Puesto 142 - Mercado La Hermelinda', 40, 25, { align: 'center' });
-    doc.text('Trujillo, La Libertad - Peru', 40, 29, { align: 'center' });
-
-    doc.setLineDashPattern([1, 1], 0);
-    doc.line(5, 33, 75, 33);
+    doc.setFontSize(8.5);
+    doc.text('Puesto 142 - Mercado La Hermelinda, Trujillo', 40, 20, { align: 'center' });
 
     doc.setFont('helvetica', 'bold');
-    doc.setFontSize(10);
-    doc.text('BOLETA DE VENTA ELECTRONICA', 40, 39, { align: 'center' });
-    doc.text(b.serie, 40, 44, { align: 'center' });
+    doc.setFontSize(9.5);
+    doc.text('RUC 10181459201', 40, 25.5, { align: 'center' });
 
-    doc.line(5, 48, 75, 48);
+    // 2. RECUADRO REDONDEADO PARA SERIE DE BOLETA
+    doc.setDrawColor(40, 40, 40);
+    doc.setLineWidth(0.4);
+    doc.roundedRect(8, 29, 64, 14, 2, 2, 'S');
+
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(9);
+    doc.text('BOLETA DE VENTA ELECTRÓNICA', 40, 34.5, { align: 'center' });
+    doc.setFontSize(10.5);
+    doc.text(b.serie, 40, 40.5, { align: 'center' });
+
+    // 3. DATOS DE FECHA Y CLIENTE
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(8.5);
+    doc.text(`Fecha: ${b.fechaCompleta || 'Hoy'}`, 7, 50);
+
+    const nombreCliente = b.dniCliente ? 'Cliente Identificado' : 'Consumidor Final';
+    doc.text(`Cliente: ${nombreCliente}`, 7, 55.5);
+    doc.text(`DNI: ${b.dniCliente || '--------'}`, 7, 61);
+
+    // Línea punteada separadora
+    doc.setLineDashPattern([1.2, 1.2], 0);
+    doc.setLineWidth(0.35);
+    doc.line(7, 65.5, 73, 65.5);
+
+    // 4. TABLA DE PRODUCTOS (CANT DESCRIPCIÓN / IMPORTE)
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(8.5);
+    doc.text('CANT DESCRIPCIÓN', 7, 71);
+    doc.text('IMPORTE', 73, 71, { align: 'right' });
 
     doc.setFont('helvetica', 'normal');
-    doc.setFontSize(8);
-    doc.text(`Fecha: ${b.fechaCompleta || 'Hoy'}`, 6, 54);
-    doc.text(`Cliente: ${b.cliente || 'Consumidor Final'}`, 6, 59);
-    const medioTexto = b.wallet === 'Efectivo' ? 'Efectivo (Contado)' : `${b.wallet} (Verificado)`;
-    doc.text(`Medio Pago: ${medioTexto}`, 6, 64);
-    doc.text(`Atendido por: ${b.seller || 'Dona Rosa'}`, 6, 69);
+    doc.setFontSize(8.5);
+    const descripcionConUnidad = `1 UND ${b.concept}`;
+    doc.text(descripcionConUnidad, 7, 77, { maxWidth: 48 });
+    doc.text(`${b.amount.toFixed(2)}`, 73, 77, { align: 'right' });
 
-    doc.line(5, 73, 75, 73);
+    // Línea punteada separadora
+    doc.line(7, 90, 73, 90);
 
-    doc.setFont('helvetica', 'bold');
-    doc.text('DESCRIPCION', 6, 78);
-    doc.text('IMPORTE', 74, 78, { align: 'right' });
-
+    // 5. SUBTOTALES (ADAPTADO A NUEVO RUS) Y TOTAL
     doc.setFont('helvetica', 'normal');
-    doc.text(b.concept, 6, 84, { maxWidth: 48 });
-    doc.text(`S/ ${b.amount.toFixed(2)}`, 74, 84, { align: 'right' });
+    doc.setFontSize(8.5);
+    doc.text('Op. inafecta (Nuevo RUS)', 7, 95.5);
+    doc.text(`S/ ${b.amount.toFixed(2)}`, 73, 95.5, { align: 'right' });
 
-    doc.line(5, 95, 75, 95);
+    doc.setFontSize(7.5);
+    doc.text(`Medio: ${b.wallet} • Atendió: ${b.seller || 'Doña Rosa'}`, 7, 100.5);
 
     doc.setFont('helvetica', 'bold');
-    doc.setFontSize(11);
-    doc.text('TOTAL PAGADO:', 6, 102);
-    doc.text(`S/ ${b.amount.toFixed(2)}`, 74, 102, { align: 'right' });
+    doc.setFontSize(12);
+    doc.text('TOTAL', 7, 108.5);
+    doc.text(`S/ ${b.amount.toFixed(2)}`, 73, 108.5, { align: 'right' });
 
-    doc.line(5, 107, 75, 107);
-
+    // 6. CÓDIGO QR Y PIE DE PÁGINA OFICIAL
     const qrImg = b.qrDataUrl || generateRealQrDataUrl(b);
-    doc.addImage(qrImg, 'PNG', 27, 110, 26, 26);
+    doc.addImage(qrImg, 'PNG', 27, 113, 26, 26);
 
     doc.setFont('helvetica', 'normal');
-    doc.setFontSize(7);
-    doc.text('Representacion impresa de la Boleta Electronica', 40, 141, { align: 'center' });
-    doc.text('QR Oficial SUNAT y Sorteo Municipal Trujillo', 40, 145, { align: 'center' });
-    doc.text('Emitido con ComprobaYa - UPAO', 40, 149, { align: 'center' });
+    doc.setFontSize(7.5);
+    doc.text('Representación impresa de la', 40, 143, { align: 'center' });
+    doc.text('boleta de venta electrónica', 40, 146.5, { align: 'center' });
+    doc.text('Consúltala en www.sunat.gob.pe', 40, 150.5, { align: 'center' });
 
     const fileName = `Boleta-${b.serie}.pdf`;
     const pdfBlob = doc.output('blob');
     const pdfFile = new File([pdfBlob], fileName, { type: 'application/pdf' });
-
     return { doc, pdfFile, fileName };
   }
 
@@ -592,7 +608,6 @@
     const b = state.lastIssuedBoleta;
     if (!b) return;
     const { doc, pdfFile, fileName } = buildBoletaPdfFile(b);
-
     if (navigator.canShare && navigator.canShare({ files: [pdfFile] })) {
       try {
         await navigator.share({
@@ -605,7 +620,6 @@
         return;
       }
     }
-
     doc.save(fileName);
     window.open('https://web.whatsapp.com/', '_blank');
     closeModal();
@@ -636,19 +650,15 @@
     }
     const idx = state.transactions.findIndex(t => t.id === id);
     if (idx === -1) return;
-
     const tx = state.transactions[idx];
     const oldSerie = tx.serie;
-
     if (!confirm(`¿Anular solo la boleta ${oldSerie} (S/ ${tx.amount.toFixed(2)})? El cobro quedará pendiente para re-emitir.`)) {
       return;
     }
-
     if (tx.hasBoleta) {
       state.monthlyTotal = Math.max(0, state.monthlyTotal - tx.amount);
       state.annualTotal = Math.max(0, state.annualTotal - tx.amount);
     }
-
     tx.hasBoleta = false;
     tx.serie = null;
     tx.validatedByClient = false;
@@ -663,19 +673,15 @@
     }
     const idx = state.transactions.findIndex(t => t.id === id);
     if (idx === -1) return;
-
     const tx = state.transactions[idx];
     const label = tx.hasBoleta ? `la venta y su boleta ${tx.serie}` : `la venta "${tx.concept}"`;
-
     if (!confirm(`¿Seguro que deseas eliminar ${label} por S/ ${tx.amount.toFixed(2)}?`)) {
       return;
     }
-
     if (tx.hasBoleta) {
       state.monthlyTotal = Math.max(0, state.monthlyTotal - tx.amount);
       state.annualTotal = Math.max(0, state.annualTotal - tx.amount);
     }
-
     state.transactions.splice(idx, 1);
     showToast(`🗑️ Venta de S/ ${tx.amount.toFixed(2)} eliminada por completo.`);
     render();
@@ -732,13 +738,11 @@
 
   function render() {
     if (!state.isAuthenticated) return;
-
     const main = document.getElementById('mainContent');
     if (state.role === 'consumer') {
       main.innerHTML = renderConsumerView();
       return;
     }
-
     renderNavBar();
     if (state.merchantTab === 'cobrar') main.innerHTML = renderCobrarTab();
     if (state.merchantTab === 'semaforo') main.innerHTML = renderSemaforoTab();
@@ -753,7 +757,6 @@
     const rate = getComplianceRate();
     const isCash = p.wallet === 'Efectivo';
     const isOwner = state.staffRole === 'owner';
-
     return `
       ${isOwner ? `
         <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-xs flex items-center justify-between">
@@ -777,7 +780,6 @@
           </div>
         </div>
       `}
-
       <div class="bg-white rounded-3xl p-4 border-2 ${isCash ? 'border-emerald-500/30' : 'border-blue-500/30'} shadow-md relative overflow-hidden">
         <div class="flex items-center justify-between mb-3">
           <div class="flex items-center gap-2">
@@ -793,7 +795,6 @@
             ${p.wallet} • ${p.time}
           </span>
         </div>
-
         <div class="bg-slate-50 rounded-2xl p-3.5 mb-3 border border-slate-100">
           <div class="flex justify-between items-center mb-1">
             <span class="text-xs text-slate-500 font-medium">${isCash ? 'Monto cobrado' : 'Monto recibido'}</span>
@@ -808,7 +809,6 @@
             <span class="font-bold text-[#0f2952]">${getCurrentSellerName()} (${isOwner ? 'Dueña' : 'Ayudante'})</span>
           </div>
         </div>
-
         ${isMandatory ? `
           <div class="bg-amber-50 border border-amber-200 rounded-xl p-2.5 mb-3 flex items-start gap-2">
             <span class="text-sm">⚖️</span>
@@ -824,7 +824,6 @@
             </p>
           </div>
         `}
-
         ${needsDni ? `
           <div class="mb-3 bg-rose-50 border border-rose-200 rounded-xl p-3">
             <label class="block text-[11px] font-extrabold text-rose-800 mb-1">
@@ -833,13 +832,11 @@
             <input type="text" maxlength="8" oninput="updateDni(this.value)" value="${p.customerDni}" placeholder="Ej. 45891234" class="w-full px-3 py-2 rounded-lg border border-rose-300 text-sm font-bold bg-white focus:outline-none">
           </div>
         ` : ''}
-
         <button onclick="emitOneTouchBoleta()" class="w-full bg-gradient-to-r from-emerald-600 to-emerald-500 hover:from-emerald-700 hover:to-emerald-600 text-white font-extrabold py-3.5 px-4 rounded-2xl shadow-lg shadow-emerald-600/20 flex items-center justify-center gap-2 transition active:scale-[0.99]">
           <span class="text-lg">⚡</span>
           <span>Emitir Boleta en 1 Toque (Sin papel)</span>
         </button>
       </div>
-
       <!-- FORMULARIO LIMPIO PARA REGISTRAR NUEVO COBRO -->
       <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-xs space-y-2.5">
         <p class="text-[11px] font-extrabold text-slate-600 uppercase tracking-wider">➕ Registrar nuevo cobro o venta:</p>
@@ -858,7 +855,6 @@
           </button>
         </div>
       </div>
-
       <div>
         <div class="flex justify-between items-center mb-2">
           <h2 class="text-xs font-extrabold text-slate-700 uppercase">Últimas ventas registradas</h2>
@@ -913,7 +909,6 @@
     let statusDesc = 'Tus ventas acumuladas del mes (digitales + efectivo) están dentro del límite de S/ 5,000.';
     let catLabel = 'Categoría 1';
     let quota = 'S/ 20.00';
-
     if (m > 4200 && m <= 5000) {
       statusColor = 'amber';
       statusTitle = 'ALERTA PREVENTIVA • Cerca al tope Cat. 1';
@@ -931,16 +926,13 @@
       catLabel = 'Excede NRUS';
       quota = 'Evaluar RER';
     }
-
     const pct = Math.min(100, Math.round((m / 8000) * 100));
-
     return `
       <div class="bg-white rounded-3xl p-4 border border-slate-200 shadow-xs space-y-4">
         <div>
           <h2 class="text-base font-extrabold text-[#0f2952]">🚦 Semáforo del Nuevo RUS</h2>
           <p class="text-xs text-slate-500">Control automático de ingresos digitales y en efectivo (D. Leg. N.° 937).</p>
         </div>
-
         <div class="rounded-2xl p-4 border ${
           statusColor === 'emerald' ? 'bg-emerald-50 border-emerald-200 text-emerald-900' :
           statusColor === 'amber' ? 'bg-amber-50 border-amber-200 text-amber-900' :
@@ -955,7 +947,6 @@
           </div>
           <p class="text-xs leading-relaxed opacity-90">${statusDesc}</p>
         </div>
-
         <div>
           <div class="flex justify-between text-xs font-bold mb-1">
             <span>Acumulado del mes: S/ ${m.toFixed(2)}</span>
@@ -973,7 +964,6 @@
             <span class="text-rose-600">▲ S/ 8,000 (Cat. 2)</span>
           </div>
         </div>
-
         <div class="grid grid-cols-2 gap-2.5">
           <div class="bg-slate-50 p-3 rounded-2xl border border-slate-200/70">
             <p class="text-[10px] font-bold text-slate-400 uppercase">Tu Categoría Actual</p>
@@ -986,7 +976,6 @@
             <p class="text-xs text-slate-500">Límite: S/ 96,000</p>
           </div>
         </div>
-
         <div class="bg-blue-50/70 border border-blue-200 rounded-2xl p-3">
           <label class="block text-[11px] font-extrabold text-[#0f2952] mb-1">
             🎛️ Simular ingresos mensuales (Demo exposición):
@@ -1000,14 +989,12 @@
   function renderConciliarTab() {
     const rate = getComplianceRate();
     const pendingCount = state.transactions.filter(t => !t.hasBoleta).length;
-
     const rosaTotal = state.transactions
       .filter(t => t.seller === 'Doña Rosa')
       .reduce((acc, t) => acc + t.amount, 0);
     const sofiaTotal = state.transactions
       .filter(t => t.seller === 'Sofía')
       .reduce((acc, t) => acc + t.amount, 0);
-
     return `
       <div class="bg-white rounded-3xl p-4 border border-slate-200 shadow-xs space-y-3">
         <div class="flex justify-between items-start">
@@ -1017,7 +1004,6 @@
           </div>
           <span class="bg-emerald-100 text-emerald-800 text-xs font-extrabold px-2.5 py-1 rounded-full">${rate}% QR cubierto</span>
         </div>
-
         <!-- RESUMEN DE VENTAS POR VENDEDORA -->
         <div class="grid grid-cols-2 gap-2 pt-1">
           <div class="bg-amber-50/80 border border-amber-200 rounded-2xl p-2.5">
@@ -1031,7 +1017,6 @@
             <p class="text-[10px] text-cyan-800">${state.transactions.filter(t => t.seller === 'Sofía').length} operaciones</p>
           </div>
         </div>
-
         ${pendingCount > 0 ? `
           <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3 flex items-center justify-between">
             <div>
@@ -1045,7 +1030,6 @@
             <p class="text-[11px] text-emerald-800">Todos tus cobros digitales tienen respaldo electrónico.</p>
           </div>
         `}
-
         <div class="space-y-2 pt-1">
           ${state.transactions.length === 0 ? `
             <p class="text-xs text-slate-400 text-center py-6">No hay ventas registradas en el historial.</p>
@@ -1092,7 +1076,6 @@
           <h2 class="text-base font-extrabold mt-2">🎓 Microlecciones de 60 segundos</h2>
           <p class="text-xs text-blue-100 mt-0.5">Capacitación rápida para titulares y ayudantes de puestos de mercado.</p>
         </div>
-
         ${state.lessons.map(l => `
           <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs">
             <div class="flex justify-between items-start gap-2">
@@ -1102,7 +1085,6 @@
               </div>
               <span class="text-xs font-bold ${l.completed ? 'text-emerald-600' : 'text-slate-300'}">${l.completed ? '✓ Visto' : '●'}</span>
             </div>
-
             ${state.activeLessonId === l.id ? `
               <div class="mt-3 pt-3 border-t border-slate-100 text-xs text-slate-600 leading-relaxed space-y-2">
                 <p>${l.summary}</p>
@@ -1112,7 +1094,6 @@
                 </div>
               </div>
             ` : ''}
-
             <button onclick="toggleLesson(${l.id})" class="mt-3 w-full py-2 rounded-xl text-xs font-bold border border-slate-200 hover:bg-slate-50 text-slate-700">
               ${state.activeLessonId === l.id ? 'Ocultar lección' : 'Leer y escuchar en 60s'}
             </button>
@@ -1124,7 +1105,6 @@
 
   function renderConsumerView() {
     const issuedBoletas = state.transactions.filter(t => t.hasBoleta);
-
     return `
       <div class="bg-gradient-to-br from-amber-400 via-amber-500 to-orange-500 text-[#0f2952] rounded-3xl p-4 shadow-lg">
         <div class="flex justify-between items-start">
@@ -1138,7 +1118,6 @@
             <span class="text-[9px] uppercase font-bold">Tickets</span>
           </div>
         </div>
-
         <div class="mt-3 bg-white/90 rounded-2xl p-3">
           <div class="flex justify-between text-xs font-extrabold mb-1">
             <span>Tus puntos: ${state.consumerPoints} / 50 pts</span>
@@ -1149,13 +1128,11 @@
           </div>
         </div>
       </div>
-
       <div class="bg-white rounded-3xl p-4 border border-slate-200 shadow-xs space-y-3">
         <div>
           <h3 class="text-sm font-extrabold text-slate-800">📲 Tus Boletas Electrónicas Recibidas</h3>
           <p class="text-xs text-slate-500">Valida tus compras en mercados de Trujillo para sumar puntos.</p>
         </div>
-
         <div class="space-y-2.5">
           ${issuedBoletas.map(b => `
             <div class="p-3 rounded-2xl border ${b.validatedByClient ? 'bg-slate-50 border-slate-200' : 'bg-emerald-50/60 border-emerald-300'} flex items-center justify-between">
@@ -1176,7 +1153,6 @@
           `).join('')}
         </div>
       </div>
-
       <div class="bg-blue-50 border border-blue-200 rounded-2xl p-3.5">
         <p class="text-xs font-extrabold text-[#0f2952]">🏅 Distintivo "Comercio que Cumple"</p>
         <p class="text-[11px] text-slate-600 mt-1">
