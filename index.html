@@ -6,7 +6,6 @@
   <title>ComprobaYa | Cobro con Comprobante - Trujillo</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-  <!-- Librería real para generar códigos QR escaneables estándar SUNAT -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
@@ -130,7 +129,7 @@
         </div>
       </div>
 
-      <!-- CAJA PARA INGRESAR EL CELULAR DEL CLIENTE Y ENVIAR PDF -->
+      <!-- CAJA PARA INGRESAR EL CELULAR DEL CLIENTE Y ABRIR CHAT DIRECTO -->
       <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3 mb-2.5">
         <label class="block text-[11px] font-extrabold text-emerald-900 mb-1">
           📱 Número de WhatsApp del cliente (9 dígitos):
@@ -142,11 +141,11 @@
       </div>
 
       <div class="grid grid-cols-2 gap-2">
-        <button onclick="sendPdfToWhatsApp()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 px-3 rounded-xl text-xs flex items-center justify-center gap-1.5 shadow">
-          <span>📄</span> Enviar PDF WhatsApp
+        <button onclick="sendPdfDirectChat()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 px-3 rounded-xl text-xs flex items-center justify-center gap-1.5 shadow">
+          <span>📲</span> Ir al Chat + PDF
         </button>
         <button onclick="downloadPdfOnly()" class="bg-slate-800 hover:bg-slate-900 text-white font-bold py-2.5 px-3 rounded-xl text-xs flex items-center justify-center gap-1.5 shadow">
-          <span>⬇️</span> Descargar PDF
+          <span>⬇️</span> Solo PDF
         </button>
       </div>
     </div>
@@ -196,14 +195,12 @@
     setTimeout(() => t.classList.add('hidden'), 4500);
   }
 
-  // GENERA IMAGEN PNG REAL DE CÓDIGO QR ESCANEABLE CON ESTRUCTURA SUNAT
   function generateRealQrDataUrl(b) {
     const [seriePart, corrPart] = b.serie.split('-');
     const docTipoCliente = b.dniCliente ? '1' : '0';
     const docNumCliente = b.dniCliente || '00000000';
     const fechaIso = new Date().toISOString().split('T')[0];
 
-    // Cadena oficial SUNAT para QR de comprobantes electrónicos
     const sunatPayload = `10181459201|03|${seriePart}|${corrPart}|0.00|${b.amount.toFixed(2)}|${fechaIso}|${docTipoCliente}|${docNumCliente}|`;
 
     const qr = new QRious({
@@ -382,7 +379,6 @@
 
     doc.line(5, 102, 75, 102);
 
-    // Inserta la imagen del código QR REAL escaneable dentro del PDF
     const qrImg = b.qrDataUrl || generateRealQrDataUrl(b);
     doc.addImage(qrImg, 'PNG', 27, 105, 26, 26);
 
@@ -393,10 +389,7 @@
     doc.text('Emitido con ComprobaYa - UPAO', 40, 144, { align: 'center' });
 
     const fileName = `Boleta-${b.serie}.pdf`;
-    const pdfBlob = doc.output('blob');
-    const pdfFile = new File([pdfBlob], fileName, { type: 'application/pdf' });
-
-    return { doc, pdfFile, fileName };
+    return { doc, fileName };
   }
 
   function downloadPdfOnly() {
@@ -407,7 +400,8 @@
     showToast(`⬇️ PDF descargado: ${fileName}`);
   }
 
-  async function sendPdfToWhatsApp() {
+  // OPCIÓN B: Descarga el PDF real y abre DIRECTAMENTE el chat de WhatsApp del número ingresado
+  function sendPdfDirectChat() {
     const rawPhone = document.getElementById('waPhoneInput').value.replace(/\D/g, '');
     if (rawPhone.length !== 9) {
       showToast('⚠️ Ingresa el número celular de 9 dígitos del cliente');
@@ -416,25 +410,17 @@
     }
 
     const b = state.lastIssuedBoleta;
-    const { doc, pdfFile, fileName } = buildBoletaPdfFile(b);
+    const { doc, fileName } = buildBoletaPdfFile(b);
 
-    // En celular (Android/iOS): adjunta el PDF real directamente a WhatsApp sin texto extra
-    if (navigator.canShare && navigator.canShare({ files: [pdfFile] })) {
-      try {
-        await navigator.share({
-          files: [pdfFile],
-          title: `Boleta ${b.serie}`
-        });
-        closeModal();
-        return;
-      } catch (err) {}
-    }
-
-    // En computadora: descarga el PDF y abre el chat vacío en WhatsApp Web para adjuntar el PDF
+    // 1. Descarga el PDF real con QR al dispositivo
     doc.save(fileName);
-    window.open(`https://web.whatsapp.com/send?phone=51${rawPhone}`, '_blank');
+
+    // 2. Abre DIRECTAMENTE el chat de ese número (sin pasar por lista de contactos)
+    const directChatUrl = `https://api.whatsapp.com/send?phone=51${rawPhone}`;
+    window.open(directChatUrl, '_blank');
+
     closeModal();
-    showToast(`📄 PDF ${fileName} descargado. Arrástralo al chat de WhatsApp Web.`);
+    showToast(`📄 PDF ${fileName} descargado. Adjúntalo con el clip 📎 en el chat abierto.`);
   }
 
   function closeModal() {
