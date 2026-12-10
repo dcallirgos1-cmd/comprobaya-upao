@@ -6,6 +6,8 @@
   <title>ComprobaYa | Cobro con Comprobante - Trujillo</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <!-- Librería real para generar códigos QR escaneables estándar SUNAT -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     body {
@@ -118,17 +120,13 @@
             <span class="font-extrabold text-emerald-700" id="modalMonto">S/ 18.50</span>
           </div>
         </div>
+
+        <!-- QR REAL ESCANEABLE CON CÁMARA -->
         <div class="mt-2.5 flex flex-col items-center">
-          <div class="w-20 h-20 bg-white p-1.5 rounded-xl border border-slate-200 shadow-xs flex items-center justify-center">
-            <svg viewBox="0 0 100 100" class="w-full h-full fill-slate-800">
-              <rect x="10" y="10" width="25" height="25" rx="3"/><rect x="15" y="15" width="15" height="15" fill="white"/><rect x="18" y="18" width="9" height="9"/>
-              <rect x="65" y="10" width="25" height="25" rx="3"/><rect x="70" y="15" width="15" height="15" fill="white"/><rect x="73" y="18" width="9" height="9"/>
-              <rect x="10" y="65" width="25" height="25" rx="3"/><rect x="15" y="70" width="15" height="15" fill="white"/><rect x="18" y="73" width="9" height="9"/>
-              <rect x="42" y="12" width="6" height="6"/><rect x="52" y="20" width="6" height="12"/><rect x="42" y="42" width="16" height="16" rx="2"/>
-              <rect x="14" y="45" width="14" height="6"/><rect x="68" y="48" width="20" height="6"/><rect x="45" y="70" width="10" height="18"/><rect x="68" y="72" width="18" height="14"/>
-            </svg>
+          <div class="w-24 h-24 bg-white p-1.5 rounded-xl border border-slate-200 shadow-xs flex items-center justify-center">
+            <img id="modalQrImage" alt="QR Oficial SUNAT" class="w-full h-full object-contain" />
           </div>
-          <span class="text-[10px] text-slate-400 mt-1">Validable en SUNAT y Sorteo Municipal</span>
+          <span class="text-[10px] text-slate-500 font-semibold mt-1">Escanea con tu cámara para ver datos SUNAT</span>
         </div>
       </div>
 
@@ -196,6 +194,24 @@
     t.textContent = msg;
     t.classList.remove('hidden');
     setTimeout(() => t.classList.add('hidden'), 4500);
+  }
+
+  // GENERA IMAGEN PNG REAL DE CÓDIGO QR ESCANEABLE CON ESTRUCTURA SUNAT
+  function generateRealQrDataUrl(b) {
+    const [seriePart, corrPart] = b.serie.split('-');
+    const docTipoCliente = b.dniCliente ? '1' : '0';
+    const docNumCliente = b.dniCliente || '00000000';
+    const fechaIso = new Date().toISOString().split('T')[0];
+
+    // Cadena oficial SUNAT para QR de comprobantes electrónicos
+    const sunatPayload = `10181459201|03|${seriePart}|${corrPart}|0.00|${b.amount.toFixed(2)}|${fechaIso}|${docTipoCliente}|${docNumCliente}|`;
+
+    const qr = new QRious({
+      value: sunatPayload,
+      size: 240,
+      level: 'M'
+    });
+    return qr.toDataURL('image/png');
   }
 
   function switchRole(role) {
@@ -290,10 +306,12 @@
       amount: p.amount,
       hasBoleta: true,
       serie,
+      dniCliente: p.amount > 700 ? p.customerDni : '',
       cliente: p.amount > 700 ? `DNI: ${p.customerDni}` : 'Consumidor Final',
       validatedByClient: false
     };
 
+    boletaData.qrDataUrl = generateRealQrDataUrl(boletaData);
     state.lastIssuedBoleta = boletaData;
     state.transactions.unshift(boletaData);
 
@@ -303,6 +321,7 @@
     document.getElementById('modalWallet').textContent = `${p.wallet} (Respaldado)`;
     document.getElementById('modalCliente').textContent = boletaData.cliente;
     document.getElementById('modalMonto').textContent = `S/ ${p.amount.toFixed(2)}`;
+    document.getElementById('modalQrImage').src = boletaData.qrDataUrl;
 
     document.getElementById('waPhoneInput').value = '';
     document.getElementById('boletaModal').classList.remove('hidden');
@@ -315,7 +334,7 @@
     const doc = new jsPDF({
       orientation: 'portrait',
       unit: 'mm',
-      format: [80, 145]
+      format: [80, 150]
     });
 
     doc.setFont('helvetica', 'bold');
@@ -363,19 +382,15 @@
 
     doc.line(5, 102, 75, 102);
 
-    doc.setFillColor(20, 20, 20);
-    doc.rect(30, 106, 20, 20, 'S');
-    doc.rect(32, 108, 5, 5, 'F');
-    doc.rect(43, 108, 5, 5, 'F');
-    doc.rect(32, 119, 5, 5, 'F');
-    doc.rect(39, 115, 4, 4, 'F');
-    doc.rect(44, 120, 4, 4, 'F');
+    // Inserta la imagen del código QR REAL escaneable dentro del PDF
+    const qrImg = b.qrDataUrl || generateRealQrDataUrl(b);
+    doc.addImage(qrImg, 'PNG', 27, 105, 26, 26);
 
     doc.setFont('helvetica', 'normal');
     doc.setFontSize(7);
-    doc.text('Representacion impresa de la Boleta Electronica', 40, 131, { align: 'center' });
-    doc.text('Valida en SUNAT y Sorteo Municipal Trujillo', 40, 135, { align: 'center' });
-    doc.text('Emitido con ComprobaYa - UPAO', 40, 139, { align: 'center' });
+    doc.text('Representacion impresa de la Boleta Electronica', 40, 136, { align: 'center' });
+    doc.text('QR Oficial SUNAT y Sorteo Municipal Trujillo', 40, 140, { align: 'center' });
+    doc.text('Emitido con ComprobaYa - UPAO', 40, 144, { align: 'center' });
 
     const fileName = `Boleta-${b.serie}.pdf`;
     const pdfBlob = doc.output('blob');
@@ -402,28 +417,24 @@
 
     const b = state.lastIssuedBoleta;
     const { doc, pdfFile, fileName } = buildBoletaPdfFile(b);
-    const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
 
-    // En celular: abre compartir nativo directo con el archivo PDF adjunto
-    if (isMobile && navigator.canShare && navigator.canShare({ files: [pdfFile] })) {
+    // En celular (Android/iOS): adjunta el PDF real directamente a WhatsApp sin texto extra
+    if (navigator.canShare && navigator.canShare({ files: [pdfFile] })) {
       try {
         await navigator.share({
           files: [pdfFile],
-          title: `Boleta ${b.serie}`,
-          text: `Boleta Electronica ${b.serie} - Verduras Dona Rosa (S/ ${b.amount.toFixed(2)})`
+          title: `Boleta ${b.serie}`
         });
         closeModal();
         return;
       } catch (err) {}
     }
 
-    // En computadora (Windows/Mac): descarga el PDF real y abre directo WhatsApp Web con el chat del cliente
+    // En computadora: descarga el PDF y abre el chat vacío en WhatsApp Web para adjuntar el PDF
     doc.save(fileName);
-    const msg = `Hola, te adjunto tu Boleta Electronica ${b.serie} por S/ ${b.amount.toFixed(2)} de Verduras "Dona Rosa".`;
-    const waWebUrl = `https://web.whatsapp.com/send?phone=51${rawPhone}&text=${encodeURIComponent(msg)}`;
-    window.open(waWebUrl, '_blank');
+    window.open(`https://web.whatsapp.com/send?phone=51${rawPhone}`, '_blank');
     closeModal();
-    showToast(`📄 PDF ${fileName} descargado. Arrástralo al chat abierto en WhatsApp Web.`);
+    showToast(`📄 PDF ${fileName} descargado. Arrástralo al chat de WhatsApp Web.`);
   }
 
   function closeModal() {
@@ -536,7 +547,7 @@
           </div>
           <div class="flex justify-between items-center text-xs mt-1">
             <span class="text-slate-500">Comprobante (D. Leg. 937):</span>
-            <span class="font-bold text-[#1e40af]">Boleta Electrónica (PDF)</span>
+            <span class="font-bold text-[#1e40af]">Boleta Electrónica (PDF + QR)</span>
           </div>
         </div>
 
