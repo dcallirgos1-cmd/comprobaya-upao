@@ -84,21 +84,32 @@
     </button>
   </nav>
 
-  <!-- MODAL DE BOLETA EMITIDA EN 1 TOQUE -->
+  <!-- MODAL DE BOLETA EMITIDA Y ENVIADA AUTOMÁTICAMENTE -->
   <div id="boletaModal" class="hidden fixed inset-0 bg-slate-900/70 backdrop-blur-xs z-50 flex items-center justify-center p-4 overflow-y-auto">
     <div class="bg-white rounded-3xl max-w-sm w-full p-5 shadow-2xl border border-slate-100 my-auto">
       <div class="flex justify-between items-start mb-2">
         <span class="bg-emerald-100 text-emerald-800 text-xs font-extrabold px-2.5 py-1 rounded-full">
-          ✓ Boleta Emitida en <span id="emitTime">2.4</span>s
+          ✓ Emitida y Enviada en <span id="emitTime">2.1</span>s
         </span>
         <button onclick="closeModal()" class="text-slate-400 hover:text-slate-700 font-bold text-lg leading-none">✕</button>
       </div>
 
-      <div class="border-2 border-dashed border-slate-200 rounded-2xl p-4 my-3 bg-slate-50 text-center">
+      <!-- ESTADO DEL ENVÍO AUTOMÁTICO (WHATSAPP CLOUD API) -->
+      <div id="autoDispatchBanner" class="bg-emerald-600 text-white rounded-2xl p-2.5 mb-2.5 flex items-center gap-2.5 shadow-xs">
+        <div class="w-7 h-7 rounded-full bg-white/20 flex items-center justify-center text-sm font-bold shrink-0">
+          ✓
+        </div>
+        <div class="text-left">
+          <p class="text-[11px] font-extrabold leading-tight" id="dispatchTitle">Enviado directo al WhatsApp del cliente</p>
+          <p class="text-[10px] text-emerald-100" id="dispatchSub">Bot Oficial ComprobaYa • Sin salir de la app</p>
+        </div>
+      </div>
+
+      <div class="border-2 border-dashed border-slate-200 rounded-2xl p-3.5 mb-3 bg-slate-50 text-center">
         <p class="text-xs font-extrabold text-slate-800 uppercase">Verduras y Tubérculos "Doña Rosa"</p>
         <p class="text-[11px] text-slate-500">RUC: 10181459201 • Nuevo RUS Cat. 1</p>
         <p class="text-[11px] text-slate-500 mb-2">Mercado La Hermelinda - Trujillo</p>
-        <div class="bg-white py-1.5 px-3 rounded-lg border border-slate-200 inline-block mb-2">
+        <div class="bg-white py-1 px-3 rounded-lg border border-slate-200 inline-block mb-2">
           <p class="text-xs font-extrabold text-[#1e40af]" id="modalSerie">BOLETA ELECTRÓNICA EB01-000148</p>
         </div>
         <div class="text-left text-xs space-y-1 border-t border-slate-200 pt-2 mt-1">
@@ -119,7 +130,7 @@
             <span class="font-extrabold text-emerald-700" id="modalMonto">S/ 18.50</span>
           </div>
         </div>
-        <div class="mt-3 flex flex-col items-center">
+        <div class="mt-2.5 flex flex-col items-center">
           <div class="w-20 h-20 bg-white p-1.5 rounded-xl border border-slate-200 shadow-xs flex items-center justify-center">
             <svg viewBox="0 0 100 100" class="w-full h-full fill-slate-800">
               <rect x="10" y="10" width="25" height="25" rx="3"/><rect x="15" y="15" width="15" height="15" fill="white"/><rect x="18" y="18" width="9" height="9"/>
@@ -129,27 +140,13 @@
               <rect x="14" y="45" width="14" height="6"/><rect x="68" y="48" width="20" height="6"/><rect x="45" y="70" width="10" height="18"/><rect x="68" y="72" width="18" height="14"/>
             </svg>
           </div>
-          <span class="text-[10px] text-slate-400 mt-1">Validable en SUNAT y Sorteo Municipal</span>
-        </div>
-      </div>
-
-      <!-- SECCIÓN DE ENVÍO REAL POR WHATSAPP -->
-      <div id="whatsappBox" class="hidden mb-2.5 bg-emerald-50 border border-emerald-200 rounded-2xl p-3">
-        <label class="block text-[11px] font-extrabold text-emerald-900 mb-1">
-          📱 Celular del cliente (9 dígitos):
-        </label>
-        <div class="flex gap-1.5">
-          <span class="bg-white border border-emerald-300 text-slate-600 text-xs font-extrabold px-2.5 py-2 rounded-xl flex items-center">+51</span>
-          <input type="tel" id="waPhoneInput" maxlength="9" placeholder="987654321" class="flex-1 px-3 py-2 rounded-xl border border-emerald-300 text-sm font-bold bg-white focus:outline-none focus:border-emerald-600">
-          <button onclick="launchWhatsAppReal()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs px-3.5 py-2 rounded-xl shadow">
-            Enviar
-          </button>
+          <span class="text-[10px] text-slate-400 mt-1">O escanea este QR directo en el mostrador</span>
         </div>
       </div>
 
       <div class="grid grid-cols-2 gap-2">
-        <button onclick="toggleWhatsAppInput()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 px-3 rounded-xl text-xs flex items-center justify-center gap-1.5 shadow">
-          <span>💬</span> Enviar WhatsApp
+        <button onclick="closeModal()" class="bg-slate-800 hover:bg-slate-900 text-white font-bold py-2.5 px-3 rounded-xl text-xs flex items-center justify-center gap-1.5 shadow">
+          <span>⚡</span> Seguir Cobrando
         </button>
         <button onclick="switchToConsumerFromModal()" class="bg-amber-400 hover:bg-amber-500 text-[#0f2952] font-extrabold py-2.5 px-3 rounded-xl text-xs flex items-center justify-center gap-1.5 shadow">
           <span>🎟️</span> Ver como Cliente
@@ -172,12 +169,12 @@
     correlativo: 148,
     consumerPoints: 35,
     raffleTickets: 2,
-    lastIssuedBoleta: null,
     pendingPayment: {
       wallet: 'Yape',
       amount: 18.50,
       concept: 'Papa y cebolla (Venta del día)',
       time: 'Hace 3 segundos',
+      clientPhone: '939 793 208',
       customerDni: ''
     },
     transactions: [
@@ -239,12 +236,13 @@
     render();
   }
 
-  function simulateIncoming(wallet, amount, concept) {
+  function simulateIncoming(wallet, amount, concept, phone = '939 793 208') {
     state.pendingPayment = {
       wallet,
       amount: parseFloat(amount),
       concept,
       time: 'Recibido ahora mismo',
+      clientPhone: phone,
       customerDni: ''
     };
     showToast(`📲 Cobro recibido por ${wallet}: S/ ${parseFloat(amount).toFixed(2)}`);
@@ -264,7 +262,7 @@
     const concept = conceptInput.value.trim() || 'Venta de productos del puesto';
     const wallet = walletInput.value;
 
-    simulateIncoming(wallet, val, concept);
+    simulateIncoming(wallet, val, concept, '948 112 309');
   }
 
   function updateDni(val) {
@@ -282,7 +280,7 @@
     state.monthlyTotal += p.amount;
     state.annualTotal += p.amount;
 
-    const boletaData = {
+    state.transactions.unshift({
       id: Date.now(),
       time: 'Ahora',
       wallet: p.wallet,
@@ -290,61 +288,24 @@
       amount: p.amount,
       hasBoleta: true,
       serie,
-      dni: p.amount > 700 ? p.customerDni : 'Consumidor Final',
       validatedByClient: false
-    };
+    });
 
-    state.lastIssuedBoleta = boletaData;
-    state.transactions.unshift(boletaData);
-
-    document.getElementById('emitTime').textContent = (Math.random() * (3.2 - 1.8) + 1.8).toFixed(1);
+    document.getElementById('emitTime').textContent = (Math.random() * (2.6 - 1.5) + 1.5).toFixed(1);
+    document.getElementById('dispatchTitle').textContent = `Enviada por WhatsApp al +51 ${p.clientPhone}`;
+    document.getElementById('dispatchSub').textContent = 'Despacho automático API • El comerciante no abre WhatsApp';
     document.getElementById('modalSerie').textContent = `BOLETA ELECTRÓNICA ${serie}`;
     document.getElementById('modalConcepto').textContent = p.concept;
     document.getElementById('modalWallet').textContent = `${p.wallet} (Respaldado)`;
     document.getElementById('modalCliente').textContent = p.amount > 700 ? `DNI: ${p.customerDni}` : 'Consumidor Final (Sin DNI)';
     document.getElementById('modalMonto').textContent = `S/ ${p.amount.toFixed(2)}`;
 
-    document.getElementById('whatsappBox').classList.add('hidden');
     document.getElementById('boletaModal').classList.remove('hidden');
     render();
   }
 
   function closeModal() {
     document.getElementById('boletaModal').classList.add('hidden');
-  }
-
-  function toggleWhatsAppInput() {
-    const box = document.getElementById('whatsappBox');
-    box.classList.toggle('hidden');
-    if (!box.classList.contains('hidden')) {
-      document.getElementById('waPhoneInput').focus();
-    }
-  }
-
-  function launchWhatsAppReal() {
-    const rawPhone = document.getElementById('waPhoneInput').value.replace(/\D/g, '');
-    if (rawPhone.length !== 9) {
-      showToast('⚠️ Ingresa un número celular válido de 9 dígitos');
-      return;
-    }
-
-    const b = state.lastIssuedBoleta;
-    const mensaje = 
-`🧾 *BOLETA DE VENTA ELECTRÓNICA - ComprobaYa*
-*Comercio:* Verduras y Tubérculos "Doña Rosa"
-*RUC:* 10181459201 (Nuevo RUS)
-*Comprobante:* ${b.serie}
-*Detalle:* ${b.concept}
-*Pago:* ${b.wallet}
-*Total Pagado:* S/ ${b.amount.toFixed(2)}
-
-🎟️ ¡Valida tu boleta y participa en el Sorteo Municipal de Trujillo!
-👉 ${window.location.href}`;
-
-    const url = `https://wa.me/51${rawPhone}?text=${encodeURIComponent(mensaje)}`;
-    window.open(url, '_blank');
-    closeModal();
-    showToast('💬 Abriendo WhatsApp con la boleta lista...');
   }
 
   function switchToConsumerFromModal() {
@@ -359,7 +320,7 @@
       tx.serie = `EB01-000${state.correlativo++}`;
       state.monthlyTotal += tx.amount;
       state.annualTotal += tx.amount;
-      showToast(`✓ Cobro de S/ ${tx.amount.toFixed(2)} respaldado con ${tx.serie}`);
+      showToast(`✓ Cobro de S/ ${tx.amount.toFixed(2)} respaldado y enviado (${tx.serie})`);
       render();
     }
   }
@@ -419,7 +380,6 @@
     const rate = getComplianceRate();
 
     return `
-      <!-- BANNER RESUMEN RÁPIDO -->
       <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-xs flex items-center justify-between">
         <div>
           <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Respaldo QR Hoy</p>
@@ -434,7 +394,6 @@
         </div>
       </div>
 
-      <!-- TARJETA PRINCIPAL: COBRO DETECTADO EN BILLETERA -->
       <div class="bg-white rounded-3xl p-4 border-2 border-blue-500/30 shadow-md relative overflow-hidden">
         <div class="flex items-center justify-between mb-3">
           <div class="flex items-center gap-2">
@@ -459,8 +418,8 @@
             <span class="font-bold text-slate-700">${p.concept}</span>
           </div>
           <div class="flex justify-between items-center text-xs mt-1">
-            <span class="text-slate-500">Comprobante (D. Leg. 937):</span>
-            <span class="font-bold text-[#1e40af]">Boleta Electrónica</span>
+            <span class="text-slate-500">Envío automático al cliente:</span>
+            <span class="font-bold text-emerald-700">WhatsApp +51 ${p.clientPhone}</span>
           </div>
         </div>
 
@@ -468,7 +427,7 @@
           <div class="bg-amber-50 border border-amber-200 rounded-xl p-2.5 mb-3 flex items-start gap-2">
             <span class="text-sm">⚖️</span>
             <p class="text-[11px] text-amber-900 leading-snug">
-              <strong>Venta mayor a S/ 5:</strong> La boleta es obligatoria (R.S. 007-99/SUNAT) y te protege ante el cruce de billeteras.
+              <strong>Venta mayor a S/ 5:</strong> La boleta es obligatoria (R.S. 007-99/SUNAT) y se despacha sola sin abrir WhatsApp.
             </p>
           </div>
         ` : `
@@ -491,29 +450,27 @@
 
         <button onclick="emitOneTouchBoleta()" class="w-full bg-gradient-to-r from-emerald-600 to-emerald-500 hover:from-emerald-700 hover:to-emerald-600 text-white font-extrabold py-3.5 px-4 rounded-2xl shadow-lg shadow-emerald-600/20 flex items-center justify-center gap-2 transition active:scale-[0.99]">
           <span class="text-lg">⚡</span>
-          <span>Emitir Boleta en 1 Toque (Sin papel)</span>
+          <span>Emitir y Enviar Directo en 1 Toque</span>
         </button>
       </div>
 
-      <!-- SIMULADOR DE ESCENARIOS + MONTO LIBRE -->
       <div class="bg-slate-100 rounded-2xl p-3.5 border border-slate-200 space-y-2.5">
         <p class="text-[11px] font-extrabold text-slate-600 uppercase tracking-wider">🧪 Probar escenarios de cobro QR:</p>
         <div class="grid grid-cols-3 gap-1.5">
-          <button onclick="simulateIncoming('Yape', 18.50, 'Papa y cebolla')" class="bg-white hover:bg-purple-50 border border-slate-200 rounded-xl p-2 text-center transition">
+          <button onclick="simulateIncoming('Yape', 18.50, 'Papa y cebolla', '939 793 208')" class="bg-white hover:bg-purple-50 border border-slate-200 rounded-xl p-2 text-center transition">
             <span class="block text-xs font-extrabold text-purple-700">S/ 18.50</span>
             <span class="block text-[10px] text-slate-500">Caso Ensayo</span>
           </button>
-          <button onclick="simulateIncoming('Plin', 4.50, 'Atado de culantro')" class="bg-white hover:bg-cyan-50 border border-slate-200 rounded-xl p-2 text-center transition">
+          <button onclick="simulateIncoming('Plin', 4.50, 'Atado de culantro', '981 440 219')" class="bg-white hover:bg-cyan-50 border border-slate-200 rounded-xl p-2 text-center transition">
             <span class="block text-xs font-extrabold text-cyan-700">S/ 4.50</span>
             <span class="block text-[10px] text-slate-500">Menor a S/ 5</span>
           </button>
-          <button onclick="simulateIncoming('Yape', 750.00, 'Abastecimiento restaurante')" class="bg-white hover:bg-rose-50 border border-slate-200 rounded-xl p-2 text-center transition">
+          <button onclick="simulateIncoming('Yape', 750.00, 'Abastecimiento restaurante', '944 820 511')" class="bg-white hover:bg-rose-50 border border-slate-200 rounded-xl p-2 text-center transition">
             <span class="block text-xs font-extrabold text-rose-700">S/ 750.00</span>
             <span class="block text-[10px] text-slate-500">Pide DNI</span>
           </button>
         </div>
 
-        <!-- CAMPO PERSONALIZADO PARA CUALQUIER MONTO -->
         <div class="bg-white p-2.5 rounded-xl border border-slate-200 space-y-2">
           <p class="text-[10px] font-extrabold text-slate-500 uppercase">O simula otro monto libre:</p>
           <div class="grid grid-cols-3 gap-1.5">
@@ -532,7 +489,6 @@
         </div>
       </div>
 
-      <!-- ÚLTIMOS MOVIMIENTOS -->
       <div>
         <div class="flex justify-between items-center mb-2">
           <h2 class="text-xs font-extrabold text-slate-700 uppercase">Últimos cobros digitales</h2>
@@ -553,7 +509,7 @@
               <div class="text-right">
                 <p class="text-xs font-extrabold text-slate-900">S/ ${tx.amount.toFixed(2)}</p>
                 ${tx.hasBoleta
-                  ? `<span class="text-[10px] font-bold text-emerald-600 bg-emerald-50 px-1.5 py-0.5 rounded">✓ Con boleta</span>`
+                  ? `<span class="text-[10px] font-bold text-emerald-600 bg-emerald-50 px-1.5 py-0.5 rounded">✓ Enviada</span>`
                   : `<button onclick="reconcileSingle(${tx.id})" class="text-[10px] font-bold text-amber-700 bg-amber-100 px-1.5 py-0.5 rounded">Emitir ahora</button>`
                 }
               </div>
