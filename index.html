@@ -242,10 +242,11 @@
       wallet,
       amount: parseFloat(amount),
       concept,
-      time: 'Recibido ahora mismo',
+      time: wallet === 'Efectivo' ? 'Registro manual en puesto' : 'Recibido ahora mismo',
       customerDni: ''
     };
-    showToast(`📲 Cobro recibido por ${wallet}: S/ ${parseFloat(amount).toFixed(2)}`);
+    const icon = wallet === 'Efectivo' ? '💵' : '📲';
+    showToast(`${icon} Venta por ${wallet}: S/ ${parseFloat(amount).toFixed(2)}`);
     render();
   }
 
@@ -304,7 +305,16 @@
     document.getElementById('emitTime').textContent = (Math.random() * (2.6 - 1.5) + 1.5).toFixed(1);
     document.getElementById('modalSerie').textContent = `BOLETA ELECTRÓNICA ${serie}`;
     document.getElementById('modalConcepto').textContent = p.concept;
-    document.getElementById('modalWallet').textContent = `${p.wallet} (Respaldado)`;
+
+    const modalWalletEl = document.getElementById('modalWallet');
+    if (p.wallet === 'Efectivo') {
+      modalWalletEl.textContent = 'Efectivo (Pago al contado)';
+      modalWalletEl.className = 'font-bold text-emerald-700';
+    } else {
+      modalWalletEl.textContent = `${p.wallet} (Cobro verificado)`;
+      modalWalletEl.className = 'font-bold text-purple-700';
+    }
+
     document.getElementById('modalCliente').textContent = boletaData.cliente;
     document.getElementById('modalMonto').textContent = `S/ ${p.amount.toFixed(2)}`;
     document.getElementById('modalQrImage').src = boletaData.qrDataUrl;
@@ -345,7 +355,8 @@
     doc.setFontSize(8);
     doc.text(`Fecha: ${b.fechaCompleta || 'Hoy'}`, 6, 54);
     doc.text(`Cliente: ${b.cliente || 'Consumidor Final'}`, 6, 59);
-    doc.text(`Medio Pago: ${b.wallet} (Verificado)`, 6, 64);
+    const medioTexto = b.wallet === 'Efectivo' ? 'Efectivo (Contado)' : `${b.wallet} (Verificado)`;
+    doc.text(`Medio Pago: ${medioTexto}`, 6, 64);
 
     doc.line(5, 68, 75, 68);
 
@@ -395,7 +406,6 @@
     if (!b) return;
     const { doc, pdfFile, fileName } = buildBoletaPdfFile(b);
 
-    // En celular (Android/iOS): carga el PDF real en WhatsApp para elegir/buscar el número
     if (navigator.canShare && navigator.canShare({ files: [pdfFile] })) {
       try {
         await navigator.share({
@@ -409,7 +419,6 @@
       }
     }
 
-    // En computadora: descarga el PDF y abre WhatsApp Web para que busques el número y adjuntes
     doc.save(fileName);
     window.open('https://web.whatsapp.com/', '_blank');
     closeModal();
@@ -462,9 +471,16 @@
   }
 
   function getComplianceRate() {
-    const total = state.transactions.length;
-    const backed = state.transactions.filter(t => t.hasBoleta).length;
-    return Math.round((backed / total) * 100);
+    const digitalTxs = state.transactions.filter(t => t.wallet === 'Yape' || t.wallet === 'Plin');
+    if (digitalTxs.length === 0) return 100;
+    const backed = digitalTxs.filter(t => t.hasBoleta).length;
+    return Math.round((backed / digitalTxs.length) * 100);
+  }
+
+  function getWalletBadgeStyle(wallet) {
+    if (wallet === 'Yape') return 'bg-purple-100 text-purple-800';
+    if (wallet === 'Plin') return 'bg-cyan-100 text-cyan-800';
+    return 'bg-emerald-100 text-emerald-800';
   }
 
   function render() {
@@ -485,6 +501,7 @@
     const isMandatory = p.amount > 5;
     const needsDni = p.amount > 700;
     const rate = getComplianceRate();
+    const isCash = p.wallet === 'Efectivo';
 
     return `
       <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-xs flex items-center justify-between">
@@ -501,23 +518,25 @@
         </div>
       </div>
 
-      <div class="bg-white rounded-3xl p-4 border-2 border-blue-500/30 shadow-md relative overflow-hidden">
+      <div class="bg-white rounded-3xl p-4 border-2 ${isCash ? 'border-emerald-500/30' : 'border-blue-500/30'} shadow-md relative overflow-hidden">
         <div class="flex items-center justify-between mb-3">
           <div class="flex items-center gap-2">
             <span class="relative flex h-3 w-3">
-              <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-              <span class="relative inline-flex rounded-full h-3 w-3 bg-emerald-500"></span>
+              <span class="animate-ping absolute inline-flex h-full w-full rounded-full ${isCash ? 'bg-amber-400' : 'bg-emerald-400'} opacity-75"></span>
+              <span class="relative inline-flex rounded-full h-3 w-3 ${isCash ? 'bg-amber-500' : 'bg-emerald-500'}"></span>
             </span>
-            <span class="text-xs font-extrabold text-slate-700">Pago Digital Detectado</span>
+            <span class="text-xs font-extrabold text-slate-700">
+              ${isCash ? 'Venta en Efectivo Registrada' : 'Pago Digital Detectado'}
+            </span>
           </div>
-          <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full ${p.wallet === 'Yape' ? 'bg-purple-100 text-purple-800' : 'bg-cyan-100 text-cyan-800'}">
+          <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full ${getWalletBadgeStyle(p.wallet)}">
             ${p.wallet} • ${p.time}
           </span>
         </div>
 
         <div class="bg-slate-50 rounded-2xl p-3.5 mb-3 border border-slate-100">
           <div class="flex justify-between items-center mb-1">
-            <span class="text-xs text-slate-500 font-medium">Monto recibido</span>
+            <span class="text-xs text-slate-500 font-medium">${isCash ? 'Monto cobrado' : 'Monto recibido'}</span>
             <span class="text-2xl font-extrabold text-slate-900">S/ ${p.amount.toFixed(2)}</span>
           </div>
           <div class="flex justify-between items-center text-xs">
@@ -534,7 +553,7 @@
           <div class="bg-amber-50 border border-amber-200 rounded-xl p-2.5 mb-3 flex items-start gap-2">
             <span class="text-sm">⚖️</span>
             <p class="text-[11px] text-amber-900 leading-snug">
-              <strong>Venta mayor a S/ 5:</strong> La boleta es obligatoria (R.S. 007-99/SUNAT) y te protege ante el cruce de billeteras.
+              <strong>Venta mayor a S/ 5:</strong> La boleta es obligatoria (R.S. 007-99/SUNAT) y mantiene al día tu control mensual del Nuevo RUS.
             </p>
           </div>
         ` : `
@@ -561,52 +580,36 @@
         </button>
       </div>
 
-      <div class="bg-slate-100 rounded-2xl p-3.5 border border-slate-200 space-y-2.5">
-        <p class="text-[11px] font-extrabold text-slate-600 uppercase tracking-wider">🧪 Probar escenarios de cobro QR:</p>
-        <div class="grid grid-cols-3 gap-1.5">
-          <button onclick="simulateIncoming('Yape', 18.50, 'Papa y cebolla')" class="bg-white hover:bg-purple-50 border border-slate-200 rounded-xl p-2 text-center transition">
-            <span class="block text-xs font-extrabold text-purple-700">S/ 18.50</span>
-            <span class="block text-[10px] text-slate-500">Caso Ensayo</span>
-          </button>
-          <button onclick="simulateIncoming('Plin', 4.50, 'Atado de culantro')" class="bg-white hover:bg-cyan-50 border border-slate-200 rounded-xl p-2 text-center transition">
-            <span class="block text-xs font-extrabold text-cyan-700">S/ 4.50</span>
-            <span class="block text-[10px] text-slate-500">Menor a S/ 5</span>
-          </button>
-          <button onclick="simulateIncoming('Yape', 750.00, 'Abastecimiento restaurante')" class="bg-white hover:bg-rose-50 border border-slate-200 rounded-xl p-2 text-center transition">
-            <span class="block text-xs font-extrabold text-rose-700">S/ 750.00</span>
-            <span class="block text-[10px] text-slate-500">Pide DNI</span>
-          </button>
+      <!-- FORMULARIO LIMPIO PARA REGISTRAR NUEVO COBRO -->
+      <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-xs space-y-2.5">
+        <p class="text-[11px] font-extrabold text-slate-600 uppercase tracking-wider">➕ Registrar nuevo cobro o venta:</p>
+        <div class="grid grid-cols-3 gap-2">
+          <select id="customWalletInput" class="px-2.5 py-2 rounded-xl border border-slate-200 text-xs font-bold bg-slate-50 focus:outline-none focus:border-blue-500">
+            <option value="Yape">Yape</option>
+            <option value="Plin">Plin</option>
+            <option value="Efectivo">Efectivo</option>
+          </select>
+          <input type="number" id="customAmountInput" step="0.10" min="0.50" placeholder="Monto S/" class="col-span-2 px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold focus:outline-none focus:border-blue-500">
         </div>
-
-        <div class="bg-white p-2.5 rounded-xl border border-slate-200 space-y-2">
-          <p class="text-[10px] font-extrabold text-slate-500 uppercase">O simula otro monto libre:</p>
-          <div class="grid grid-cols-3 gap-1.5">
-            <select id="customWalletInput" class="px-2 py-1.5 rounded-lg border border-slate-200 text-xs font-bold bg-slate-50">
-              <option value="Yape">Yape</option>
-              <option value="Plin">Plin</option>
-            </select>
-            <input type="number" id="customAmountInput" step="0.10" min="0.50" placeholder="Monto S/" class="col-span-2 px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-bold focus:outline-none focus:border-blue-500">
-          </div>
-          <div class="flex gap-1.5">
-            <input type="text" id="customConceptInput" placeholder="Producto (ej. 2 kg pollo)" class="flex-1 px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs focus:outline-none focus:border-blue-500">
-            <button onclick="applyCustomSimulation()" class="bg-[#0f2952] hover:bg-blue-900 text-white text-xs font-extrabold px-3 py-1.5 rounded-lg">
-              Simular
-            </button>
-          </div>
+        <div class="flex gap-2">
+          <input type="text" id="customConceptInput" placeholder="Producto (ej. 2 kg pollo)" class="flex-1 px-3 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:border-blue-500">
+          <button onclick="applyCustomSimulation()" class="bg-[#0f2952] hover:bg-blue-900 text-white text-xs font-extrabold px-4 py-2 rounded-xl shadow-xs">
+            Cargar
+          </button>
         </div>
       </div>
 
       <div>
         <div class="flex justify-between items-center mb-2">
-          <h2 class="text-xs font-extrabold text-slate-700 uppercase">Últimos cobros digitales</h2>
-          <button onclick="setMerchantTab('conciliar')" class="text-xs font-bold text-[#1e40af]">Ver todos →</button>
+          <h2 class="text-xs font-extrabold text-slate-700 uppercase">Últimas ventas registradas</h2>
+          <button onclick="setMerchantTab('conciliar')" class="text-xs font-bold text-[#1e40af]">Ver todas →</button>
         </div>
         <div class="space-y-2">
           ${state.transactions.slice(0, 3).map(tx => `
             <div class="bg-white p-3 rounded-xl border border-slate-200/80 flex items-center justify-between">
               <div class="flex items-center gap-2.5">
-                <div class="w-8 h-8 rounded-lg font-extrabold text-xs flex items-center justify-center ${tx.wallet === 'Yape' ? 'bg-purple-100 text-purple-700' : 'bg-cyan-100 text-cyan-700'}">
-                  ${tx.wallet[0]}
+                <div class="w-8 h-8 rounded-lg font-extrabold text-xs flex items-center justify-center ${getWalletBadgeStyle(tx.wallet)}">
+                  ${tx.wallet === 'Efectivo' ? 'S/' : tx.wallet[0]}
                 </div>
                 <div>
                   <p class="text-xs font-bold text-slate-800">${tx.concept}</p>
@@ -631,7 +634,7 @@
     const m = state.monthlyTotal;
     let statusColor = 'emerald';
     let statusTitle = 'ZONA VERDE • Categoría 1 (Cuota S/ 20)';
-    let statusDesc = 'Tus ventas acumuladas del mes están dentro del límite de S/ 5,000.';
+    let statusDesc = 'Tus ventas acumuladas del mes (digitales + efectivo) están dentro del límite de S/ 5,000.';
     let catLabel = 'Categoría 1';
     let quota = 'S/ 20.00';
 
@@ -659,7 +662,7 @@
       <div class="bg-white rounded-3xl p-4 border border-slate-200 shadow-xs space-y-4">
         <div>
           <h2 class="text-base font-extrabold text-[#0f2952]">🚦 Semáforo del Nuevo RUS</h2>
-          <p class="text-xs text-slate-500">Control automático para evitar sorpresas en tu cuota mensual (D. Leg. N.° 937).</p>
+          <p class="text-xs text-slate-500">Control automático de ingresos digitales y en efectivo (D. Leg. N.° 937).</p>
         </div>
 
         <div class="rounded-2xl p-4 border ${
@@ -729,7 +732,7 @@
             <h2 class="text-base font-extrabold text-[#0f2952]">📊 Conciliación Billetera vs. SUNAT</h2>
             <p class="text-xs text-slate-500">Evita diferencias entre tus Yape/Plin y tus boletas emitidas.</p>
           </div>
-          <span class="bg-emerald-100 text-emerald-800 text-xs font-extrabold px-2.5 py-1 rounded-full">${rate}% cubierto</span>
+          <span class="bg-emerald-100 text-emerald-800 text-xs font-extrabold px-2.5 py-1 rounded-full">${rate}% QR cubierto</span>
         </div>
 
         ${pendingCount > 0 ? `
@@ -751,7 +754,7 @@
             <div class="p-3 rounded-2xl border ${tx.hasBoleta ? 'bg-white border-slate-200' : 'bg-amber-50/40 border-amber-300'} flex items-center justify-between">
               <div>
                 <div class="flex items-center gap-1.5">
-                  <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded ${tx.wallet === 'Yape' ? 'bg-purple-100 text-purple-800' : 'bg-cyan-100 text-cyan-800'}">${tx.wallet}</span>
+                  <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded ${getWalletBadgeStyle(tx.wallet)}">${tx.wallet}</span>
                   <span class="text-xs font-bold text-slate-800">${tx.concept}</span>
                 </div>
                 <p class="text-[11px] text-slate-500 mt-0.5">
@@ -850,7 +853,7 @@
               <div>
                 <p class="text-xs font-extrabold text-slate-800">Verduras "Doña Rosa"</p>
                 <p class="text-[11px] text-slate-600">${b.concept} • <strong>S/ ${b.amount.toFixed(2)}</strong></p>
-                <p class="text-[10px] font-bold text-[#1e40af] mt-0.5">${b.serie}</p>
+                <p class="text-[10px] font-bold text-[#1e40af] mt-0.5">${b.serie} • ${b.wallet}</p>
               </div>
               <div>
                 ${b.validatedByClient
