@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ComprobaYa | Cobro con Comprobante - Trujillo</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Librería real para generar archivos PDF en el navegador -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
@@ -156,7 +155,7 @@
   </div>
 
   <!-- TOAST NOTIFICACIÓN -->
-  <div id="toast" class="hidden fixed top-20 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-xl z-50 max-w-[90%] text-center">
+  <div id="toast" class="hidden fixed top-20 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-xl z-50 max-w-[92%] text-center">
   </div>
 </div>
 
@@ -196,7 +195,7 @@
     const t = document.getElementById('toast');
     t.textContent = msg;
     t.classList.remove('hidden');
-    setTimeout(() => t.classList.add('hidden'), 4000);
+    setTimeout(() => t.classList.add('hidden'), 4500);
   }
 
   function switchRole(role) {
@@ -311,7 +310,6 @@
     render();
   }
 
-  // GENERA UN ARCHIVO PDF REAL FORMATO TICKET SUNAT
   function buildBoletaPdfFile(b) {
     const { jsPDF } = window.jspdf;
     const doc = new jsPDF({
@@ -365,7 +363,6 @@
 
     doc.line(5, 102, 75, 102);
 
-    // Código QR simulado vectorial dentro del PDF
     doc.setFillColor(20, 20, 20);
     doc.rect(30, 106, 20, 20, 'S');
     doc.rect(32, 108, 5, 5, 'F');
@@ -405,9 +402,10 @@
 
     const b = state.lastIssuedBoleta;
     const { doc, pdfFile, fileName } = buildBoletaPdfFile(b);
+    const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
 
-    // 1. En celulares (Android/iOS): comparte el archivo PDF real directo a WhatsApp
-    if (navigator.canShare && navigator.canShare({ files: [pdfFile] })) {
+    // En celular: abre compartir nativo directo con el archivo PDF adjunto
+    if (isMobile && navigator.canShare && navigator.canShare({ files: [pdfFile] })) {
       try {
         await navigator.share({
           files: [pdfFile],
@@ -416,18 +414,16 @@
         });
         closeModal();
         return;
-      } catch (err) {
-        // Si el usuario cancela el menú compartir, continúa al flujo alternativo
-      }
+      } catch (err) {}
     }
 
-    // 2. En computadora (Windows/Mac): descarga el PDF real y abre el chat del cliente en WhatsApp
+    // En computadora (Windows/Mac): descarga el PDF real y abre directo WhatsApp Web con el chat del cliente
     doc.save(fileName);
     const msg = `Hola, te adjunto tu Boleta Electronica ${b.serie} por S/ ${b.amount.toFixed(2)} de Verduras "Dona Rosa".`;
-    const waUrl = `https://wa.me/51${rawPhone}?text=${encodeURIComponent(msg)}`;
-    window.open(waUrl, '_blank');
+    const waWebUrl = `https://web.whatsapp.com/send?phone=51${rawPhone}&text=${encodeURIComponent(msg)}`;
+    window.open(waWebUrl, '_blank');
     closeModal();
-    showToast(`📄 PDF ${fileName} descargado. Arrástralo al chat de WhatsApp.`);
+    showToast(`📄 PDF ${fileName} descargado. Arrástralo al chat abierto en WhatsApp Web.`);
   }
 
   function closeModal() {
