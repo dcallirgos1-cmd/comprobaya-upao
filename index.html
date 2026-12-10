@@ -163,7 +163,7 @@
         <!-- Recuadro redondeado con Serie -->
         <div class="border-[1.5px] border-slate-800 rounded-lg py-1.5 px-3 my-2.5 text-center">
           <p class="text-[11px] font-extrabold tracking-wide text-slate-900">BOLETA DE VENTA ELECTRÓNICA</p>
-          <p class="text-sm font-extrabold text-slate-900" id="modalSerie">EB01-000148</p>
+          <p class="text-sm font-extrabold text-slate-900" id="modalSerie">EB01-000001</p>
         </div>
 
         <!-- Datos de Fecha y Cliente -->
@@ -180,8 +180,8 @@
             <span>IMPORTE</span>
           </div>
           <div class="flex justify-between items-start text-slate-800">
-            <span class="pr-2" id="modalConcepto">1 UND Papa y cebolla</span>
-            <span class="font-medium shrink-0" id="modalSubtotalItem">18.50</span>
+            <span class="pr-2" id="modalConcepto">1 UND Venta</span>
+            <span class="font-medium shrink-0" id="modalSubtotalItem">0.00</span>
           </div>
         </div>
 
@@ -189,15 +189,15 @@
         <div class="border-t border-dashed border-slate-500 pt-2 mt-2.5 text-[11px] space-y-1">
           <div class="flex justify-between text-slate-700">
             <span>Op. inafecta (Nuevo RUS)</span>
-            <span id="modalOpInafecta">S/ 18.50</span>
+            <span id="modalOpInafecta">S/ 0.00</span>
           </div>
           <div class="flex justify-between text-[10px] text-slate-600">
-            <span id="modalWallet">Medio: Yape (Verificado)</span>
+            <span id="modalWallet">Medio: Yape</span>
             <span id="modalSeller">Atendió: Doña Rosa</span>
           </div>
           <div class="flex justify-between items-center text-base font-extrabold text-slate-900 pt-1">
             <span>TOTAL</span>
-            <span id="modalMonto">S/ 18.50</span>
+            <span id="modalMonto">S/ 0.00</span>
           </div>
         </div>
 
@@ -236,34 +236,24 @@
     owner: '1234',
     assistant: '0000'
   };
+
+  // ESTADO INICIAL EN CERO (SIN REGISTROS PRECARGADOS)
   const state = {
     isAuthenticated: false,
     role: 'merchant', // 'merchant' | 'consumer'
     staffRole: 'owner', // 'owner' (Doña Rosa) | 'assistant' (Sofía)
     selectedLoginUser: 'owner',
     merchantTab: 'cobrar',
-    monthlyTotal: 4380.00,
-    annualTotal: 52400.00,
-    correlativo: 148,
-    consumerPoints: 35,
-    raffleTickets: 2,
+    monthlyTotal: 0.00,
+    annualTotal: 0.00,
+    correlativo: 1,
+    consumerPoints: 0,
+    raffleTickets: 0,
     lastIssuedBoleta: null,
-    pendingPayment: {
-      wallet: 'Yape',
-      amount: 18.50,
-      concept: 'Papa y cebolla (Venta del día)',
-      time: 'Hace 3 segundos',
-      customerDni: ''
-    },
-    transactions: [
-      { id: 1, time: '10:42 a. m.', wallet: 'Yape', concept: 'Verduras surtidas', amount: 24.00, hasBoleta: true, serie: 'EB01-000147', validatedByClient: true, seller: 'Doña Rosa' },
-      { id: 2, time: '10:15 a. m.', wallet: 'Plin', concept: 'Saco papa amarilla', amount: 65.00, hasBoleta: true, serie: 'EB01-000146', validatedByClient: false, seller: 'Doña Rosa' },
-      { id: 3, time: '09:50 a. m.', wallet: 'Yape', concept: 'Venta menor abarrotes', amount: 12.00, hasBoleta: false, serie: null, validatedByClient: false, seller: 'Sofía' },
-      { id: 4, time: '09:18 a. m.', wallet: 'Plin', concept: 'Fruta de estación', amount: 15.50, hasBoleta: true, serie: 'EB01-000145', validatedByClient: true, seller: 'Sofía' },
-      { id: 5, time: '08:40 a. m.', wallet: 'Yape', concept: 'Limón y cebolla', amount: 8.00, hasBoleta: false, serie: null, validatedByClient: false, seller: 'Doña Rosa' }
-    ],
+    pendingPayment: null, // Inicia vacío hasta registrar el primer cobro
+    transactions: [],     // Historial completamente vacío al inicio
     lessons: [
-      { id: 1, title: '¿La captura de Yape o Plin vale como boleta?', duration: '60 seg', tag: 'Mito #1', summary: 'No. Según el Reglamento de Comprobantes de Pago (R.S. N.° 007-99/SUNAT), la constancia prueba que te pagaron, pero NO reemplaza la boleta electrónica. Emitirla te protege ante cruces de información.', completed: true },
+      { id: 1, title: '¿La captura de Yape o Plin vale como boleta?', duration: '60 seg', tag: 'Mito #1', summary: 'No. Según el Reglamento de Comprobantes de Pago (R.S. N.° 007-99/SUNAT), la constancia prueba que te pagaron, pero NO reemplaza la boleta electrónica. Emitirla te protege ante cruces de información.', completed: false },
       { id: 2, title: '¿Cuándo es obligatorio emitir boleta y pedir DNI?', duration: '45 seg', tag: 'Regla SUNAT', summary: 'Es obligatoria en toda venta mayor a S/ 5 (o si el cliente la pide por menos). Solo debes pedir el DNI del comprador si la venta supera los S/ 700, para no frenar tu atención.', completed: false },
       { id: 3, title: 'Nuevo RUS: Categorías 1 y 2 sin miedo a declarar', duration: '60 seg', tag: 'Tu Régimen', summary: 'En el Nuevo RUS no emites facturas ni pagas IGV aparte. Hasta S/ 5,000 al mes pagas cuota fija de S/ 20 (Cat. 1), y hasta S/ 8,000 pagas S/ 50 (Cat. 2). El tope anual es S/ 96,000.', completed: false }
     ],
@@ -450,16 +440,26 @@
   }
 
   function updateDni(val) {
-    state.pendingPayment.customerDni = val;
+    if (state.pendingPayment) {
+      state.pendingPayment.customerDni = val;
+    }
+  }
+
+  function formatCorrelativo(num) {
+    return String(num).padStart(6, '0');
   }
 
   function emitOneTouchBoleta() {
     const p = state.pendingPayment;
+    if (!p) {
+      showToast('⚠️ Primero registra un cobro o venta para emitir boleta.');
+      return;
+    }
     if (p.amount > 700 && (!p.customerDni || p.customerDni.length < 8)) {
       showToast('⚠️ Ventas > S/ 700 requieren DNI de 8 dígitos (R.S. 007-99/SUNAT)');
       return;
     }
-    const serie = `EB01-000${state.correlativo++}`;
+    const serie = `EB01-${formatCorrelativo(state.correlativo++)}`;
     state.monthlyTotal += p.amount;
     state.annualTotal += p.amount;
     const now = new Date();
@@ -482,19 +482,20 @@
     boletaData.qrDataUrl = generateRealQrDataUrl(boletaData);
     state.lastIssuedBoleta = boletaData;
     state.transactions.unshift(boletaData);
+    state.pendingPayment = null; // Limpia el cobro pendiente tras emitir
 
-    // Actualizar Modal con el nuevo formato de la imagen guía
+    // Actualizar Modal con el formato de la imagen guía
     document.getElementById('emitTime').textContent = (Math.random() * (2.6 - 1.5) + 1.5).toFixed(1);
     document.getElementById('modalSerie').textContent = serie;
     document.getElementById('modalFecha').textContent = fechaStr;
     document.getElementById('modalCliente').textContent = boletaData.cliente;
     document.getElementById('modalDni').textContent = boletaData.dniCliente || '--------';
-    document.getElementById('modalConcepto').textContent = `1 UND ${p.concept}`;
-    document.getElementById('modalSubtotalItem').textContent = p.amount.toFixed(2);
-    document.getElementById('modalOpInafecta').textContent = `S/ ${p.amount.toFixed(2)}`;
-    document.getElementById('modalWallet').textContent = `Medio: ${p.wallet}`;
+    document.getElementById('modalConcepto').textContent = `1 UND ${boletaData.concept}`;
+    document.getElementById('modalSubtotalItem').textContent = boletaData.amount.toFixed(2);
+    document.getElementById('modalOpInafecta').textContent = `S/ ${boletaData.amount.toFixed(2)}`;
+    document.getElementById('modalWallet').textContent = `Medio: ${boletaData.wallet}`;
     document.getElementById('modalSeller').textContent = `Atendió: ${sellerName}`;
-    document.getElementById('modalMonto').textContent = `S/ ${p.amount.toFixed(2)}`;
+    document.getElementById('modalMonto').textContent = `S/ ${boletaData.amount.toFixed(2)}`;
     document.getElementById('modalQrImage').src = boletaData.qrDataUrl;
     document.getElementById('boletaModal').classList.remove('hidden');
     render();
@@ -508,7 +509,7 @@
       format: [80, 152]
     });
 
-    // Fondo ligeramente cálido tipo ticket (como en la imagen guía)
+    // Fondo ligeramente cálido tipo ticket
     doc.setFillColor(248, 246, 240);
     doc.rect(0, 0, 80, 152, 'F');
     doc.setTextColor(25, 25, 25);
@@ -634,7 +635,7 @@
     const tx = state.transactions.find(t => t.id === id);
     if (tx && !tx.hasBoleta) {
       tx.hasBoleta = true;
-      tx.serie = `EB01-000${state.correlativo++}`;
+      tx.serie = `EB01-${formatCorrelativo(state.correlativo++)}`;
       tx.seller = getCurrentSellerName();
       state.monthlyTotal += tx.amount;
       state.annualTotal += tx.amount;
@@ -718,7 +719,7 @@
 
   function getComplianceRate() {
     const digitalTxs = state.transactions.filter(t => t.wallet === 'Yape' || t.wallet === 'Plin');
-    if (digitalTxs.length === 0) return 100;
+    if (digitalTxs.length === 0) return 0;
     const backed = digitalTxs.filter(t => t.hasBoleta).length;
     return Math.round((backed / digitalTxs.length) * 100);
   }
@@ -752,11 +753,82 @@
 
   function renderCobrarTab() {
     const p = state.pendingPayment;
-    const isMandatory = p.amount > 5;
-    const needsDni = p.amount > 700;
     const rate = getComplianceRate();
-    const isCash = p.wallet === 'Efectivo';
     const isOwner = state.staffRole === 'owner';
+
+    let pendingCardHtml = '';
+    if (p) {
+      const isMandatory = p.amount > 5;
+      const needsDni = p.amount > 700;
+      const isCash = p.wallet === 'Efectivo';
+      pendingCardHtml = `
+        <div class="bg-white rounded-3xl p-4 border-2 ${isCash ? 'border-emerald-500/30' : 'border-blue-500/30'} shadow-md relative overflow-hidden">
+          <div class="flex items-center justify-between mb-3">
+            <div class="flex items-center gap-2">
+              <span class="relative flex h-3 w-3">
+                <span class="animate-ping absolute inline-flex h-full w-full rounded-full ${isCash ? 'bg-amber-400' : 'bg-emerald-400'} opacity-75"></span>
+                <span class="relative inline-flex rounded-full h-3 w-3 ${isCash ? 'bg-amber-500' : 'bg-emerald-500'}"></span>
+              </span>
+              <span class="text-xs font-extrabold text-slate-700">
+                ${isCash ? 'Venta en Efectivo Registrada' : 'Pago Digital Detectado'}
+              </span>
+            </div>
+            <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full ${getWalletBadgeStyle(p.wallet)}">
+              ${p.wallet} • ${p.time}
+            </span>
+          </div>
+          <div class="bg-slate-50 rounded-2xl p-3.5 mb-3 border border-slate-100">
+            <div class="flex justify-between items-center mb-1">
+              <span class="text-xs text-slate-500 font-medium">${isCash ? 'Monto cobrado' : 'Monto recibido'}</span>
+              <span class="text-2xl font-extrabold text-slate-900">S/ ${p.amount.toFixed(2)}</span>
+            </div>
+            <div class="flex justify-between items-center text-xs">
+              <span class="text-slate-500">Concepto prellenado:</span>
+              <span class="font-bold text-slate-700">${p.concept}</span>
+            </div>
+            <div class="flex justify-between items-center text-xs mt-1">
+              <span class="text-slate-500">Emisor en turno:</span>
+              <span class="font-bold text-[#0f2952]">${getCurrentSellerName()} (${isOwner ? 'Dueña' : 'Ayudante'})</span>
+            </div>
+          </div>
+          ${isMandatory ? `
+            <div class="bg-amber-50 border border-amber-200 rounded-xl p-2.5 mb-3 flex items-start gap-2">
+              <span class="text-sm">⚖️</span>
+              <p class="text-[11px] text-amber-900 leading-snug">
+                <strong>Venta mayor a S/ 5:</strong> La boleta es obligatoria (R.S. 007-99/SUNAT) y mantiene al día tu control mensual del Nuevo RUS.
+              </p>
+            </div>
+          ` : `
+            <div class="bg-blue-50 border border-blue-200 rounded-xl p-2.5 mb-3 flex items-start gap-2">
+              <span class="text-sm">ℹ️</span>
+              <p class="text-[11px] text-blue-900 leading-snug">
+                <strong>Venta hasta S/ 5:</strong> Emisión opcional, salvo que el cliente pida su boleta para el sorteo municipal.
+              </p>
+            </div>
+          `}
+          ${needsDni ? `
+            <div class="mb-3 bg-rose-50 border border-rose-200 rounded-xl p-3">
+              <label class="block text-[11px] font-extrabold text-rose-800 mb-1">
+                🪪 Venta mayor a S/ 700: Ingresa DNI del comprador
+              </label>
+              <input type="text" maxlength="8" oninput="updateDni(this.value)" value="${p.customerDni}" placeholder="Ej. 45891234" class="w-full px-3 py-2 rounded-lg border border-rose-300 text-sm font-bold bg-white focus:outline-none">
+            </div>
+          ` : ''}
+          <button onclick="emitOneTouchBoleta()" class="w-full bg-gradient-to-r from-emerald-600 to-emerald-500 hover:from-emerald-700 hover:to-emerald-600 text-white font-extrabold py-3.5 px-4 rounded-2xl shadow-lg shadow-emerald-600/20 flex items-center justify-center gap-2 transition active:scale-[0.99]">
+            <span class="text-lg">⚡</span>
+            <span>Emitir Boleta en 1 Toque (Sin papel)</span>
+          </button>
+        </div>
+      `;
+    } else {
+      pendingCardHtml = `
+        <div class="bg-white rounded-3xl p-4 border border-dashed border-slate-300 text-center">
+          <p class="text-xs font-bold text-slate-500">No hay cobros pendientes de boleta en este momento.</p>
+          <p class="text-[11px] text-slate-400 mt-0.5">Registra un cobro abajo para generar su comprobante.</p>
+        </div>
+      `;
+    }
+
     return `
       ${isOwner ? `
         <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-xs flex items-center justify-between">
@@ -780,63 +852,7 @@
           </div>
         </div>
       `}
-      <div class="bg-white rounded-3xl p-4 border-2 ${isCash ? 'border-emerald-500/30' : 'border-blue-500/30'} shadow-md relative overflow-hidden">
-        <div class="flex items-center justify-between mb-3">
-          <div class="flex items-center gap-2">
-            <span class="relative flex h-3 w-3">
-              <span class="animate-ping absolute inline-flex h-full w-full rounded-full ${isCash ? 'bg-amber-400' : 'bg-emerald-400'} opacity-75"></span>
-              <span class="relative inline-flex rounded-full h-3 w-3 ${isCash ? 'bg-amber-500' : 'bg-emerald-500'}"></span>
-            </span>
-            <span class="text-xs font-extrabold text-slate-700">
-              ${isCash ? 'Venta en Efectivo Registrada' : 'Pago Digital Detectado'}
-            </span>
-          </div>
-          <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full ${getWalletBadgeStyle(p.wallet)}">
-            ${p.wallet} • ${p.time}
-          </span>
-        </div>
-        <div class="bg-slate-50 rounded-2xl p-3.5 mb-3 border border-slate-100">
-          <div class="flex justify-between items-center mb-1">
-            <span class="text-xs text-slate-500 font-medium">${isCash ? 'Monto cobrado' : 'Monto recibido'}</span>
-            <span class="text-2xl font-extrabold text-slate-900">S/ ${p.amount.toFixed(2)}</span>
-          </div>
-          <div class="flex justify-between items-center text-xs">
-            <span class="text-slate-500">Concepto prellenado:</span>
-            <span class="font-bold text-slate-700">${p.concept}</span>
-          </div>
-          <div class="flex justify-between items-center text-xs mt-1">
-            <span class="text-slate-500">Emisor en turno:</span>
-            <span class="font-bold text-[#0f2952]">${getCurrentSellerName()} (${isOwner ? 'Dueña' : 'Ayudante'})</span>
-          </div>
-        </div>
-        ${isMandatory ? `
-          <div class="bg-amber-50 border border-amber-200 rounded-xl p-2.5 mb-3 flex items-start gap-2">
-            <span class="text-sm">⚖️</span>
-            <p class="text-[11px] text-amber-900 leading-snug">
-              <strong>Venta mayor a S/ 5:</strong> La boleta es obligatoria (R.S. 007-99/SUNAT) y mantiene al día tu control mensual del Nuevo RUS.
-            </p>
-          </div>
-        ` : `
-          <div class="bg-blue-50 border border-blue-200 rounded-xl p-2.5 mb-3 flex items-start gap-2">
-            <span class="text-sm">ℹ️</span>
-            <p class="text-[11px] text-blue-900 leading-snug">
-              <strong>Venta hasta S/ 5:</strong> Emisión opcional, salvo que el cliente pida su boleta para el sorteo municipal.
-            </p>
-          </div>
-        `}
-        ${needsDni ? `
-          <div class="mb-3 bg-rose-50 border border-rose-200 rounded-xl p-3">
-            <label class="block text-[11px] font-extrabold text-rose-800 mb-1">
-              🪪 Venta mayor a S/ 700: Ingresa DNI del comprador
-            </label>
-            <input type="text" maxlength="8" oninput="updateDni(this.value)" value="${p.customerDni}" placeholder="Ej. 45891234" class="w-full px-3 py-2 rounded-lg border border-rose-300 text-sm font-bold bg-white focus:outline-none">
-          </div>
-        ` : ''}
-        <button onclick="emitOneTouchBoleta()" class="w-full bg-gradient-to-r from-emerald-600 to-emerald-500 hover:from-emerald-700 hover:to-emerald-600 text-white font-extrabold py-3.5 px-4 rounded-2xl shadow-lg shadow-emerald-600/20 flex items-center justify-center gap-2 transition active:scale-[0.99]">
-          <span class="text-lg">⚡</span>
-          <span>Emitir Boleta en 1 Toque (Sin papel)</span>
-        </button>
-      </div>
+
       <!-- FORMULARIO LIMPIO PARA REGISTRAR NUEVO COBRO -->
       <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-xs space-y-2.5">
         <p class="text-[11px] font-extrabold text-slate-600 uppercase tracking-wider">➕ Registrar nuevo cobro o venta:</p>
@@ -849,12 +865,15 @@
           <input type="number" id="customAmountInput" step="0.10" min="0.50" placeholder="Monto S/" class="col-span-2 px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold focus:outline-none focus:border-blue-500">
         </div>
         <div class="flex gap-2">
-          <input type="text" id="customConceptInput" placeholder="Producto (ej. 2 kg pollo)" class="flex-1 px-3 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:border-blue-500">
+          <input type="text" id="customConceptInput" placeholder="Producto (ej. 2 kg papa)" class="flex-1 px-3 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:border-blue-500">
           <button onclick="applyCustomSimulation()" class="bg-[#0f2952] hover:bg-blue-900 text-white text-xs font-extrabold px-4 py-2 rounded-xl shadow-xs">
             Cargar
           </button>
         </div>
       </div>
+
+      ${pendingCardHtml}
+
       <div>
         <div class="flex justify-between items-center mb-2">
           <h2 class="text-xs font-extrabold text-slate-700 uppercase">Últimas ventas registradas</h2>
@@ -972,7 +991,7 @@
           </div>
           <div class="bg-slate-50 p-3 rounded-2xl border border-slate-200/70">
             <p class="text-[10px] font-bold text-slate-400 uppercase">Tope Anual NRUS</p>
-            <p class="text-base font-extrabold text-slate-800 mt-0.5">S/ ${state.annualTotal.toLocaleString('es-PE')}</p>
+            <p class="text-base font-extrabold text-slate-800 mt-0.5">S/ ${state.annualTotal.toLocaleString('es-PE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>
             <p class="text-xs text-slate-500">Límite: S/ 96,000</p>
           </div>
         </div>
@@ -980,7 +999,7 @@
           <label class="block text-[11px] font-extrabold text-[#0f2952] mb-1">
             🎛️ Simular ingresos mensuales (Demo exposición):
           </label>
-          <input type="range" min="1500" max="8600" step="100" value="${m}" oninput="adjustDemoSales(this.value)" class="w-full accent-[#1e40af]">
+          <input type="range" min="0" max="8600" step="100" value="${m}" oninput="adjustDemoSales(this.value)" class="w-full accent-[#1e40af]">
         </div>
       </div>
     `;
@@ -1026,8 +1045,8 @@
           </div>
         ` : `
           <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3">
-            <p class="text-xs font-extrabold text-emerald-900">✨ ¡100% Conciliado!</p>
-            <p class="text-[11px] text-emerald-800">Todos tus cobros digitales tienen respaldo electrónico.</p>
+            <p class="text-xs font-extrabold text-emerald-900">✨ Todo al día</p>
+            <p class="text-[11px] text-emerald-800">No tienes cobros digitales pendientes de comprobante.</p>
           </div>
         `}
         <div class="space-y-2 pt-1">
@@ -1134,7 +1153,9 @@
           <p class="text-xs text-slate-500">Valida tus compras en mercados de Trujillo para sumar puntos.</p>
         </div>
         <div class="space-y-2.5">
-          ${issuedBoletas.map(b => `
+          ${issuedBoletas.length === 0 ? `
+            <p class="text-xs text-slate-400 text-center py-4">Aún no hay boletas emitidas para validar.</p>
+          ` : issuedBoletas.map(b => `
             <div class="p-3 rounded-2xl border ${b.validatedByClient ? 'bg-slate-50 border-slate-200' : 'bg-emerald-50/60 border-emerald-300'} flex items-center justify-between">
               <div>
                 <p class="text-xs font-extrabold text-slate-800">Verduras "Doña Rosa"</p>
