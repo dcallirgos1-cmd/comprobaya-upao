@@ -28,94 +28,130 @@
 <body class="antialiased text-slate-800">
 
 <div class="phone-frame" id="app">
-  <!-- HEADER INSTITUCIONAL Y SELECTOR DE ROL -->
-  <header class="bg-gradient-to-r from-[#0f2952] to-[#1e40af] text-white px-4 pt-4 pb-3 sticky top-0 z-30 shadow-md">
-    <div class="flex items-center justify-between mb-3">
-      <div class="flex items-center gap-2.5">
-        <div class="w-9 h-9 rounded-xl bg-amber-400 text-[#0f2952] font-extrabold flex items-center justify-center text-lg shadow">
-          CY
-        </div>
-        <div>
-          <div class="flex items-center gap-1.5">
-            <h1 class="font-extrabold text-base tracking-tight leading-none">ComprobaYa</h1>
-            <span class="text-[10px] bg-blue-800/80 border border-blue-400/30 px-1.5 py-0.5 rounded font-semibold">UPAO • SUNAT</span>
-          </div>
-          <p class="text-[11px] text-blue-200 mt-0.5" id="headerSubtitle">Puesto 142 • Mercado La Hermelinda</p>
-        </div>
+
+  <!-- ========================================================= -->
+  <!-- 1. PANTALLA PRINCIPAL DE ACCESO (LOCK SCREEN INICIAL)     -->
+  <!-- ========================================================= -->
+  <div id="loginScreen" class="flex-1 flex flex-col justify-between bg-gradient-to-b from-[#0f2952] via-[#17366e] to-[#0f2952] text-white p-6">
+    <!-- CABECERA INSTITUCIONAL -->
+    <div class="pt-4 text-center">
+      <div class="w-16 h-16 rounded-2xl bg-amber-400 text-[#0f2952] font-extrabold flex items-center justify-center text-3xl shadow-lg mx-auto mb-3">
+        CY
       </div>
-      <div id="badgeCumple" class="bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 text-[10px] font-bold px-2 py-1 rounded-full flex items-center gap-1">
-        <span>★</span> Comercio que Cumple
+      <div class="inline-flex items-center gap-1.5 bg-blue-900/80 border border-blue-400/30 px-3 py-1 rounded-full text-[11px] font-bold text-blue-200 mb-2">
+        <span>UPAO • SUNAT • Trujillo</span>
       </div>
+      <h1 class="text-2xl font-extrabold tracking-tight">ComprobaYa</h1>
+      <p class="text-xs text-blue-200 mt-1">Puesto 142 • Mercado La Hermelinda</p>
     </div>
 
-    <!-- SWITCH ROL: COMERCIANTE VS CONSUMIDOR -->
-    <div class="bg-[#0a1d3b] p-1 rounded-xl grid grid-cols-2 gap-1 text-xs font-bold">
-      <button onclick="switchRole('merchant')" id="btnRoleMerchant" class="py-1.5 px-2 rounded-lg bg-white text-[#0f2952] shadow transition">
-        🏪 Modo Comerciante
-      </button>
-      <button onclick="switchRole('consumer')" id="btnRoleConsumer" class="py-1.5 px-2 rounded-lg text-blue-200 hover:text-white transition flex items-center justify-center gap-1">
-        🛍️ Modo Consumidor
-        <span id="consumerPendingDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
-      </button>
-    </div>
-
-    <!-- BARRA DE USUARIO ACTIVO CON SEGURIDAD POR PIN -->
-    <div id="staffBar" class="mt-2 bg-blue-950/70 border border-blue-400/25 px-2.5 py-1.5 rounded-xl flex items-center justify-between">
-      <div class="flex items-center gap-1.5 text-[11px]" id="activeStaffLabel">
-        <span class="bg-amber-400 text-[#0f2952] font-extrabold px-2 py-0.5 rounded-md">👑 Dueña: Doña Rosa</span>
-        <span class="text-blue-200 text-[10px]">🔓 Acceso total</span>
-      </div>
-      <button onclick="openPinModal()" class="bg-white/15 hover:bg-white/25 text-white text-[10px] font-extrabold px-2.5 py-1 rounded-lg border border-white/20 transition flex items-center gap-1">
-        <span>🔐</span> Cambiar usuario
-      </button>
-    </div>
-  </header>
-
-  <!-- CONTENIDO DINÁMICO -->
-  <main class="flex-1 overflow-y-auto pb-24 px-4 pt-4 space-y-4" id="mainContent">
-  </main>
-
-  <!-- NAVEGACIÓN INFERIOR (COMERCIANTE) -->
-  <nav id="merchantNav" class="bg-white border-t border-slate-200 px-2 py-2 fixed bottom-0 w-full max-w-[430px] grid grid-cols-4 gap-1 z-30 shadow-lg">
-  </nav>
-
-  <!-- MODAL DE SEGURIDAD: INICIO DE SESIÓN CON PIN -->
-  <div id="pinModal" class="hidden fixed inset-0 bg-slate-900/80 backdrop-blur-xs z-50 flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-xs w-full p-5 shadow-2xl border border-slate-100">
-      <div class="flex justify-between items-center mb-3">
-        <span class="text-xs font-extrabold uppercase tracking-wider text-[#0f2952] bg-blue-50 px-2.5 py-1 rounded-full">
-          🔐 Acceso al Puesto 142
-        </span>
-        <button onclick="closePinModal()" class="text-slate-400 hover:text-slate-700 font-bold text-lg leading-none">✕</button>
-      </div>
-
-      <p class="text-xs text-slate-600 mb-2 font-medium">1. Selecciona tu usuario:</p>
-      <div class="grid grid-cols-2 gap-2 mb-3">
-        <button type="button" onclick="selectTargetStaff('owner')" id="targetOwnerBtn" class="p-2.5 rounded-2xl border-2 border-amber-400 bg-amber-50 text-left transition">
-          <span class="block text-base">👑</span>
-          <span class="block text-xs font-extrabold text-slate-900">Doña Rosa</span>
-          <span class="block text-[10px] text-amber-800 font-semibold">Dueña (Total)</span>
-        </button>
-        <button type="button" onclick="selectTargetStaff('assistant')" id="targetAssistantBtn" class="p-2.5 rounded-2xl border-2 border-slate-200 bg-white text-left transition">
-          <span class="block text-base">👩‍💼</span>
-          <span class="block text-xs font-extrabold text-slate-900">Sofía</span>
-          <span class="block text-[10px] text-slate-500 font-semibold">Ayudante (Caja)</span>
-        </button>
-      </div>
-
-      <p class="text-xs text-slate-600 mb-1.5 font-medium">2. Ingresa tu PIN de 4 dígitos:</p>
-      <input type="password" id="pinInput" maxlength="4" inputmode="numeric" placeholder="••••"
-        onkeydown="if(event.key==='Enter') verifyStaffPin()"
-        class="w-full text-center tracking-[0.6em] text-xl font-extrabold py-2.5 px-3 rounded-xl border-2 border-slate-300 focus:border-[#1e40af] focus:outline-none bg-slate-50 mb-3" />
-
-      <p id="pinErrorMsg" class="hidden text-[11px] font-bold text-rose-600 text-center -mt-1.5 mb-2.5">
-        ❌ PIN incorrecto. Intenta nuevamente.
+    <!-- TARJETA CENTRAL DE SELECCIÓN DE USUARIO -->
+    <div class="bg-white text-slate-800 rounded-3xl p-5 shadow-2xl my-6">
+      <h2 class="text-sm font-extrabold text-[#0f2952] text-center uppercase tracking-wider mb-1">
+        🔐 Acceso al Sistema del Puesto
+      </h2>
+      <p class="text-xs text-slate-500 text-center mb-4">
+        Selecciona tu perfil para continuar
       </p>
 
-      <button onclick="verifyStaffPin()" class="w-full bg-[#0f2952] hover:bg-blue-900 text-white font-extrabold py-3 rounded-xl text-xs shadow transition">
-        Ingresar al Sistema
+      <!-- PASO A: ELEGIR USUARIO -->
+      <div class="grid grid-cols-2 gap-2.5 mb-4">
+        <button type="button" onclick="selectLoginUser('owner')" id="loginCardOwner"
+          class="p-3.5 rounded-2xl border-2 border-amber-400 bg-amber-50/80 text-center transition shadow-xs">
+          <span class="block text-2xl mb-1">👑</span>
+          <span class="block text-sm font-extrabold text-slate-900">Doña Rosa</span>
+          <span class="block text-[11px] font-bold text-amber-800 mt-0.5">Dueña (Total)</span>
+        </button>
+
+        <button type="button" onclick="selectLoginUser('assistant')" id="loginCardAssistant"
+          class="p-3.5 rounded-2xl border-2 border-slate-200 bg-slate-50 hover:bg-slate-100 text-center transition">
+          <span class="block text-2xl mb-1">👩‍💼</span>
+          <span class="block text-sm font-extrabold text-slate-900">Sofía</span>
+          <span class="block text-[11px] font-bold text-slate-500 mt-0.5">Ayudante (Caja)</span>
+        </button>
+      </div>
+
+      <!-- PASO B: INGRESAR PIN -->
+      <div class="mb-3">
+        <label id="loginPinLabel" class="block text-xs font-bold text-slate-600 text-center mb-2">
+          Ingresa el PIN de 4 dígitos de <strong class="text-[#0f2952]">Doña Rosa</strong>:
+        </label>
+        <input type="password" id="loginPinInput" maxlength="4" inputmode="numeric" placeholder="••••"
+          onkeydown="if(event.key==='Enter') handleLoginSubmit()"
+          class="w-full text-center tracking-[0.7em] text-2xl font-extrabold py-3 px-4 rounded-2xl border-2 border-slate-300 focus:border-[#1e40af] focus:outline-none bg-slate-50" />
+      </div>
+
+      <p id="loginErrorMsg" class="hidden text-xs font-bold text-rose-600 text-center mb-3">
+        ❌ PIN incorrecto. Verifica tu clave e intenta de nuevo.
+      </p>
+
+      <button onclick="handleLoginSubmit()"
+        class="w-full bg-gradient-to-r from-[#0f2952] to-[#1e40af] hover:from-blue-950 hover:to-blue-800 text-white font-extrabold py-3.5 rounded-2xl text-sm shadow-lg transition active:scale-[0.99]">
+        Ingresar al Puesto →
+      </button>
+
+      <!-- SEPARADOR PARA CLIENTES -->
+      <div class="relative my-4">
+        <div class="absolute inset-0 flex items-center">
+          <div class="w-full border-t border-slate-200"></div>
+        </div>
+        <div class="relative flex justify-center text-[11px]">
+          <span class="bg-white px-2 text-slate-400 font-semibold">¿Eres comprador del mercado?</span>
+        </div>
+      </div>
+
+      <button onclick="enterAsConsumer()"
+        class="w-full bg-amber-400 hover:bg-amber-500 text-[#0f2952] font-extrabold py-3 rounded-2xl text-xs shadow-xs transition flex items-center justify-center gap-1.5">
+        <span>🎟️</span> Entrar como Cliente (Validar Boleta y Sorteo)
       </button>
     </div>
+
+    <p class="text-[11px] text-blue-200/80 text-center pb-2">
+      Sistema protegido • Cumplimiento tributario Nuevo RUS (D. Leg. 937)
+    </p>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- 2. APLICACIÓN PRINCIPAL (OCULTA HASTA INICIAR SESIÓN)     -->
+  <!-- ========================================================= -->
+  <div id="mainAppShell" class="hidden flex-1 flex flex-col">
+    <!-- HEADER INSTITUCIONAL -->
+    <header class="bg-gradient-to-r from-[#0f2952] to-[#1e40af] text-white px-4 pt-4 pb-3 sticky top-0 z-30 shadow-md">
+      <div class="flex items-center justify-between mb-2.5">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-amber-400 text-[#0f2952] font-extrabold flex items-center justify-center text-lg shadow">
+            CY
+          </div>
+          <div>
+            <div class="flex items-center gap-1.5">
+              <h1 class="font-extrabold text-base tracking-tight leading-none">ComprobaYa</h1>
+              <span class="text-[10px] bg-blue-800/80 border border-blue-400/30 px-1.5 py-0.5 rounded font-semibold">UPAO • SUNAT</span>
+            </div>
+            <p class="text-[11px] text-blue-200 mt-0.5" id="headerSubtitle">Puesto 142 • Mercado La Hermelinda</p>
+          </div>
+        </div>
+
+        <!-- BOTÓN CERRAR SESIÓN / VOLVER A PANTALLA DE USUARIOS -->
+        <button onclick="logoutToHome()" class="bg-rose-500/20 hover:bg-rose-500/30 border border-rose-300/40 text-white text-[11px] font-extrabold px-2.5 py-1.5 rounded-xl flex items-center gap-1 transition">
+          <span>🔒</span> Salir
+        </button>
+      </div>
+
+      <!-- BARRA DE SESIÓN ACTIVA -->
+      <div id="staffBar" class="bg-blue-950/70 border border-blue-400/25 px-3 py-1.5 rounded-xl flex items-center justify-between">
+        <div class="flex items-center gap-2 text-[11px]" id="activeStaffLabel">
+        </div>
+        <span id="badgeCumple" class="text-emerald-300 text-[10px] font-bold">★ Comercio que Cumple</span>
+      </div>
+    </header>
+
+    <!-- CONTENIDO DINÁMICO -->
+    <main class="flex-1 overflow-y-auto pb-24 px-4 pt-4 space-y-4" id="mainContent">
+    </main>
+
+    <!-- NAVEGACIÓN INFERIOR (COMERCIANTE) -->
+    <nav id="merchantNav" class="bg-white border-t border-slate-200 px-2 py-2 fixed bottom-0 w-full max-w-[430px] grid grid-cols-4 gap-1 z-30 shadow-lg">
+    </nav>
   </div>
 
   <!-- MODAL DE BOLETA EMITIDA -->
@@ -190,9 +226,10 @@
   };
 
   const state = {
-    role: 'merchant',
+    isAuthenticated: false,
+    role: 'merchant', // 'merchant' | 'consumer'
     staffRole: 'owner', // 'owner' (Doña Rosa) | 'assistant' (Sofía)
-    targetStaffToLogin: 'assistant',
+    selectedLoginUser: 'owner',
     merchantTab: 'cobrar',
     monthlyTotal: 4380.00,
     annualTotal: 52400.00,
@@ -233,60 +270,75 @@
     setTimeout(() => t.classList.add('hidden'), 4500);
   }
 
-  // --- GESTIÓN DE PIN Y CAMBIO DE USUARIO ---
-  function openPinModal() {
-    const nextTarget = state.staffRole === 'owner' ? 'assistant' : 'owner';
-    selectTargetStaff(nextTarget);
-    document.getElementById('pinInput').value = '';
-    document.getElementById('pinErrorMsg').classList.add('hidden');
-    document.getElementById('pinModal').classList.remove('hidden');
-    setTimeout(() => document.getElementById('pinInput').focus(), 100);
-  }
+  // --- LÓGICA DE PANTALLA DE INICIO / LOGIN ---
+  function selectLoginUser(user) {
+    state.selectedLoginUser = user;
+    const cardO = document.getElementById('loginCardOwner');
+    const cardA = document.getElementById('loginCardAssistant');
+    const lbl = document.getElementById('loginPinLabel');
+    document.getElementById('loginErrorMsg').classList.add('hidden');
+    document.getElementById('loginPinInput').value = '';
 
-  function closePinModal() {
-    document.getElementById('pinModal').classList.add('hidden');
-  }
-
-  function selectTargetStaff(target) {
-    state.targetStaffToLogin = target;
-    const ownerBtn = document.getElementById('targetOwnerBtn');
-    const assistantBtn = document.getElementById('targetAssistantBtn');
-    document.getElementById('pinErrorMsg').classList.add('hidden');
-    document.getElementById('pinInput').value = '';
-
-    if (target === 'owner') {
-      ownerBtn.className = 'p-2.5 rounded-2xl border-2 border-amber-400 bg-amber-50 text-left transition';
-      assistantBtn.className = 'p-2.5 rounded-2xl border-2 border-slate-200 bg-white text-left transition';
+    if (user === 'owner') {
+      cardO.className = 'p-3.5 rounded-2xl border-2 border-amber-400 bg-amber-50/80 text-center transition shadow-xs';
+      cardA.className = 'p-3.5 rounded-2xl border-2 border-slate-200 bg-slate-50 hover:bg-slate-100 text-center transition';
+      lbl.innerHTML = 'Ingresa el PIN de 4 dígitos de <strong class="text-[#0f2952]">Doña Rosa</strong>:';
     } else {
-      assistantBtn.className = 'p-2.5 rounded-2xl border-2 border-cyan-500 bg-cyan-50 text-left transition';
-      ownerBtn.className = 'p-2.5 rounded-2xl border-2 border-slate-200 bg-white text-left transition';
+      cardA.className = 'p-3.5 rounded-2xl border-2 border-cyan-500 bg-cyan-50/80 text-center transition shadow-xs';
+      cardO.className = 'p-3.5 rounded-2xl border-2 border-slate-200 bg-slate-50 hover:bg-slate-100 text-center transition';
+      lbl.innerHTML = 'Ingresa el PIN de 4 dígitos de <strong class="text-[#0f2952]">Sofía</strong>:';
     }
-    document.getElementById('pinInput').focus();
+    document.getElementById('loginPinInput').focus();
   }
 
-  function verifyStaffPin() {
-    const entered = document.getElementById('pinInput').value.trim();
-    const target = state.targetStaffToLogin;
+  function handleLoginSubmit() {
+    const enteredPin = document.getElementById('loginPinInput').value.trim();
+    const user = state.selectedLoginUser;
 
-    if (entered === STAFF_PINS[target]) {
-      state.staffRole = target;
-      closePinModal();
+    if (enteredPin === STAFF_PINS[user]) {
+      state.isAuthenticated = true;
+      state.role = 'merchant';
+      state.staffRole = user;
+      state.merchantTab = 'cobrar';
+
+      document.getElementById('loginScreen').classList.add('hidden');
+      document.getElementById('mainAppShell').classList.remove('hidden');
+      document.getElementById('merchantNav').classList.remove('hidden');
+      document.getElementById('staffBar').classList.remove('hidden');
+      document.getElementById('headerSubtitle').textContent = 'Puesto 142 • Mercado La Hermelinda';
+
       updateStaffHeaderUI();
-
-      if (target === 'owner') {
-        showToast('🔓 Bienvenida, Doña Rosa (Acceso Total)');
-      } else {
-        if (state.merchantTab === 'semaforo' || state.merchantTab === 'conciliar') {
-          state.merchantTab = 'cobrar';
-        }
-        showToast('🔓 Sesión iniciada: Sofía (Modo Ayudante)');
-      }
+      showToast(user === 'owner'
+        ? '🔓 Bienvenida, Doña Rosa (Control Total)'
+        : '🔓 Bienvenida, Sofía (Modo Ayudante)');
       render();
     } else {
-      document.getElementById('pinErrorMsg').classList.remove('hidden');
-      document.getElementById('pinInput').value = '';
-      document.getElementById('pinInput').focus();
+      document.getElementById('loginErrorMsg').classList.remove('hidden');
+      document.getElementById('loginPinInput').value = '';
+      document.getElementById('loginPinInput').focus();
     }
+  }
+
+  function enterAsConsumer() {
+    state.isAuthenticated = true;
+    state.role = 'consumer';
+
+    document.getElementById('loginScreen').classList.add('hidden');
+    document.getElementById('mainAppShell').classList.remove('hidden');
+    document.getElementById('merchantNav').classList.add('hidden');
+    document.getElementById('staffBar').classList.add('hidden');
+    document.getElementById('headerSubtitle').textContent = 'Vecino Trujillo • Sorteo Municipal';
+
+    render();
+  }
+
+  function logoutToHome() {
+    state.isAuthenticated = false;
+    document.getElementById('loginPinInput').value = '';
+    document.getElementById('loginErrorMsg').classList.add('hidden');
+    document.getElementById('mainAppShell').classList.add('hidden');
+    document.getElementById('loginScreen').classList.remove('hidden');
+    selectLoginUser('owner');
   }
 
   function updateStaffHeaderUI() {
@@ -318,33 +370,6 @@
       level: 'M'
     });
     return qr.toDataURL('image/png');
-  }
-
-  function switchRole(role) {
-    state.role = role;
-    const btnM = document.getElementById('btnRoleMerchant');
-    const btnC = document.getElementById('btnRoleConsumer');
-    const nav = document.getElementById('merchantNav');
-    const staffBar = document.getElementById('staffBar');
-    const sub = document.getElementById('headerSubtitle');
-    const badge = document.getElementById('badgeCumple');
-
-    if (role === 'merchant') {
-      btnM.className = 'py-1.5 px-2 rounded-lg bg-white text-[#0f2952] shadow transition';
-      btnC.className = 'py-1.5 px-2 rounded-lg text-blue-200 hover:text-white transition flex items-center justify-center gap-1';
-      nav.classList.remove('hidden');
-      staffBar.classList.remove('hidden');
-      sub.textContent = 'Puesto 142 • Mercado La Hermelinda';
-      badge.classList.remove('hidden');
-    } else {
-      btnC.className = 'py-1.5 px-2 rounded-lg bg-amber-400 text-[#0f2952] shadow transition flex items-center justify-center gap-1';
-      btnM.className = 'py-1.5 px-2 rounded-lg text-blue-200 hover:text-white transition';
-      nav.classList.add('hidden');
-      staffBar.classList.add('hidden');
-      sub.textContent = 'Vecino Trujillo • Sorteo Municipal';
-      badge.classList.add('hidden');
-    }
-    render();
   }
 
   function setMerchantTab(tab) {
@@ -706,6 +731,8 @@
   }
 
   function render() {
+    if (!state.isAuthenticated) return;
+
     const main = document.getElementById('mainContent');
     if (state.role === 'consumer') {
       main.innerHTML = renderConsumerView();
@@ -1159,7 +1186,8 @@
     `;
   }
 
-  render();
+  // Arranca enfocando el campo de PIN en la pantalla principal de acceso
+  setTimeout(() => document.getElementById('loginPinInput').focus(), 100);
 </script>
 </body>
 </html>
