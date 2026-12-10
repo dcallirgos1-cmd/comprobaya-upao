@@ -94,7 +94,7 @@
         <button onclick="closeModal()" class="text-slate-400 hover:text-slate-700 font-bold text-lg leading-none">✕</button>
       </div>
 
-      <div class="border-2 border-dashed border-slate-200 rounded-2xl p-3.5 my-2.5 bg-slate-50 text-center">
+      <div class="border-2 border-dashed border-slate-200 rounded-2xl p-3.5 my-3 bg-slate-50 text-center">
         <p class="text-xs font-extrabold text-slate-800 uppercase">Verduras y Tubérculos "Doña Rosa"</p>
         <p class="text-[11px] text-slate-500">RUC: 10181459201 • Nuevo RUS Cat. 1</p>
         <p class="text-[11px] text-slate-500 mb-2">Mercado La Hermelinda - Trujillo</p>
@@ -129,23 +129,12 @@
         </div>
       </div>
 
-      <!-- CAJA PARA INGRESAR EL CELULAR DEL CLIENTE Y ABRIR CHAT DIRECTO -->
-      <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3 mb-2.5">
-        <label class="block text-[11px] font-extrabold text-emerald-900 mb-1">
-          📱 Número de WhatsApp del cliente (9 dígitos):
-        </label>
-        <div class="flex gap-1.5">
-          <span class="bg-white border border-emerald-300 text-slate-600 text-xs font-extrabold px-2.5 py-2 rounded-xl flex items-center">+51</span>
-          <input type="tel" id="waPhoneInput" maxlength="9" placeholder="987654321" class="flex-1 px-3 py-2 rounded-xl border border-emerald-300 text-sm font-bold bg-white focus:outline-none focus:border-emerald-600">
-        </div>
-      </div>
-
       <div class="grid grid-cols-2 gap-2">
-        <button onclick="sendPdfDirectChat()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 px-3 rounded-xl text-xs flex items-center justify-center gap-1.5 shadow">
-          <span>📲</span> Ir al Chat + PDF
+        <button onclick="sharePdfToWhatsApp()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 px-3 rounded-xl text-xs flex items-center justify-center gap-1.5 shadow">
+          <span>📄</span> Enviar PDF WhatsApp
         </button>
-        <button onclick="downloadPdfOnly()" class="bg-slate-800 hover:bg-slate-900 text-white font-bold py-2.5 px-3 rounded-xl text-xs flex items-center justify-center gap-1.5 shadow">
-          <span>⬇️</span> Solo PDF
+        <button onclick="downloadPdfOnly()" class="bg-slate-800 hover:bg-slate-900 text-white font-bold py-3 px-3 rounded-xl text-xs flex items-center justify-center gap-1.5 shadow">
+          <span>⬇️</span> Descargar PDF
         </button>
       </div>
     </div>
@@ -320,9 +309,7 @@
     document.getElementById('modalMonto').textContent = `S/ ${p.amount.toFixed(2)}`;
     document.getElementById('modalQrImage').src = boletaData.qrDataUrl;
 
-    document.getElementById('waPhoneInput').value = '';
     document.getElementById('boletaModal').classList.remove('hidden');
-    setTimeout(() => document.getElementById('waPhoneInput').focus(), 100);
     render();
   }
 
@@ -389,7 +376,10 @@
     doc.text('Emitido con ComprobaYa - UPAO', 40, 144, { align: 'center' });
 
     const fileName = `Boleta-${b.serie}.pdf`;
-    return { doc, fileName };
+    const pdfBlob = doc.output('blob');
+    const pdfFile = new File([pdfBlob], fileName, { type: 'application/pdf' });
+
+    return { doc, pdfFile, fileName };
   }
 
   function downloadPdfOnly() {
@@ -400,27 +390,30 @@
     showToast(`⬇️ PDF descargado: ${fileName}`);
   }
 
-  // OPCIÓN B: Descarga el PDF real y abre DIRECTAMENTE el chat de WhatsApp del número ingresado
-  function sendPdfDirectChat() {
-    const rawPhone = document.getElementById('waPhoneInput').value.replace(/\D/g, '');
-    if (rawPhone.length !== 9) {
-      showToast('⚠️ Ingresa el número celular de 9 dígitos del cliente');
-      document.getElementById('waPhoneInput').focus();
-      return;
+  async function sharePdfToWhatsApp() {
+    const b = state.lastIssuedBoleta;
+    if (!b) return;
+    const { doc, pdfFile, fileName } = buildBoletaPdfFile(b);
+
+    // En celular (Android/iOS): carga el PDF real en WhatsApp para elegir/buscar el número
+    if (navigator.canShare && navigator.canShare({ files: [pdfFile] })) {
+      try {
+        await navigator.share({
+          files: [pdfFile],
+          title: `Boleta ${b.serie}`
+        });
+        closeModal();
+        return;
+      } catch (err) {
+        return;
+      }
     }
 
-    const b = state.lastIssuedBoleta;
-    const { doc, fileName } = buildBoletaPdfFile(b);
-
-    // 1. Descarga el PDF real con QR al dispositivo
+    // En computadora: descarga el PDF y abre WhatsApp Web para que busques el número y adjuntes
     doc.save(fileName);
-
-    // 2. Abre DIRECTAMENTE el chat de ese número (sin pasar por lista de contactos)
-    const directChatUrl = `https://api.whatsapp.com/send?phone=51${rawPhone}`;
-    window.open(directChatUrl, '_blank');
-
+    window.open('https://web.whatsapp.com/', '_blank');
     closeModal();
-    showToast(`📄 PDF ${fileName} descargado. Adjúntalo con el clip 📎 en el chat abierto.`);
+    showToast(`📄 PDF ${fileName} descargado. Abre el chat en WhatsApp Web y arrastra el archivo.`);
   }
 
   function closeModal() {
