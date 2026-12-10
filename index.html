@@ -441,36 +441,49 @@
     }
   }
 
-  // FUNCIÓN PARA ANULAR / ELIMINAR BOLETA EMITIDA POR ERROR
-  function deleteOrAnnulBoleta(id) {
+  // ANULAR SOLO LA BOLETA (MANTIENE EL COBRO PARA VOLVER A EMITIRLA)
+  function annulBoletaOnly(id) {
     const idx = state.transactions.findIndex(t => t.id === id);
     if (idx === -1) return;
 
     const tx = state.transactions[idx];
     const oldSerie = tx.serie;
 
-    if (!confirm(`¿Seguro que deseas anular/eliminar la boleta ${oldSerie} por S/ ${tx.amount.toFixed(2)}?`)) {
+    if (!confirm(`¿Anular solo la boleta ${oldSerie} (S/ ${tx.amount.toFixed(2)})? El cobro quedará pendiente para re-emitir.`)) {
       return;
     }
 
-    // Resta el importe del control mensual y anual del Nuevo RUS
     if (tx.hasBoleta) {
       state.monthlyTotal = Math.max(0, state.monthlyTotal - tx.amount);
       state.annualTotal = Math.max(0, state.annualTotal - tx.amount);
     }
 
-    if (tx.wallet === 'Efectivo') {
-      // Si fue efectivo registrado por error, se elimina completamente
-      state.transactions.splice(idx, 1);
-      showToast(`🗑️ Boleta ${oldSerie} (Efectivo) eliminada del registro.`);
-    } else {
-      // Si fue cobro digital (Yape/Plin), el cobro sigue existiendo pero queda sin boleta para re-emitirla bien
-      tx.hasBoleta = false;
-      tx.serie = null;
-      tx.validatedByClient = false;
-      showToast(`🗑️ Boleta ${oldSerie} anulada. El cobro ${tx.wallet} quedó listo para re-emitir.`);
+    tx.hasBoleta = false;
+    tx.serie = null;
+    tx.validatedByClient = false;
+    showToast(`⚠️ Boleta ${oldSerie} anulada. Cobro listo para volver a emitir.`);
+    render();
+  }
+
+  // ELIMINAR LA VENTA COMPLETA DEL REGISTRO (TENGA O NO TENGA BOLETA)
+  function deleteTransaction(id) {
+    const idx = state.transactions.findIndex(t => t.id === id);
+    if (idx === -1) return;
+
+    const tx = state.transactions[idx];
+    const label = tx.hasBoleta ? `la venta y su boleta ${tx.serie}` : `la venta "${tx.concept}"`;
+
+    if (!confirm(`¿Seguro que deseas eliminar ${label} por S/ ${tx.amount.toFixed(2)}?`)) {
+      return;
     }
 
+    if (tx.hasBoleta) {
+      state.monthlyTotal = Math.max(0, state.monthlyTotal - tx.amount);
+      state.annualTotal = Math.max(0, state.annualTotal - tx.amount);
+    }
+
+    state.transactions.splice(idx, 1);
+    showToast(`🗑️ Venta de S/ ${tx.amount.toFixed(2)} eliminada por completo.`);
     render();
   }
 
@@ -638,7 +651,9 @@
           <button onclick="setMerchantTab('conciliar')" class="text-xs font-bold text-[#1e40af]">Ver todas →</button>
         </div>
         <div class="space-y-2">
-          ${state.transactions.slice(0, 3).map(tx => `
+          ${state.transactions.length === 0 ? `
+            <p class="text-xs text-slate-400 text-center py-4 bg-white rounded-xl border border-slate-200">No hay ventas registradas aún.</p>
+          ` : state.transactions.slice(0, 3).map(tx => `
             <div class="bg-white p-3 rounded-xl border border-slate-200/80 flex items-center justify-between">
               <div class="flex items-center gap-2.5">
                 <div class="w-8 h-8 rounded-lg font-extrabold text-xs flex items-center justify-center ${getWalletBadgeStyle(tx.wallet)}">
@@ -654,9 +669,13 @@
                 ${tx.hasBoleta
                   ? `<div class="flex items-center justify-end gap-1 mt-0.5">
                       <span class="text-[10px] font-bold text-emerald-600 bg-emerald-50 px-1.5 py-0.5 rounded">✓ Boleta</span>
-                      <button onclick="deleteOrAnnulBoleta(${tx.id})" title="Anular boleta por error" class="text-[10px] font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 px-1.5 py-0.5 rounded">Anular</button>
+                      <button onclick="annulBoletaOnly(${tx.id})" title="Anular solo la boleta" class="text-[10px] font-bold text-amber-700 bg-amber-50 hover:bg-amber-100 px-1.5 py-0.5 rounded">Anular</button>
+                      <button onclick="deleteTransaction(${tx.id})" title="Eliminar venta completa" class="text-[10px] font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 px-1.5 py-0.5 rounded">🗑️</button>
                     </div>`
-                  : `<button onclick="reconcileSingle(${tx.id})" class="text-[10px] font-bold text-amber-700 bg-amber-100 px-1.5 py-0.5 rounded mt-0.5">Emitir ahora</button>`
+                  : `<div class="flex items-center justify-end gap-1 mt-0.5">
+                      <button onclick="reconcileSingle(${tx.id})" class="text-[10px] font-bold text-amber-700 bg-amber-100 hover:bg-amber-200 px-1.5 py-0.5 rounded">Emitir ahora</button>
+                      <button onclick="deleteTransaction(${tx.id})" title="Eliminar venta completa" class="text-[10px] font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 px-1.5 py-0.5 rounded">🗑️</button>
+                    </div>`
                 }
               </div>
             </div>
@@ -786,7 +805,9 @@
         `}
 
         <div class="space-y-2 pt-1">
-          ${state.transactions.map(tx => `
+          ${state.transactions.length === 0 ? `
+            <p class="text-xs text-slate-400 text-center py-6">No hay ventas registradas en el historial.</p>
+          ` : state.transactions.map(tx => `
             <div class="p-3 rounded-2xl border ${tx.hasBoleta ? 'bg-white border-slate-200' : 'bg-amber-50/40 border-amber-300'} flex items-center justify-between">
               <div>
                 <div class="flex items-center gap-1.5">
@@ -802,9 +823,13 @@
                 ${tx.hasBoleta
                   ? `<div class="flex items-center justify-end gap-1 mt-1">
                       <span class="text-[10px] font-bold text-emerald-600">✓ Respaldado</span>
-                      <button onclick="deleteOrAnnulBoleta(${tx.id})" class="bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 text-[10px] font-bold px-2 py-0.5 rounded-lg">Anular</button>
+                      <button onclick="annulBoletaOnly(${tx.id})" class="bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 text-[10px] font-bold px-2 py-0.5 rounded-lg">Anular</button>
+                      <button onclick="deleteTransaction(${tx.id})" title="Eliminar venta" class="bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 text-[10px] font-bold px-2 py-0.5 rounded-lg">🗑️</button>
                     </div>`
-                  : `<button onclick="reconcileSingle(${tx.id})" class="mt-1 bg-[#1e40af] text-white text-[10px] font-bold px-2.5 py-1 rounded-lg shadow-xs">Emitir Boleta</button>`
+                  : `<div class="flex items-center justify-end gap-1 mt-1">
+                      <button onclick="reconcileSingle(${tx.id})" class="bg-[#1e40af] text-white text-[10px] font-bold px-2.5 py-1 rounded-lg shadow-xs">Emitir Boleta</button>
+                      <button onclick="deleteTransaction(${tx.id})" title="Eliminar venta" class="bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 text-[10px] font-bold px-2 py-1 rounded-lg">🗑️</button>
+                    </div>`
                 }
               </div>
             </div>
