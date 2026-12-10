@@ -441,6 +441,39 @@
     }
   }
 
+  // FUNCIÓN PARA ANULAR / ELIMINAR BOLETA EMITIDA POR ERROR
+  function deleteOrAnnulBoleta(id) {
+    const idx = state.transactions.findIndex(t => t.id === id);
+    if (idx === -1) return;
+
+    const tx = state.transactions[idx];
+    const oldSerie = tx.serie;
+
+    if (!confirm(`¿Seguro que deseas anular/eliminar la boleta ${oldSerie} por S/ ${tx.amount.toFixed(2)}?`)) {
+      return;
+    }
+
+    // Resta el importe del control mensual y anual del Nuevo RUS
+    if (tx.hasBoleta) {
+      state.monthlyTotal = Math.max(0, state.monthlyTotal - tx.amount);
+      state.annualTotal = Math.max(0, state.annualTotal - tx.amount);
+    }
+
+    if (tx.wallet === 'Efectivo') {
+      // Si fue efectivo registrado por error, se elimina completamente
+      state.transactions.splice(idx, 1);
+      showToast(`🗑️ Boleta ${oldSerie} (Efectivo) eliminada del registro.`);
+    } else {
+      // Si fue cobro digital (Yape/Plin), el cobro sigue existiendo pero queda sin boleta para re-emitirla bien
+      tx.hasBoleta = false;
+      tx.serie = null;
+      tx.validatedByClient = false;
+      showToast(`🗑️ Boleta ${oldSerie} anulada. El cobro ${tx.wallet} quedó listo para re-emitir.`);
+    }
+
+    render();
+  }
+
   function validateClientBoleta(id) {
     const tx = state.transactions.find(t => t.id === id);
     if (tx && tx.hasBoleta && !tx.validatedByClient) {
@@ -619,8 +652,11 @@
               <div class="text-right">
                 <p class="text-xs font-extrabold text-slate-900">S/ ${tx.amount.toFixed(2)}</p>
                 ${tx.hasBoleta
-                  ? `<span class="text-[10px] font-bold text-emerald-600 bg-emerald-50 px-1.5 py-0.5 rounded">✓ Con boleta</span>`
-                  : `<button onclick="reconcileSingle(${tx.id})" class="text-[10px] font-bold text-amber-700 bg-amber-100 px-1.5 py-0.5 rounded">Emitir ahora</button>`
+                  ? `<div class="flex items-center justify-end gap-1 mt-0.5">
+                      <span class="text-[10px] font-bold text-emerald-600 bg-emerald-50 px-1.5 py-0.5 rounded">✓ Boleta</span>
+                      <button onclick="deleteOrAnnulBoleta(${tx.id})" title="Anular boleta por error" class="text-[10px] font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 px-1.5 py-0.5 rounded">Anular</button>
+                    </div>`
+                  : `<button onclick="reconcileSingle(${tx.id})" class="text-[10px] font-bold text-amber-700 bg-amber-100 px-1.5 py-0.5 rounded mt-0.5">Emitir ahora</button>`
                 }
               </div>
             </div>
@@ -764,7 +800,10 @@
               <div class="text-right">
                 <p class="text-xs font-extrabold text-slate-900">S/ ${tx.amount.toFixed(2)}</p>
                 ${tx.hasBoleta
-                  ? `<span class="text-[10px] font-bold text-emerald-600">✓ Respaldado</span>`
+                  ? `<div class="flex items-center justify-end gap-1 mt-1">
+                      <span class="text-[10px] font-bold text-emerald-600">✓ Respaldado</span>
+                      <button onclick="deleteOrAnnulBoleta(${tx.id})" class="bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 text-[10px] font-bold px-2 py-0.5 rounded-lg">Anular</button>
+                    </div>`
                   : `<button onclick="reconcileSingle(${tx.id})" class="mt-1 bg-[#1e40af] text-white text-[10px] font-bold px-2.5 py-1 rounded-lg shadow-xs">Emitir Boleta</button>`
                 }
               </div>
