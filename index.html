@@ -59,13 +59,14 @@
       </button>
     </div>
 
-    <!-- SELECTOR DE USUARIO EN EL PUESTO (DUEÑA VS AYUDANTE) -->
-    <div id="staffBar" class="mt-2 bg-blue-950/60 border border-blue-400/20 p-1 rounded-xl grid grid-cols-2 gap-1 text-[11px] font-bold">
-      <button onclick="switchStaff('owner')" id="btnStaffOwner" class="py-1.5 px-2 rounded-lg bg-amber-400 text-[#0f2952] shadow transition flex items-center justify-center gap-1">
-        👑 Dueña: Doña Rosa
-      </button>
-      <button onclick="switchStaff('assistant')" id="btnStaffAssistant" class="py-1.5 px-2 rounded-lg text-blue-200 hover:text-white transition flex items-center justify-center gap-1">
-        👩‍💼 Ayudante: Sofía
+    <!-- BARRA DE USUARIO ACTIVO CON SEGURIDAD POR PIN -->
+    <div id="staffBar" class="mt-2 bg-blue-950/70 border border-blue-400/25 px-2.5 py-1.5 rounded-xl flex items-center justify-between">
+      <div class="flex items-center gap-1.5 text-[11px]" id="activeStaffLabel">
+        <span class="bg-amber-400 text-[#0f2952] font-extrabold px-2 py-0.5 rounded-md">👑 Dueña: Doña Rosa</span>
+        <span class="text-blue-200 text-[10px]">🔓 Acceso total</span>
+      </div>
+      <button onclick="openPinModal()" class="bg-white/15 hover:bg-white/25 text-white text-[10px] font-extrabold px-2.5 py-1 rounded-lg border border-white/20 transition flex items-center gap-1">
+        <span>🔐</span> Cambiar usuario
       </button>
     </div>
   </header>
@@ -77,6 +78,50 @@
   <!-- NAVEGACIÓN INFERIOR (COMERCIANTE) -->
   <nav id="merchantNav" class="bg-white border-t border-slate-200 px-2 py-2 fixed bottom-0 w-full max-w-[430px] grid grid-cols-4 gap-1 z-30 shadow-lg">
   </nav>
+
+  <!-- MODAL DE SEGURIDAD: INICIO DE SESIÓN CON PIN -->
+  <div id="pinModal" class="hidden fixed inset-0 bg-slate-900/80 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-xs w-full p-5 shadow-2xl border border-slate-100">
+      <div class="flex justify-between items-center mb-3">
+        <span class="text-xs font-extrabold uppercase tracking-wider text-[#0f2952] bg-blue-50 px-2.5 py-1 rounded-full">
+          🔐 Acceso al Puesto 142
+        </span>
+        <button onclick="closePinModal()" class="text-slate-400 hover:text-slate-700 font-bold text-lg leading-none">✕</button>
+      </div>
+
+      <p class="text-xs text-slate-600 mb-2 font-medium">1. Selecciona tu usuario:</p>
+      <div class="grid grid-cols-2 gap-2 mb-3">
+        <button type="button" onclick="selectTargetStaff('owner')" id="targetOwnerBtn" class="p-2.5 rounded-2xl border-2 border-amber-400 bg-amber-50 text-left transition">
+          <span class="block text-base">👑</span>
+          <span class="block text-xs font-extrabold text-slate-900">Doña Rosa</span>
+          <span class="block text-[10px] text-amber-800 font-semibold">Dueña (Total)</span>
+        </button>
+        <button type="button" onclick="selectTargetStaff('assistant')" id="targetAssistantBtn" class="p-2.5 rounded-2xl border-2 border-slate-200 bg-white text-left transition">
+          <span class="block text-base">👩‍💼</span>
+          <span class="block text-xs font-extrabold text-slate-900">Sofía</span>
+          <span class="block text-[10px] text-slate-500 font-semibold">Ayudante (Caja)</span>
+        </button>
+      </div>
+
+      <p class="text-xs text-slate-600 mb-1.5 font-medium">2. Ingresa tu PIN de 4 dígitos:</p>
+      <input type="password" id="pinInput" maxlength="4" inputmode="numeric" placeholder="••••"
+        onkeydown="if(event.key==='Enter') verifyStaffPin()"
+        class="w-full text-center tracking-[0.6em] text-xl font-extrabold py-2.5 px-3 rounded-xl border-2 border-slate-300 focus:border-[#1e40af] focus:outline-none bg-slate-50 mb-1.5" />
+
+      <p id="pinErrorMsg" class="hidden text-[11px] font-bold text-rose-600 text-center mb-2">
+        ❌ PIN incorrecto. Intenta nuevamente.
+      </p>
+
+      <!-- AYUDA VISUAL PARA LA DEMO / EXPOSICIÓN -->
+      <div class="bg-slate-100 rounded-xl p-2 mb-3 text-[10px] text-slate-600 text-center">
+        <strong>Claves Demo:</strong> Doña Rosa: <code class="bg-white px-1.5 py-0.5 rounded font-bold text-slate-900">1234</code> • Sofía: <code class="bg-white px-1.5 py-0.5 rounded font-bold text-slate-900">0000</code>
+      </div>
+
+      <button onclick="verifyStaffPin()" class="w-full bg-[#0f2952] hover:bg-blue-900 text-white font-extrabold py-3 rounded-xl text-xs shadow transition">
+        Ingresar al Sistema
+      </button>
+    </div>
+  </div>
 
   <!-- MODAL DE BOLETA EMITIDA -->
   <div id="boletaModal" class="hidden fixed inset-0 bg-slate-900/70 backdrop-blur-xs z-50 flex items-center justify-center p-4 overflow-y-auto">
@@ -144,9 +189,15 @@
 </div>
 
 <script>
+  const STAFF_PINS = {
+    owner: '1234',
+    assistant: '0000'
+  };
+
   const state = {
     role: 'merchant',
     staffRole: 'owner', // 'owner' (Doña Rosa) | 'assistant' (Sofía)
+    targetStaffToLogin: 'assistant',
     merchantTab: 'cobrar',
     monthlyTotal: 4380.00,
     annualTotal: 52400.00,
@@ -185,6 +236,78 @@
     t.textContent = msg;
     t.classList.remove('hidden');
     setTimeout(() => t.classList.add('hidden'), 4500);
+  }
+
+  // --- GESTIÓN DE PIN Y CAMBIO DE USUARIO ---
+  function openPinModal() {
+    // Sugiere por defecto cambiar al otro usuario
+    const nextTarget = state.staffRole === 'owner' ? 'assistant' : 'owner';
+    selectTargetStaff(nextTarget);
+    document.getElementById('pinInput').value = '';
+    document.getElementById('pinErrorMsg').classList.add('hidden');
+    document.getElementById('pinModal').classList.remove('hidden');
+    setTimeout(() => document.getElementById('pinInput').focus(), 100);
+  }
+
+  function closePinModal() {
+    document.getElementById('pinModal').classList.add('hidden');
+  }
+
+  function selectTargetStaff(target) {
+    state.targetStaffToLogin = target;
+    const ownerBtn = document.getElementById('targetOwnerBtn');
+    const assistantBtn = document.getElementById('targetAssistantBtn');
+    document.getElementById('pinErrorMsg').classList.add('hidden');
+    document.getElementById('pinInput').value = '';
+
+    if (target === 'owner') {
+      ownerBtn.className = 'p-2.5 rounded-2xl border-2 border-amber-400 bg-amber-50 text-left transition';
+      assistantBtn.className = 'p-2.5 rounded-2xl border-2 border-slate-200 bg-white text-left transition';
+    } else {
+      assistantBtn.className = 'p-2.5 rounded-2xl border-2 border-cyan-500 bg-cyan-50 text-left transition';
+      ownerBtn.className = 'p-2.5 rounded-2xl border-2 border-slate-200 bg-white text-left transition';
+    }
+    document.getElementById('pinInput').focus();
+  }
+
+  function verifyStaffPin() {
+    const entered = document.getElementById('pinInput').value.trim();
+    const target = state.targetStaffToLogin;
+
+    if (entered === STAFF_PINS[target]) {
+      state.staffRole = target;
+      closePinModal();
+      updateStaffHeaderUI();
+
+      if (target === 'owner') {
+        showToast('🔓 Bienvenida, Doña Rosa (Acceso Total)');
+      } else {
+        if (state.merchantTab === 'semaforo' || state.merchantTab === 'conciliar') {
+          state.merchantTab = 'cobrar';
+        }
+        showToast('🔓 Sesión iniciada: Sofía (Modo Ayudante)');
+      }
+      render();
+    } else {
+      document.getElementById('pinErrorMsg').classList.remove('hidden');
+      document.getElementById('pinInput').value = '';
+      document.getElementById('pinInput').focus();
+    }
+  }
+
+  function updateStaffHeaderUI() {
+    const label = document.getElementById('activeStaffLabel');
+    if (state.staffRole === 'owner') {
+      label.innerHTML = `
+        <span class="bg-amber-400 text-[#0f2952] font-extrabold px-2 py-0.5 rounded-md">👑 Dueña: Doña Rosa</span>
+        <span class="text-blue-200 text-[10px]">🔓 Acceso total</span>
+      `;
+    } else {
+      label.innerHTML = `
+        <span class="bg-cyan-300 text-[#0f2952] font-extrabold px-2 py-0.5 rounded-md">👩‍💼 Ayudante: Sofía</span>
+        <span class="text-blue-200 text-[10px]">🔒 Solo cobros</span>
+      `;
+    }
   }
 
   function generateRealQrDataUrl(b) {
@@ -226,27 +349,6 @@
       staffBar.classList.add('hidden');
       sub.textContent = 'Vecino Trujillo • Sorteo Municipal';
       badge.classList.add('hidden');
-    }
-    render();
-  }
-
-  function switchStaff(staff) {
-    state.staffRole = staff;
-    const btnO = document.getElementById('btnStaffOwner');
-    const btnA = document.getElementById('btnStaffAssistant');
-
-    if (staff === 'owner') {
-      btnO.className = 'py-1.5 px-2 rounded-lg bg-amber-400 text-[#0f2952] shadow transition flex items-center justify-center gap-1';
-      btnA.className = 'py-1.5 px-2 rounded-lg text-blue-200 hover:text-white transition flex items-center justify-center gap-1';
-      showToast('👑 Sesión activa: Doña Rosa (Acceso Total)');
-    } else {
-      btnA.className = 'py-1.5 px-2 rounded-lg bg-cyan-300 text-[#0f2952] shadow transition flex items-center justify-center gap-1';
-      btnO.className = 'py-1.5 px-2 rounded-lg text-blue-200 hover:text-white transition flex items-center justify-center gap-1';
-      // Si la ayudante estaba en una pestaña restringida, vuelve a Cobrar
-      if (state.merchantTab === 'semaforo' || state.merchantTab === 'conciliar') {
-        state.merchantTab = 'cobrar';
-      }
-      showToast('👩‍💼 Sesión activa: Sofía (Modo Cajera/Ayudante)');
     }
     render();
   }
@@ -878,7 +980,6 @@
     const rate = getComplianceRate();
     const pendingCount = state.transactions.filter(t => !t.hasBoleta).length;
 
-    // Cuadre de caja por vendedora (solo ventas con boleta emitida o registradas)
     const rosaTotal = state.transactions
       .filter(t => t.seller === 'Doña Rosa')
       .reduce((acc, t) => acc + t.amount, 0);
