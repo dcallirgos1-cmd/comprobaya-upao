@@ -106,16 +106,11 @@
       <p class="text-xs text-slate-600 mb-1.5 font-medium">2. Ingresa tu PIN de 4 dígitos:</p>
       <input type="password" id="pinInput" maxlength="4" inputmode="numeric" placeholder="••••"
         onkeydown="if(event.key==='Enter') verifyStaffPin()"
-        class="w-full text-center tracking-[0.6em] text-xl font-extrabold py-2.5 px-3 rounded-xl border-2 border-slate-300 focus:border-[#1e40af] focus:outline-none bg-slate-50 mb-1.5" />
+        class="w-full text-center tracking-[0.6em] text-xl font-extrabold py-2.5 px-3 rounded-xl border-2 border-slate-300 focus:border-[#1e40af] focus:outline-none bg-slate-50 mb-3" />
 
-      <p id="pinErrorMsg" class="hidden text-[11px] font-bold text-rose-600 text-center mb-2">
+      <p id="pinErrorMsg" class="hidden text-[11px] font-bold text-rose-600 text-center -mt-1.5 mb-2.5">
         ❌ PIN incorrecto. Intenta nuevamente.
       </p>
-
-      <!-- AYUDA VISUAL PARA LA DEMO / EXPOSICIÓN -->
-      <div class="bg-slate-100 rounded-xl p-2 mb-3 text-[10px] text-slate-600 text-center">
-        <strong>Claves Demo:</strong> Doña Rosa: <code class="bg-white px-1.5 py-0.5 rounded font-bold text-slate-900">1234</code> • Sofía: <code class="bg-white px-1.5 py-0.5 rounded font-bold text-slate-900">0000</code>
-      </div>
 
       <button onclick="verifyStaffPin()" class="w-full bg-[#0f2952] hover:bg-blue-900 text-white font-extrabold py-3 rounded-xl text-xs shadow transition">
         Ingresar al Sistema
@@ -240,7 +235,6 @@
 
   // --- GESTIÓN DE PIN Y CAMBIO DE USUARIO ---
   function openPinModal() {
-    // Sugiere por defecto cambiar al otro usuario
     const nextTarget = state.staffRole === 'owner' ? 'assistant' : 'owner';
     selectTargetStaff(nextTarget);
     document.getElementById('pinInput').value = '';
