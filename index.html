@@ -85,8 +85,8 @@
   </nav>
 
   <!-- MODAL DE BOLETA EMITIDA EN 1 TOQUE -->
-  <div id="boletaModal" class="hidden fixed inset-0 bg-slate-900/70 backdrop-blur-xs z-50 flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-sm w-full p-5 shadow-2xl border border-slate-100">
+  <div id="boletaModal" class="hidden fixed inset-0 bg-slate-900/70 backdrop-blur-xs z-50 flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-5 shadow-2xl border border-slate-100 my-auto">
       <div class="flex justify-between items-start mb-2">
         <span class="bg-emerald-100 text-emerald-800 text-xs font-extrabold px-2.5 py-1 rounded-full">
           ✓ Boleta Emitida en <span id="emitTime">2.4</span>s
@@ -120,7 +120,7 @@
           </div>
         </div>
         <div class="mt-3 flex flex-col items-center">
-          <div class="w-24 h-24 bg-white p-1.5 rounded-xl border border-slate-200 shadow-xs flex items-center justify-center">
+          <div class="w-20 h-20 bg-white p-1.5 rounded-xl border border-slate-200 shadow-xs flex items-center justify-center">
             <svg viewBox="0 0 100 100" class="w-full h-full fill-slate-800">
               <rect x="10" y="10" width="25" height="25" rx="3"/><rect x="15" y="15" width="15" height="15" fill="white"/><rect x="18" y="18" width="9" height="9"/>
               <rect x="65" y="10" width="25" height="25" rx="3"/><rect x="70" y="15" width="15" height="15" fill="white"/><rect x="73" y="18" width="9" height="9"/>
@@ -133,8 +133,22 @@
         </div>
       </div>
 
+      <!-- SECCIÓN DE ENVÍO REAL POR WHATSAPP -->
+      <div id="whatsappBox" class="hidden mb-2.5 bg-emerald-50 border border-emerald-200 rounded-2xl p-3">
+        <label class="block text-[11px] font-extrabold text-emerald-900 mb-1">
+          📱 Celular del cliente (9 dígitos):
+        </label>
+        <div class="flex gap-1.5">
+          <span class="bg-white border border-emerald-300 text-slate-600 text-xs font-extrabold px-2.5 py-2 rounded-xl flex items-center">+51</span>
+          <input type="tel" id="waPhoneInput" maxlength="9" placeholder="987654321" class="flex-1 px-3 py-2 rounded-xl border border-emerald-300 text-sm font-bold bg-white focus:outline-none focus:border-emerald-600">
+          <button onclick="launchWhatsAppReal()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs px-3.5 py-2 rounded-xl shadow">
+            Enviar
+          </button>
+        </div>
+      </div>
+
       <div class="grid grid-cols-2 gap-2">
-        <button onclick="sendWhatsAppToast()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 px-3 rounded-xl text-xs flex items-center justify-center gap-1.5 shadow">
+        <button onclick="toggleWhatsAppInput()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 px-3 rounded-xl text-xs flex items-center justify-center gap-1.5 shadow">
           <span>💬</span> Enviar WhatsApp
         </button>
         <button onclick="switchToConsumerFromModal()" class="bg-amber-400 hover:bg-amber-500 text-[#0f2952] font-extrabold py-2.5 px-3 rounded-xl text-xs flex items-center justify-center gap-1.5 shadow">
@@ -158,6 +172,7 @@
     correlativo: 148,
     consumerPoints: 35,
     raffleTickets: 2,
+    lastIssuedBoleta: null,
     pendingPayment: {
       wallet: 'Yape',
       amount: 18.50,
@@ -267,7 +282,7 @@
     state.monthlyTotal += p.amount;
     state.annualTotal += p.amount;
 
-    state.transactions.unshift({
+    const boletaData = {
       id: Date.now(),
       time: 'Ahora',
       wallet: p.wallet,
@@ -275,8 +290,12 @@
       amount: p.amount,
       hasBoleta: true,
       serie,
+      dni: p.amount > 700 ? p.customerDni : 'Consumidor Final',
       validatedByClient: false
-    });
+    };
+
+    state.lastIssuedBoleta = boletaData;
+    state.transactions.unshift(boletaData);
 
     document.getElementById('emitTime').textContent = (Math.random() * (3.2 - 1.8) + 1.8).toFixed(1);
     document.getElementById('modalSerie').textContent = `BOLETA ELECTRÓNICA ${serie}`;
@@ -285,6 +304,7 @@
     document.getElementById('modalCliente').textContent = p.amount > 700 ? `DNI: ${p.customerDni}` : 'Consumidor Final (Sin DNI)';
     document.getElementById('modalMonto').textContent = `S/ ${p.amount.toFixed(2)}`;
 
+    document.getElementById('whatsappBox').classList.add('hidden');
     document.getElementById('boletaModal').classList.remove('hidden');
     render();
   }
@@ -293,9 +313,38 @@
     document.getElementById('boletaModal').classList.add('hidden');
   }
 
-  function sendWhatsAppToast() {
+  function toggleWhatsAppInput() {
+    const box = document.getElementById('whatsappBox');
+    box.classList.toggle('hidden');
+    if (!box.classList.contains('hidden')) {
+      document.getElementById('waPhoneInput').focus();
+    }
+  }
+
+  function launchWhatsAppReal() {
+    const rawPhone = document.getElementById('waPhoneInput').value.replace(/\D/g, '');
+    if (rawPhone.length !== 9) {
+      showToast('⚠️ Ingresa un número celular válido de 9 dígitos');
+      return;
+    }
+
+    const b = state.lastIssuedBoleta;
+    const mensaje = 
+`🧾 *BOLETA DE VENTA ELECTRÓNICA - ComprobaYa*
+*Comercio:* Verduras y Tubérculos "Doña Rosa"
+*RUC:* 10181459201 (Nuevo RUS)
+*Comprobante:* ${b.serie}
+*Detalle:* ${b.concept}
+*Pago:* ${b.wallet}
+*Total Pagado:* S/ ${b.amount.toFixed(2)}
+
+🎟️ ¡Valida tu boleta y participa en el Sorteo Municipal de Trujillo!
+👉 ${window.location.href}`;
+
+    const url = `https://wa.me/51${rawPhone}?text=${encodeURIComponent(mensaje)}`;
+    window.open(url, '_blank');
     closeModal();
-    showToast('💬 Boleta PDF y QR enviados al WhatsApp del cliente');
+    showToast('💬 Abriendo WhatsApp con la boleta lista...');
   }
 
   function switchToConsumerFromModal() {
