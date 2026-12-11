@@ -28,7 +28,7 @@
 <body class="antialiased text-slate-800">
 <div class="phone-frame" id="app">
   <!-- ========================================================= -->
-  <!-- 1. PANTALLA PRINCIPAL DE ACCESO (LOCK SCREEN INICIAL)     -->
+  <!-- 1. PANTALLA PRINCIPAL DE ACCESO (MULTI-PUESTO)            -->
   <!-- ========================================================= -->
   <div id="loginScreen" class="flex-1 flex flex-col justify-between bg-gradient-to-b from-[#0f2952] via-[#17366e] to-[#0f2952] text-white p-6">
     <!-- CABECERA INSTITUCIONAL -->
@@ -40,61 +40,67 @@
         <span>UPAO • SUNAT • Trujillo</span>
       </div>
       <h1 class="text-2xl font-extrabold tracking-tight">ComprobaYa</h1>
-      <p class="text-xs text-blue-200 mt-1">Puesto 142 • Mercado La Hermelinda</p>
+      <p id="loginHeaderStallSubtitle" class="text-xs text-blue-200 mt-1">Puesto 142 • Mercado La Hermelinda</p>
     </div>
+
     <!-- TARJETA CENTRAL DE SELECCIÓN DE USUARIO -->
-    <div class="bg-white text-slate-800 rounded-3xl p-5 shadow-2xl my-6">
+    <div class="bg-white text-slate-800 rounded-3xl p-5 shadow-2xl my-5">
       <h2 class="text-sm font-extrabold text-[#0f2952] text-center uppercase tracking-wider mb-1">
         🔐 Acceso al Sistema del Puesto
       </h2>
-      <p class="text-xs text-slate-500 text-center mb-4">
-        Selecciona tu perfil para continuar
+      <p class="text-xs text-slate-500 text-center mb-3">
+        Selecciona el puesto y tu perfil para ingresar
       </p>
-      <!-- PASO A: ELEGIR USUARIO -->
-      <div class="grid grid-cols-2 gap-2.5 mb-4">
-        <button type="button" onclick="selectLoginUser('owner')" id="loginCardOwner"
-          class="p-3.5 rounded-2xl border-2 border-amber-400 bg-amber-50/80 text-center transition shadow-xs">
-          <span class="block text-2xl mb-1">👑</span>
-          <span class="block text-sm font-extrabold text-slate-900">Doña Rosa</span>
-          <span class="block text-[11px] font-bold text-amber-800 mt-0.5">Dueña (Total)</span>
-        </button>
-        <button type="button" onclick="selectLoginUser('assistant')" id="loginCardAssistant"
-          class="p-3.5 rounded-2xl border-2 border-slate-200 bg-slate-50 hover:bg-slate-100 text-center transition">
-          <span class="block text-2xl mb-1">👩‍💼</span>
-          <span class="block text-sm font-extrabold text-slate-900">Sofía</span>
-          <span class="block text-[11px] font-bold text-slate-500 mt-0.5">Ayudante (Caja)</span>
-        </button>
+
+      <!-- SELECTOR DE PUESTO / NEGOCIO -->
+      <div class="mb-3.5">
+        <label class="block text-[11px] font-extrabold text-slate-500 uppercase tracking-wider mb-1">
+          🏪 Puesto / Negocio registrado:
+        </label>
+        <select id="stallSelect" onchange="handleStallChange(this.value)"
+          class="w-full px-3 py-2.5 rounded-xl border-2 border-slate-200 bg-slate-50 text-xs font-extrabold text-[#0f2952] focus:border-[#1e40af] focus:outline-none">
+        </select>
       </div>
+
+      <!-- PASO A: ELEGIR USUARIO DEL PUESTO (DINÁMICO) -->
+      <div id="loginUsersGrid" class="grid grid-cols-2 gap-2.5 mb-4 max-h-48 overflow-y-auto pr-0.5">
+      </div>
+
       <!-- PASO B: INGRESAR PIN -->
       <div class="mb-3">
         <label id="loginPinLabel" class="block text-xs font-bold text-slate-600 text-center mb-2">
-          Ingresa el PIN de 4 dígitos de <strong class="text-[#0f2952]">Doña Rosa</strong>:
+          Ingresa tu PIN de 4 dígitos:
         </label>
         <input type="password" id="loginPinInput" maxlength="4" inputmode="numeric" placeholder="••••"
           onkeydown="if(event.key==='Enter') handleLoginSubmit()"
           class="w-full text-center tracking-[0.7em] text-2xl font-extrabold py-3 px-4 rounded-2xl border-2 border-slate-300 focus:border-[#1e40af] focus:outline-none bg-slate-50" />
       </div>
+
       <p id="loginErrorMsg" class="hidden text-xs font-bold text-rose-600 text-center mb-3">
         ❌ PIN incorrecto. Verifica tu clave e intenta de nuevo.
       </p>
+
       <button onclick="handleLoginSubmit()"
         class="w-full bg-gradient-to-r from-[#0f2952] to-[#1e40af] hover:from-blue-950 hover:to-blue-800 text-white font-extrabold py-3.5 rounded-2xl text-sm shadow-lg transition active:scale-[0.99]">
         Ingresar al Puesto →
       </button>
-      <!-- SEPARADOR PARA CLIENTES -->
+
+      <!-- SEPARADOR PARA REGISTRAR NUEVO PUESTO / DUEÑO -->
       <div class="relative my-4">
         <div class="absolute inset-0 flex items-center">
           <div class="w-full border-t border-slate-200"></div>
         </div>
         <div class="relative flex justify-center text-[11px]">
-          <span class="bg-white px-2 text-slate-400 font-semibold">¿Eres comprador del mercado?</span>
+          <span class="bg-white px-2 text-slate-400 font-semibold">¿Tienes otro puesto en el mercado?</span>
         </div>
       </div>
-      <button onclick="enterAsConsumer()"
-        class="w-full bg-amber-400 hover:bg-amber-500 text-[#0f2952] font-extrabold py-3 rounded-2xl text-xs shadow-xs transition flex items-center justify-center gap-1.5">
-        <span>🎟️</span> Entrar como Cliente (Validar Boleta y Sorteo)
+
+      <button type="button" onclick="openRegisterStallModal()"
+        class="w-full bg-emerald-50 hover:bg-emerald-100 border-2 border-emerald-500/40 text-emerald-900 font-extrabold py-3 rounded-2xl text-xs transition flex items-center justify-center gap-1.5">
+        <span>➕</span> Registrar nuevo puesto (Dueño)
       </button>
     </div>
+
     <p class="text-[11px] text-blue-200/80 text-center pb-2">
       Sistema protegido • Cumplimiento tributario Nuevo RUS (D. Leg. 937)
     </p>
@@ -140,6 +146,61 @@
   </div>
 
   <!-- ========================================================= -->
+  <!-- MODAL: REGISTRAR NUEVO PUESTO Y DUEÑO                     -->
+  <!-- ========================================================= -->
+  <div id="registerStallModal" class="hidden fixed inset-0 bg-slate-900/75 backdrop-blur-xs z-50 flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-5 shadow-2xl border border-slate-100 my-auto">
+      <div class="flex justify-between items-start mb-2">
+        <div>
+          <span class="bg-emerald-100 text-emerald-800 text-[10px] font-extrabold px-2.5 py-0.5 rounded-full uppercase">Nuevo Comercio</span>
+          <h3 class="text-base font-extrabold text-[#0f2952] mt-1">🏪 Registrar Puesto y Titular</h3>
+        </div>
+        <button onclick="closeRegisterStallModal()" class="text-slate-400 hover:text-slate-700 font-bold text-lg leading-none">✕</button>
+      </div>
+      <p class="text-xs text-slate-500 mb-3">Crea el perfil de tu negocio para emitir boletas y luego agregar a tus ayudantes.</p>
+
+      <div class="space-y-2.5">
+        <div>
+          <label class="block text-[11px] font-bold text-slate-700 mb-1">Nombre comercial del puesto *</label>
+          <input type="text" id="regBusinessName" placeholder='Ej. Abarrotes "San Martín"'
+            class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold focus:border-[#1e40af] focus:outline-none">
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-[11px] font-bold text-slate-700 mb-1">Puesto y Mercado *</label>
+            <input type="text" id="regStallLocation" placeholder="Ej. Puesto 88 - Central"
+              class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold focus:border-[#1e40af] focus:outline-none">
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-700 mb-1">RUC (11 dígitos) *</label>
+            <input type="text" id="regBusinessRuc" maxlength="11" inputmode="numeric" oninput="this.value=this.value.replace(/\D/g,'').slice(0,11)" placeholder="10XXXXXXXXX"
+              class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold focus:border-[#1e40af] focus:outline-none">
+          </div>
+        </div>
+        <div class="border-t border-slate-100 pt-2.5">
+          <label class="block text-[11px] font-bold text-slate-700 mb-1">Nombre del Dueño / Titular *</label>
+          <input type="text" id="regOwnerName" placeholder="Ej. Don Carlos"
+            class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold focus:border-[#1e40af] focus:outline-none">
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-slate-700 mb-1">Crea un PIN de 4 dígitos para el Dueño *</label>
+          <input type="password" id="regOwnerPin" maxlength="4" inputmode="numeric" oninput="this.value=this.value.replace(/\D/g,'').slice(0,4)" placeholder="Ej. 2580"
+            class="w-full text-center tracking-[0.5em] px-3 py-2 rounded-xl border border-slate-300 text-sm font-extrabold focus:border-[#1e40af] focus:outline-none">
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2 mt-4">
+        <button type="button" onclick="closeRegisterStallModal()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-2.5 rounded-xl text-xs">
+          Cancelar
+        </button>
+        <button type="button" onclick="submitNewStall()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold py-2.5 rounded-xl text-xs shadow">
+          ✓ Crear Puesto
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
   <!-- MODAL DE BOLETA EMITIDA (ADAPTADO A LA GUÍA VISUAL)       -->
   <!-- ========================================================= -->
   <div id="boletaModal" class="hidden fixed inset-0 bg-slate-900/70 backdrop-blur-xs z-50 flex items-center justify-center p-4 overflow-y-auto">
@@ -153,11 +214,11 @@
 
       <!-- TICKET VISUAL ADAPTADO AL FORMATO DE LA IMAGEN GUÍA -->
       <div class="rounded-xl p-4 my-3 bg-[#f8f6f0] text-slate-900 border border-slate-300 shadow-inner">
-        <!-- Encabezado del negocio -->
+        <!-- Encabezado del negocio (dinámico según el puesto activo) -->
         <div class="text-center">
-          <p class="text-sm font-extrabold uppercase tracking-tight text-slate-900">Verduras y Tubérculos "Doña Rosa"</p>
-          <p class="text-[11px] text-slate-700 mt-0.5">Puesto 142 - Mercado La Hermelinda, Trujillo</p>
-          <p class="text-xs font-extrabold text-slate-900 mt-0.5">RUC 10181459201</p>
+          <p id="modalBusinessName" class="text-sm font-extrabold uppercase tracking-tight text-slate-900">Verduras y Tubérculos "Doña Rosa"</p>
+          <p id="modalBusinessAddress" class="text-[11px] text-slate-700 mt-0.5">Puesto 142 - Mercado La Hermelinda, Trujillo</p>
+          <p id="modalBusinessRuc" class="text-xs font-extrabold text-slate-900 mt-0.5">RUC 10181459201</p>
         </div>
 
         <!-- Recuadro redondeado con Serie -->
@@ -232,11 +293,6 @@
 </div>
 
 <script>
-  const STAFF_PINS = {
-    owner: '1234',
-    assistant: '0000'
-  };
-
   // PADRÓN DE CONSULTA RÁPIDA DE DNI (22 CLIENTES DE PRUEBA)
   const RENIEC_DIRECTORY = {
     '77214127': 'Piero Paolo Landa Cabanilla',
@@ -263,21 +319,31 @@
     '76091238': 'Fernando Gabriel Cruz'
   };
 
-  // ESTADO INICIAL EN CERO (SIN REGISTROS PRECARGADOS)
+  // BASE DE DATOS MULTI-PUESTO (INICIA CON EL PUESTO 142 Y PERMITE REGISTRAR MÁS)
   const state = {
     isAuthenticated: false,
-    role: 'merchant', // 'merchant' | 'consumer'
-    staffRole: 'owner', // 'owner' (Doña Rosa) | 'assistant' (Sofía)
-    selectedLoginUser: 'owner',
+    stalls: [
+      {
+        id: 'stall-142',
+        businessName: 'Verduras y Tubérculos "Doña Rosa"',
+        location: 'Puesto 142 • Mercado La Hermelinda',
+        ruc: '10181459201',
+        users: [
+          { id: 'u-rosa', name: 'Doña Rosa', role: 'owner', pin: '1234' },
+          { id: 'u-sofia', name: 'Sofía', role: 'assistant', pin: '0000' }
+        ],
+        monthlyTotal: 0.00,
+        annualTotal: 0.00,
+        correlativo: 1,
+        transactions: []
+      }
+    ],
+    selectedStallId: 'stall-142',
+    selectedLoginUserId: 'u-rosa',
+    currentUser: null,
     merchantTab: 'cobrar',
-    monthlyTotal: 0.00,
-    annualTotal: 0.00,
-    correlativo: 1,
-    consumerPoints: 0,
-    raffleTickets: 0,
     lastIssuedBoleta: null,
     pendingPayment: null,
-    transactions: [],
     lessons: [
       { id: 1, title: '¿La captura de Yape o Plin vale como boleta?', duration: '60 seg', tag: 'Mito #1', summary: 'No. Según el Reglamento de Comprobantes de Pago (R.S. N.° 007-99/SUNAT), la constancia prueba que te pagaron, pero NO reemplaza la boleta electrónica. Emitirla te protege ante cruces de información.', completed: false },
       { id: 2, title: '¿Cuándo es obligatorio emitir boleta y pedir DNI?', duration: '45 seg', tag: 'Regla SUNAT', summary: 'Es obligatoria en toda venta mayor a S/ 5 (o si el cliente la pide por menos). Es obligatorio pedir DNI si la venta supera los S/ 700, o puedes ingresarlo en cualquier monto si el cliente te lo solicita.', completed: false },
@@ -286,8 +352,16 @@
     activeLessonId: null
   };
 
+  function getActiveStall() {
+    return state.stalls.find(s => s.id === state.selectedStallId) || state.stalls[0];
+  }
+
+  function isCurrentUserOwner() {
+    return state.currentUser && state.currentUser.role === 'owner';
+  }
+
   function getCurrentSellerName() {
-    return state.staffRole === 'owner' ? 'Doña Rosa' : 'Sofía';
+    return state.currentUser ? state.currentUser.name : 'Titular';
   }
 
   function showToast(msg) {
@@ -333,43 +407,95 @@
     }
   }
 
-  // --- LÓGICA DE PANTALLA DE INICIO / LOGIN ---
-  function selectLoginUser(user) {
-    state.selectedLoginUser = user;
-    const cardO = document.getElementById('loginCardOwner');
-    const cardA = document.getElementById('loginCardAssistant');
+  // --- LÓGICA DE PANTALLA DE INICIO / LOGIN MULTI-PUESTO ---
+  function renderLoginScreen() {
+    const stall = getActiveStall();
+    const selectEl = document.getElementById('stallSelect');
+    const gridEl = document.getElementById('loginUsersGrid');
+    const headerSub = document.getElementById('loginHeaderStallSubtitle');
+
+    if (headerSub) {
+      headerSub.textContent = stall.location;
+    }
+
+    if (selectEl) {
+      selectEl.innerHTML = state.stalls.map(s => `
+        <option value="${s.id}" ${s.id === stall.id ? 'selected' : ''}>
+          ${s.location} — ${s.businessName}
+        </option>
+      `).join('');
+    }
+
+    if (!stall.users.some(u => u.id === state.selectedLoginUserId)) {
+      state.selectedLoginUserId = stall.users[0].id;
+    }
+
+    if (gridEl) {
+      gridEl.innerHTML = stall.users.map(u => {
+        const isSelected = u.id === state.selectedLoginUserId;
+        const isOwner = u.role === 'owner';
+        const activeClasses = isOwner
+          ? 'border-2 border-amber-400 bg-amber-50/80 shadow-xs'
+          : 'border-2 border-cyan-500 bg-cyan-50/80 shadow-xs';
+        const inactiveClasses = 'border-2 border-slate-200 bg-slate-50 hover:bg-slate-100';
+
+        return `
+          <button type="button" onclick="selectLoginUser('${u.id}')"
+            class="p-3 rounded-2xl ${isSelected ? activeClasses : inactiveClasses} text-center transition">
+            <span class="block text-2xl mb-1">${isOwner ? '👑' : '👩‍💼'}</span>
+            <span class="block text-xs font-extrabold text-slate-900 truncate">${u.name}</span>
+            <span class="block text-[10px] font-bold ${isOwner ? 'text-amber-800' : 'text-cyan-800'} mt-0.5">
+              ${isOwner ? 'Dueño (Total)' : 'Ayudante (Caja)'}
+            </span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    const selectedUser = stall.users.find(u => u.id === state.selectedLoginUserId) || stall.users[0];
     const lbl = document.getElementById('loginPinLabel');
+    if (lbl && selectedUser) {
+      lbl.innerHTML = `Ingresa el PIN de 4 dígitos de <strong class="text-[#0f2952]">${selectedUser.name}</strong>:`;
+    }
+  }
+
+  function handleStallChange(stallId) {
+    state.selectedStallId = stallId;
+    const stall = getActiveStall();
+    state.selectedLoginUserId = stall.users[0].id;
     document.getElementById('loginErrorMsg').classList.add('hidden');
     document.getElementById('loginPinInput').value = '';
-    if (user === 'owner') {
-      cardO.className = 'p-3.5 rounded-2xl border-2 border-amber-400 bg-amber-50/80 text-center transition shadow-xs';
-      cardA.className = 'p-3.5 rounded-2xl border-2 border-slate-200 bg-slate-50 hover:bg-slate-100 text-center transition';
-      lbl.innerHTML = 'Ingresa el PIN de 4 dígitos de <strong class="text-[#0f2952]">Doña Rosa</strong>:';
-    } else {
-      cardA.className = 'p-3.5 rounded-2xl border-2 border-cyan-500 bg-cyan-50/80 text-center transition shadow-xs';
-      cardO.className = 'p-3.5 rounded-2xl border-2 border-slate-200 bg-slate-50 hover:bg-slate-100 text-center transition';
-      lbl.innerHTML = 'Ingresa el PIN de 4 dígitos de <strong class="text-[#0f2952]">Sofía</strong>:';
-    }
+    renderLoginScreen();
+    document.getElementById('loginPinInput').focus();
+  }
+
+  function selectLoginUser(userId) {
+    state.selectedLoginUserId = userId;
+    document.getElementById('loginErrorMsg').classList.add('hidden');
+    document.getElementById('loginPinInput').value = '';
+    renderLoginScreen();
     document.getElementById('loginPinInput').focus();
   }
 
   function handleLoginSubmit() {
     const enteredPin = document.getElementById('loginPinInput').value.trim();
-    const user = state.selectedLoginUser;
-    if (enteredPin === STAFF_PINS[user]) {
+    const stall = getActiveStall();
+    const user = stall.users.find(u => u.id === state.selectedLoginUserId);
+
+    if (user && enteredPin === user.pin) {
       state.isAuthenticated = true;
-      state.role = 'merchant';
-      state.staffRole = user;
+      state.currentUser = user;
       state.merchantTab = 'cobrar';
+      state.pendingPayment = null;
       document.getElementById('loginScreen').classList.add('hidden');
       document.getElementById('mainAppShell').classList.remove('hidden');
       document.getElementById('merchantNav').classList.remove('hidden');
       document.getElementById('staffBar').classList.remove('hidden');
-      document.getElementById('headerSubtitle').textContent = 'Puesto 142 • Mercado La Hermelinda';
+      document.getElementById('headerSubtitle').textContent = stall.location;
       updateStaffHeaderUI();
-      showToast(user === 'owner'
-        ? '🔓 Bienvenida, Doña Rosa (Control Total)'
-        : '🔓 Bienvenida, Sofía (Modo Ayudante)');
+      showToast(user.role === 'owner'
+        ? `🔓 Bienvenido(a), ${user.name} (Control Total)`
+        : `🔓 Bienvenido(a), ${user.name} (Modo Ayudante)`);
       render();
     } else {
       document.getElementById('loginErrorMsg').classList.remove('hidden');
@@ -378,47 +504,149 @@
     }
   }
 
-  function enterAsConsumer() {
-    state.isAuthenticated = true;
-    state.role = 'consumer';
-    document.getElementById('loginScreen').classList.add('hidden');
-    document.getElementById('mainAppShell').classList.remove('hidden');
-    document.getElementById('merchantNav').classList.add('hidden');
-    document.getElementById('staffBar').classList.add('hidden');
-    document.getElementById('headerSubtitle').textContent = 'Vecino Trujillo • Sorteo Municipal';
+  // --- MODAL DE REGISTRO DE NUEVO PUESTO Y DUEÑO ---
+  function openRegisterStallModal() {
+    document.getElementById('regBusinessName').value = '';
+    document.getElementById('regStallLocation').value = '';
+    document.getElementById('regBusinessRuc').value = '';
+    document.getElementById('regOwnerName').value = '';
+    document.getElementById('regOwnerPin').value = '';
+    document.getElementById('registerStallModal').classList.remove('hidden');
+  }
+
+  function closeRegisterStallModal() {
+    document.getElementById('registerStallModal').classList.add('hidden');
+  }
+
+  function submitNewStall() {
+    const businessName = document.getElementById('regBusinessName').value.trim();
+    const location = document.getElementById('regStallLocation').value.trim();
+    const ruc = document.getElementById('regBusinessRuc').value.replace(/\D/g, '');
+    const ownerName = document.getElementById('regOwnerName').value.trim();
+    const ownerPin = document.getElementById('regOwnerPin').value.replace(/\D/g, '');
+
+    if (!businessName || !location || !ownerName) {
+      showToast('⚠️ Completa el nombre del negocio, puesto y nombre del dueño.');
+      return;
+    }
+    if (ruc.length !== 11) {
+      showToast('⚠️ El RUC debe tener exactamente 11 dígitos.');
+      return;
+    }
+    if (ownerPin.length !== 4) {
+      showToast('⚠️ El PIN debe tener exactamente 4 dígitos.');
+      return;
+    }
+
+    const newStallId = 'stall-' + Date.now();
+    const newOwnerId = 'u-' + Date.now();
+
+    state.stalls.push({
+      id: newStallId,
+      businessName,
+      location: location.includes('Trujillo') ? location : `${location} • Trujillo`,
+      ruc,
+      users: [
+        { id: newOwnerId, name: ownerName, role: 'owner', pin: ownerPin }
+      ],
+      monthlyTotal: 0.00,
+      annualTotal: 0.00,
+      correlativo: 1,
+      transactions: []
+    });
+
+    state.selectedStallId = newStallId;
+    state.selectedLoginUserId = newOwnerId;
+    closeRegisterStallModal();
+    renderLoginScreen();
+    showToast(`✅ ¡${businessName} registrado! Ingresa con el PIN de ${ownerName}.`);
+    document.getElementById('loginPinInput').focus();
+  }
+
+  // --- AGREGAR O ELIMINAR AYUDANTES DESDE EL PANEL DEL DUEÑO ---
+  function addAssistantToStall() {
+    if (!isCurrentUserOwner()) {
+      showToast('🔒 Solo el dueño del puesto puede registrar ayudantes.');
+      return;
+    }
+    const nameInput = document.getElementById('newAssistantNameInput');
+    const pinInput = document.getElementById('newAssistantPinInput');
+    const name = nameInput.value.trim();
+    const pin = pinInput.value.replace(/\D/g, '');
+
+    if (!name) {
+      showToast('⚠️ Ingresa el nombre del ayudante.');
+      nameInput.focus();
+      return;
+    }
+    if (pin.length !== 4) {
+      showToast('⚠️ El PIN del ayudante debe tener 4 dígitos.');
+      pinInput.focus();
+      return;
+    }
+
+    const stall = getActiveStall();
+    stall.users.push({
+      id: 'u-' + Date.now(),
+      name,
+      role: 'assistant',
+      pin
+    });
+
+    nameInput.value = '';
+    pinInput.value = '';
+    showToast(`✅ Ayudante "${name}" agregado al puesto con su PIN.`);
+    render();
+  }
+
+  function removeAssistantFromStall(userId) {
+    if (!isCurrentUserOwner()) return;
+    const stall = getActiveStall();
+    const target = stall.users.find(u => u.id === userId);
+    if (!target || target.role === 'owner') return;
+
+    if (!confirm(`¿Quitar acceso al ayudante "${target.name}" de este puesto?`)) return;
+
+    stall.users = stall.users.filter(u => u.id !== userId);
+    showToast(`🗑️ Usuario "${target.name}" eliminado del puesto.`);
     render();
   }
 
   function logoutToHome() {
     state.isAuthenticated = false;
+    state.currentUser = null;
+    state.pendingPayment = null;
     document.getElementById('loginPinInput').value = '';
     document.getElementById('loginErrorMsg').classList.add('hidden');
     document.getElementById('mainAppShell').classList.add('hidden');
     document.getElementById('loginScreen').classList.remove('hidden');
-    selectLoginUser('owner');
+    renderLoginScreen();
   }
 
   function updateStaffHeaderUI() {
     const label = document.getElementById('activeStaffLabel');
-    if (state.staffRole === 'owner') {
+    const u = state.currentUser;
+    if (!u) return;
+    if (u.role === 'owner') {
       label.innerHTML = `
-        <span class="bg-amber-400 text-[#0f2952] font-extrabold px-2 py-0.5 rounded-md">👑 Dueña: Doña Rosa</span>
+        <span class="bg-amber-400 text-[#0f2952] font-extrabold px-2 py-0.5 rounded-md">👑 Dueño: ${u.name}</span>
         <span class="text-blue-200 text-[10px]">🔓 Acceso total</span>
       `;
     } else {
       label.innerHTML = `
-        <span class="bg-cyan-300 text-[#0f2952] font-extrabold px-2 py-0.5 rounded-md">👩‍💼 Ayudante: Sofía</span>
+        <span class="bg-cyan-300 text-[#0f2952] font-extrabold px-2 py-0.5 rounded-md">👩‍💼 Ayudante: ${u.name}</span>
         <span class="text-blue-200 text-[10px]">🔒 Solo cobros</span>
       `;
     }
   }
 
   function generateRealQrDataUrl(b) {
+    const stall = getActiveStall();
     const [seriePart, corrPart] = b.serie.split('-');
     const docTipoCliente = b.dniCliente ? '1' : '0';
     const docNumCliente = b.dniCliente || '00000000';
     const fechaIso = new Date().toISOString().split('T')[0];
-    const sunatPayload = `10181459201|03|${seriePart}|${corrPart}|0.00|${b.amount.toFixed(2)}|${fechaIso}|${docTipoCliente}|${docNumCliente}|`;
+    const sunatPayload = `${stall.ruc}|03|${seriePart}|${corrPart}|0.00|${b.amount.toFixed(2)}|${fechaIso}|${docTipoCliente}|${docNumCliente}|`;
     const qr = new QRious({
       value: sunatPayload,
       size: 240,
@@ -428,8 +656,8 @@
   }
 
   function setMerchantTab(tab) {
-    if (state.staffRole === 'assistant' && (tab === 'semaforo' || tab === 'conciliar')) {
-      showToast('🔒 Solo la dueña (Doña Rosa) puede ver el control tributario y cuadre.');
+    if (!isCurrentUserOwner() && (tab === 'semaforo' || tab === 'conciliar')) {
+      showToast('🔒 Solo el dueño del puesto puede ver el control tributario y cuadre.');
       return;
     }
     state.merchantTab = tab;
@@ -438,7 +666,7 @@
 
   function renderNavBar() {
     const nav = document.getElementById('merchantNav');
-    const isOwner = state.staffRole === 'owner';
+    const isOwner = isCurrentUserOwner();
     if (isOwner) {
       nav.className = 'bg-white border-t border-slate-200 px-2 py-2 fixed bottom-0 w-full max-w-[430px] grid grid-cols-4 gap-1 z-30 shadow-lg';
       nav.innerHTML = `
@@ -574,6 +802,7 @@
   }
 
   function emitOneTouchBoleta() {
+    const stall = getActiveStall();
     const p = state.pendingPayment;
     if (!p) {
       showToast('⚠️ Primero registra un cobro o venta para emitir boleta.');
@@ -592,9 +821,9 @@
       return;
     }
 
-    const serie = `EB01-${formatCorrelativo(state.correlativo++)}`;
-    state.monthlyTotal += p.amount;
-    state.annualTotal += p.amount;
+    const serie = `EB01-${formatCorrelativo(stall.correlativo++)}`;
+    stall.monthlyTotal += p.amount;
+    stall.annualTotal += p.amount;
     const now = new Date();
     const fechaStr = now.toLocaleDateString('es-PE') + ' ' + now.toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit' });
     const sellerName = getCurrentSellerName();
@@ -619,17 +848,20 @@
       hasBoleta: true,
       serie,
       seller: sellerName,
+      sellerRole: state.currentUser.role,
       dniCliente: tieneDni ? cleanDni : '',
-      cliente: nombreFinal,
-      validatedByClient: false
+      cliente: nombreFinal
     };
     boletaData.qrDataUrl = generateRealQrDataUrl(boletaData);
     state.lastIssuedBoleta = boletaData;
-    state.transactions.unshift(boletaData);
+    stall.transactions.unshift(boletaData);
     state.pendingPayment = null;
 
-    // Actualizar Modal con el formato de la imagen guía
+    // Actualizar Modal con los datos del puesto activo
     document.getElementById('emitTime').textContent = (Math.random() * (2.6 - 1.5) + 1.5).toFixed(1);
+    document.getElementById('modalBusinessName').textContent = stall.businessName;
+    document.getElementById('modalBusinessAddress').textContent = stall.location.replace('•', '-');
+    document.getElementById('modalBusinessRuc').textContent = `RUC ${stall.ruc}`;
     document.getElementById('modalSerie').textContent = serie;
     document.getElementById('modalFecha').textContent = fechaStr;
     document.getElementById('modalCliente').textContent = boletaData.cliente;
@@ -646,6 +878,7 @@
   }
 
   function buildBoletaPdfFile(b) {
+    const stall = getActiveStall();
     const { jsPDF } = window.jspdf;
     const doc = new jsPDF({
       orientation: 'portrait',
@@ -658,18 +891,18 @@
     doc.rect(0, 0, 80, 152, 'F');
     doc.setTextColor(25, 25, 25);
 
-    // 1. ENCABEZADO DEL NEGOCIO
+    // 1. ENCABEZADO DEL NEGOCIO (DINÁMICO)
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(11);
-    doc.text('VERDURAS Y TUBÉRCULOS "DOÑA ROSA"', 40, 11, { align: 'center', maxWidth: 72 });
+    doc.text(stall.businessName.toUpperCase(), 40, 11, { align: 'center', maxWidth: 72 });
 
     doc.setFont('helvetica', 'normal');
     doc.setFontSize(8.5);
-    doc.text('Puesto 142 - Mercado La Hermelinda, Trujillo', 40, 20, { align: 'center' });
+    doc.text(stall.location.replace('•', '-'), 40, 20, { align: 'center', maxWidth: 72 });
 
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(9.5);
-    doc.text('RUC 10181459201', 40, 25.5, { align: 'center' });
+    doc.text(`RUC ${stall.ruc}`, 40, 25.5, { align: 'center' });
 
     // 2. RECUADRO REDONDEADO PARA SERIE DE BOLETA
     doc.setDrawColor(40, 40, 40);
@@ -682,7 +915,7 @@
     doc.setFontSize(10.5);
     doc.text(b.serie, 40, 40.5, { align: 'center' });
 
-    // 3. DATOS DE FECHA Y CLIENTE (CON NOMBRE Y DNI AUTOMÁTICO)
+    // 3. DATOS DE FECHA Y CLIENTE
     doc.setFont('helvetica', 'normal');
     doc.setFontSize(8.5);
     doc.text(`Fecha: ${b.fechaCompleta || 'Hoy'}`, 7, 50);
@@ -694,7 +927,7 @@
     doc.setLineWidth(0.35);
     doc.line(7, 65.5, 73, 65.5);
 
-    // 4. TABLA DE PRODUCTOS (CANT DESCRIPCIÓN / IMPORTE)
+    // 4. TABLA DE PRODUCTOS
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(8.5);
     doc.text('CANT DESCRIPCIÓN', 7, 71);
@@ -709,14 +942,14 @@
     // Línea punteada separadora
     doc.line(7, 90, 73, 90);
 
-    // 5. SUBTOTALES (ADAPTADO A NUEVO RUS) Y TOTAL
+    // 5. SUBTOTALES (NUEVO RUS) Y TOTAL
     doc.setFont('helvetica', 'normal');
     doc.setFontSize(8.5);
     doc.text('Op. inafecta (Nuevo RUS)', 7, 95.5);
     doc.text(`S/ ${b.amount.toFixed(2)}`, 73, 95.5, { align: 'right' });
 
     doc.setFontSize(7.5);
-    doc.text(`Medio: ${b.wallet} • Atendió: ${b.seller || 'Doña Rosa'}`, 7, 100.5);
+    doc.text(`Medio: ${b.wallet} • Atendió: ${b.seller}`, 7, 100.5);
 
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(12);
@@ -750,12 +983,16 @@
   async function sharePdfToWhatsApp() {
     const b = state.lastIssuedBoleta;
     if (!b) return;
+    const stall = getActiveStall();
     const { doc, pdfFile, fileName } = buildBoletaPdfFile(b);
+
+    // 1. Si estás en celular o navegador compatible con compartir archivos nativo:
     if (navigator.canShare && navigator.canShare({ files: [pdfFile] })) {
       try {
         await navigator.share({
           files: [pdfFile],
-          title: `Boleta ${b.serie}`
+          title: `Boleta ${b.serie}`,
+          text: `Hola ${b.cliente}, aquí tienes tu Boleta Electrónica ${b.serie} de ${stall.businessName} por S/ ${b.amount.toFixed(2)}.`
         });
         closeModal();
         return;
@@ -763,10 +1000,11 @@
         return;
       }
     }
+
+    // 2. En computadora: descarga el PDF limpiamente sin abrir pestañas bloqueadas por firewall
     doc.save(fileName);
-    window.open('https://web.whatsapp.com/', '_blank');
     closeModal();
-    showToast(`📄 PDF ${fileName} descargado. Abre el chat en WhatsApp Web y arrastra el archivo.`);
+    showToast(`✅ PDF "${fileName}" guardado en tus Descargas. Adjúntalo en tu WhatsApp.`);
   }
 
   function closeModal() {
@@ -774,77 +1012,63 @@
   }
 
   function reconcileSingle(id) {
-    const tx = state.transactions.find(t => t.id === id);
+    const stall = getActiveStall();
+    const tx = stall.transactions.find(t => t.id === id);
     if (tx && !tx.hasBoleta) {
       tx.hasBoleta = true;
-      tx.serie = `EB01-${formatCorrelativo(state.correlativo++)}`;
+      tx.serie = `EB01-${formatCorrelativo(stall.correlativo++)}`;
       tx.seller = getCurrentSellerName();
-      state.monthlyTotal += tx.amount;
-      state.annualTotal += tx.amount;
+      tx.sellerRole = state.currentUser.role;
+      stall.monthlyTotal += tx.amount;
+      stall.annualTotal += tx.amount;
       showToast(`✓ Cobro de S/ ${tx.amount.toFixed(2)} respaldado con ${tx.serie} (${tx.seller})`);
       render();
     }
   }
 
   function annulBoletaOnly(id) {
-    if (state.staffRole !== 'owner') {
-      showToast('🔒 Solo la dueña (Doña Rosa) puede anular boletas.');
+    if (!isCurrentUserOwner()) {
+      showToast('🔒 Solo el dueño del puesto puede anular boletas.');
       return;
     }
-    const idx = state.transactions.findIndex(t => t.id === id);
+    const stall = getActiveStall();
+    const idx = stall.transactions.findIndex(t => t.id === id);
     if (idx === -1) return;
-    const tx = state.transactions[idx];
+    const tx = stall.transactions[idx];
     const oldSerie = tx.serie;
     if (!confirm(`¿Anular solo la boleta ${oldSerie} (S/ ${tx.amount.toFixed(2)})? El cobro quedará pendiente para re-emitir.`)) {
       return;
     }
     if (tx.hasBoleta) {
-      state.monthlyTotal = Math.max(0, state.monthlyTotal - tx.amount);
-      state.annualTotal = Math.max(0, state.annualTotal - tx.amount);
+      stall.monthlyTotal = Math.max(0, stall.monthlyTotal - tx.amount);
+      stall.annualTotal = Math.max(0, stall.annualTotal - tx.amount);
     }
     tx.hasBoleta = false;
     tx.serie = null;
-    tx.validatedByClient = false;
     showToast(`⚠️ Boleta ${oldSerie} anulada. Cobro listo para volver a emitir.`);
     render();
   }
 
   function deleteTransaction(id) {
-    if (state.staffRole !== 'owner') {
-      showToast('🔒 Solo la dueña (Doña Rosa) puede eliminar ventas.');
+    if (!isCurrentUserOwner()) {
+      showToast('🔒 Solo el dueño del puesto puede eliminar ventas.');
       return;
     }
-    const idx = state.transactions.findIndex(t => t.id === id);
+    const stall = getActiveStall();
+    const idx = stall.transactions.findIndex(t => t.id === id);
     if (idx === -1) return;
-    const tx = state.transactions[idx];
+    const tx = stall.transactions[idx];
     const label = tx.hasBoleta ? `la venta y su boleta ${tx.serie}` : `la venta "${tx.concept}"`;
     if (!confirm(`¿Seguro que deseas eliminar ${label} por S/ ${tx.amount.toFixed(2)}?`)) {
       return;
     }
     if (tx.hasBoleta) {
-      state.monthlyTotal = Math.max(0, state.monthlyTotal - tx.amount);
-      state.annualTotal = Math.max(0, state.annualTotal - tx.amount);
+      stall.monthlyTotal = Math.max(0, stall.monthlyTotal - tx.amount);
+      stall.annualTotal = Math.max(0, stall.annualTotal - tx.amount);
     }
-    state.transactions.splice(idx, 1);
+    stall.transactions.splice(idx, 1);
     showToast(`🗑️ Venta de S/ ${tx.amount.toFixed(2)} eliminada por completo.`);
     render();
-  }
-
-  function validateClientBoleta(id) {
-    const tx = state.transactions.find(t => t.id === id);
-    if (tx && tx.hasBoleta && !tx.validatedByClient) {
-      tx.validatedByClient = true;
-      const earned = Math.max(10, Math.round(tx.amount));
-      state.consumerPoints += earned;
-      if (state.consumerPoints >= 50) {
-        state.raffleTickets += 1;
-        state.consumerPoints -= 50;
-        showToast(`🎉 ¡Canjeaste 1 Ticket para el Sorteo Municipal!`);
-      } else {
-        showToast(`✅ Boleta validada en SUNAT (+${earned} pts)`);
-      }
-      render();
-    }
   }
 
   function toggleLesson(id) {
@@ -855,12 +1079,14 @@
   }
 
   function adjustDemoSales(val) {
-    state.monthlyTotal = parseFloat(val);
+    const stall = getActiveStall();
+    stall.monthlyTotal = parseFloat(val);
     render();
   }
 
   function getComplianceRate() {
-    const digitalTxs = state.transactions.filter(t => t.wallet === 'Yape' || t.wallet === 'Plin');
+    const stall = getActiveStall();
+    const digitalTxs = stall.transactions.filter(t => t.wallet === 'Yape' || t.wallet === 'Plin');
     if (digitalTxs.length === 0) return 0;
     const backed = digitalTxs.filter(t => t.hasBoleta).length;
     return Math.round((backed / digitalTxs.length) * 100);
@@ -872,20 +1098,16 @@
     return 'bg-emerald-100 text-emerald-800';
   }
 
-  function getSellerBadge(seller) {
-    if (seller === 'Sofía') {
-      return `<span class="text-[9px] font-bold bg-cyan-50 text-cyan-800 border border-cyan-200 px-1.5 py-0.2 rounded">👩‍💼 Sofía</span>`;
+  function getSellerBadge(seller, role) {
+    if (role === 'assistant') {
+      return `<span class="text-[9px] font-bold bg-cyan-50 text-cyan-800 border border-cyan-200 px-1.5 py-0.2 rounded">👩‍💼 ${seller}</span>`;
     }
-    return `<span class="text-[9px] font-bold bg-amber-50 text-amber-800 border border-amber-200 px-1.5 py-0.2 rounded">👑 Doña Rosa</span>`;
+    return `<span class="text-[9px] font-bold bg-amber-50 text-amber-800 border border-amber-200 px-1.5 py-0.2 rounded">👑 ${seller}</span>`;
   }
 
   function render() {
     if (!state.isAuthenticated) return;
     const main = document.getElementById('mainContent');
-    if (state.role === 'consumer') {
-      main.innerHTML = renderConsumerView();
-      return;
-    }
     renderNavBar();
     if (state.merchantTab === 'cobrar') main.innerHTML = renderCobrarTab();
     if (state.merchantTab === 'semaforo') main.innerHTML = renderSemaforoTab();
@@ -894,9 +1116,10 @@
   }
 
   function renderCobrarTab() {
+    const stall = getActiveStall();
     const p = state.pendingPayment;
     const rate = getComplianceRate();
-    const isOwner = state.staffRole === 'owner';
+    const isOwner = isCurrentUserOwner();
 
     let pendingCardHtml = '';
     if (p) {
@@ -930,7 +1153,7 @@
             </div>
             <div class="flex justify-between items-center text-xs mt-1">
               <span class="text-slate-500">Emisor en turno:</span>
-              <span class="font-bold text-[#0f2952]">${getCurrentSellerName()} (${isOwner ? 'Dueña' : 'Ayudante'})</span>
+              <span class="font-bold text-[#0f2952]">${getCurrentSellerName()} (${isOwner ? 'Dueño' : 'Ayudante'})</span>
             </div>
           </div>
           ${isMandatory ? `
@@ -944,7 +1167,7 @@
             <div class="bg-blue-50 border border-blue-200 rounded-xl p-2.5 mb-3 flex items-start gap-2">
               <span class="text-sm">ℹ️</span>
               <p class="text-[11px] text-blue-900 leading-snug">
-                <strong>Venta hasta S/ 5:</strong> Emisión opcional, salvo que el cliente pida su boleta para el sorteo municipal.
+                <strong>Venta hasta S/ 5:</strong> Emisión opcional, salvo que el cliente pida su boleta con DNI.
               </p>
             </div>
           `}
@@ -980,7 +1203,22 @@
       `;
     }
 
+    const ownerName = stall.users.find(u => u.role === 'owner')?.name || 'el dueño';
+
     return `
+      <!-- BANNER DEL NEGOCIO ACTIVO -->
+      <div class="bg-blue-950 text-white rounded-2xl px-3.5 py-2.5 flex items-center justify-between shadow-xs">
+        <div>
+          <p class="text-xs font-extrabold leading-tight">${stall.businessName}</p>
+          <p class="text-[10px] text-blue-200">RUC ${stall.ruc}</p>
+        </div>
+        ${isOwner ? `
+          <button onclick="setMerchantTab('conciliar')" class="text-[10px] font-extrabold bg-amber-400 text-[#0f2952] px-2.5 py-1 rounded-lg">
+            👥 Equipo (${stall.users.length})
+          </button>
+        ` : ''}
+      </div>
+
       ${isOwner ? `
         <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-xs flex items-center justify-between">
           <div>
@@ -992,14 +1230,14 @@
           </div>
           <div class="text-right">
             <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Nuevo RUS Cat. 1</p>
-            <p class="text-sm font-extrabold text-slate-700">S/ ${state.monthlyTotal.toFixed(2)} <span class="text-xs font-normal text-slate-400">/ 5,000</span></p>
+            <p class="text-sm font-extrabold text-slate-700">S/ ${stall.monthlyTotal.toFixed(2)} <span class="text-xs font-normal text-slate-400">/ 5,000</span></p>
           </div>
         </div>
       ` : `
         <div class="bg-cyan-50 border border-cyan-200 rounded-2xl p-3 flex items-center justify-between">
           <div>
-            <p class="text-xs font-extrabold text-cyan-950">👩‍💼 Turno de Sofía (Ayudante)</p>
-            <p class="text-[11px] text-cyan-800">Tus ventas se registran a tu nombre. Anulaciones restringidas a Doña Rosa.</p>
+            <p class="text-xs font-extrabold text-cyan-950">👩‍💼 Turno de ${getCurrentSellerName()} (Ayudante)</p>
+            <p class="text-[11px] text-cyan-800">Tus ventas se registran a tu nombre. Anulaciones restringidas a ${ownerName}.</p>
           </div>
         </div>
       `}
@@ -1040,9 +1278,9 @@
           ${isOwner ? `<button onclick="setMerchantTab('conciliar')" class="text-xs font-bold text-[#1e40af]">Ver cuadre →</button>` : ''}
         </div>
         <div class="space-y-2">
-          ${state.transactions.length === 0 ? `
+          ${stall.transactions.length === 0 ? `
             <p class="text-xs text-slate-400 text-center py-4 bg-white rounded-xl border border-slate-200">No hay ventas registradas aún.</p>
-          ` : state.transactions.slice(0, 3).map(tx => `
+          ` : stall.transactions.slice(0, 3).map(tx => `
             <div class="bg-white p-3 rounded-xl border border-slate-200/80 flex items-center justify-between">
               <div class="flex items-center gap-2.5">
                 <div class="w-8 h-8 rounded-lg font-extrabold text-xs flex items-center justify-center ${getWalletBadgeStyle(tx.wallet)}">
@@ -1054,7 +1292,7 @@
                   </div>
                   <div class="flex items-center gap-1.5 mt-0.5 flex-wrap">
                     <p class="text-[10px] text-slate-400">${tx.time} • ${tx.hasBoleta ? tx.serie : 'Sin comprobante'}${tx.dniCliente ? ` • ${tx.cliente} (${tx.dniCliente})` : ''}</p>
-                    ${getSellerBadge(tx.seller)}
+                    ${getSellerBadge(tx.seller, tx.sellerRole)}
                   </div>
                 </div>
               </div>
@@ -1082,7 +1320,8 @@
   }
 
   function renderSemaforoTab() {
-    const m = state.monthlyTotal;
+    const stall = getActiveStall();
+    const m = stall.monthlyTotal;
     let statusColor = 'emerald';
     let statusTitle = 'ZONA VERDE • Categoría 1 (Cuota S/ 20)';
     let statusDesc = 'Tus ventas acumuladas del mes (digitales + efectivo) están dentro del límite de S/ 5,000.';
@@ -1151,7 +1390,7 @@
           </div>
           <div class="bg-slate-50 p-3 rounded-2xl border border-slate-200/70">
             <p class="text-[10px] font-bold text-slate-400 uppercase">Tope Anual NRUS</p>
-            <p class="text-base font-extrabold text-slate-800 mt-0.5">S/ ${state.annualTotal.toLocaleString('es-PE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>
+            <p class="text-base font-extrabold text-slate-800 mt-0.5">S/ ${stall.annualTotal.toLocaleString('es-PE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>
             <p class="text-xs text-slate-500">Límite: S/ 96,000</p>
           </div>
         </div>
@@ -1166,36 +1405,83 @@
   }
 
   function renderConciliarTab() {
+    const stall = getActiveStall();
     const rate = getComplianceRate();
-    const pendingCount = state.transactions.filter(t => !t.hasBoleta).length;
-    const rosaTotal = state.transactions
-      .filter(t => t.seller === 'Doña Rosa')
-      .reduce((acc, t) => acc + t.amount, 0);
-    const sofiaTotal = state.transactions
-      .filter(t => t.seller === 'Sofía')
-      .reduce((acc, t) => acc + t.amount, 0);
+    const pendingCount = stall.transactions.filter(t => !t.hasBoleta).length;
+
+    // Resumen dinámico por cada usuario del puesto
+    const userSummaryCards = stall.users.map(u => {
+      const userTxs = stall.transactions.filter(t => t.seller === u.name);
+      const userTotal = userTxs.reduce((acc, t) => acc + t.amount, 0);
+      const isOwner = u.role === 'owner';
+      return `
+        <div class="${isOwner ? 'bg-amber-50/80 border-amber-200' : 'bg-cyan-50/80 border-cyan-200'} border rounded-2xl p-2.5">
+          <p class="text-[10px] font-extrabold ${isOwner ? 'text-amber-900' : 'text-cyan-900'} truncate">
+            ${isOwner ? '👑' : '👩‍💼'} ${u.name} (${isOwner ? 'Dueño' : 'Ayudante'})
+          </p>
+          <p class="text-base font-extrabold text-slate-900 mt-0.5">S/ ${userTotal.toFixed(2)}</p>
+          <p class="text-[10px] ${isOwner ? 'text-amber-800' : 'text-cyan-800'}">${userTxs.length} operaciones</p>
+        </div>
+      `;
+    }).join('');
+
     return `
+      <!-- MÓDULO EXCLUSIVO DEL DUEÑO: GESTIÓN DE EQUIPO Y AYUDANTES -->
+      <div class="bg-white rounded-3xl p-4 border border-slate-200 shadow-xs space-y-3">
+        <div>
+          <h2 class="text-sm font-extrabold text-[#0f2952]">👥 Equipo y Ayudantes del Puesto</h2>
+          <p class="text-xs text-slate-500">Registra a tus ayudantes con su propio PIN para que puedan cobrar y emitir boletas.</p>
+        </div>
+
+        <!-- LISTA ACTUAL DE USUARIOS DEL PUESTO -->
+        <div class="space-y-1.5">
+          ${stall.users.map(u => `
+            <div class="flex items-center justify-between px-3 py-2 rounded-xl border ${u.role === 'owner' ? 'bg-amber-50/60 border-amber-200' : 'bg-slate-50 border-slate-200'}">
+              <div class="flex items-center gap-2">
+                <span class="text-base">${u.role === 'owner' ? '👑' : '👩‍💼'}</span>
+                <div>
+                  <p class="text-xs font-extrabold text-slate-800">${u.name}</p>
+                  <p class="text-[10px] text-slate-500">${u.role === 'owner' ? 'Dueño • Control Total' : 'Ayudante • Solo Cobros'} • PIN: ••••</p>
+                </div>
+              </div>
+              ${u.role === 'assistant' ? `
+                <button onclick="removeAssistantFromStall('${u.id}')" class="text-[10px] font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 border border-rose-200 px-2 py-1 rounded-lg">
+                  Quitar
+                </button>
+              ` : `<span class="text-[10px] font-bold text-amber-800 bg-amber-100 px-2 py-0.5 rounded">Titular</span>`}
+            </div>
+          `).join('')}
+        </div>
+
+        <!-- FORMULARIO PARA AGREGAR NUEVO AYUDANTE -->
+        <div class="bg-slate-50 p-3 rounded-2xl border border-slate-200 space-y-2">
+          <p class="text-[11px] font-extrabold text-slate-700">➕ Registrar nuevo ayudante:</p>
+          <div class="grid grid-cols-5 gap-2">
+            <input type="text" id="newAssistantNameInput" placeholder="Nombre ayudante"
+              class="col-span-3 px-2.5 py-2 rounded-xl border border-slate-300 text-xs font-semibold bg-white focus:border-[#1e40af] focus:outline-none">
+            <input type="password" id="newAssistantPinInput" maxlength="4" inputmode="numeric" oninput="this.value=this.value.replace(/\D/g,'').slice(0,4)" placeholder="PIN 4 díg."
+              class="col-span-2 text-center tracking-widest px-2 py-2 rounded-xl border border-slate-300 text-xs font-extrabold bg-white focus:border-[#1e40af] focus:outline-none">
+          </div>
+          <button onclick="addAssistantToStall()" class="w-full bg-[#0f2952] hover:bg-blue-900 text-white text-xs font-extrabold py-2 rounded-xl transition">
+            Agregar Ayudante al Puesto
+          </button>
+        </div>
+      </div>
+
+      <!-- CUADRE Y CONCILIACIÓN -->
       <div class="bg-white rounded-3xl p-4 border border-slate-200 shadow-xs space-y-3">
         <div class="flex justify-between items-start">
           <div>
             <h2 class="text-base font-extrabold text-[#0f2952]">📊 Conciliación y Cuadre por Turno</h2>
-            <p class="text-xs text-slate-500">Control exclusivo de la dueña: ventas por usuaria y respaldo SUNAT.</p>
+            <p class="text-xs text-slate-500">Control exclusivo del dueño: ventas por usuario y respaldo SUNAT.</p>
           </div>
           <span class="bg-emerald-100 text-emerald-800 text-xs font-extrabold px-2.5 py-1 rounded-full">${rate}% QR cubierto</span>
         </div>
-        <!-- RESUMEN DE VENTAS POR VENDEDORA -->
+
         <div class="grid grid-cols-2 gap-2 pt-1">
-          <div class="bg-amber-50/80 border border-amber-200 rounded-2xl p-2.5">
-            <p class="text-[10px] font-extrabold text-amber-900">👑 Doña Rosa (Dueña)</p>
-            <p class="text-base font-extrabold text-slate-900 mt-0.5">S/ ${rosaTotal.toFixed(2)}</p>
-            <p class="text-[10px] text-amber-800">${state.transactions.filter(t => t.seller === 'Doña Rosa').length} operaciones</p>
-          </div>
-          <div class="bg-cyan-50/80 border border-cyan-200 rounded-2xl p-2.5">
-            <p class="text-[10px] font-extrabold text-cyan-900">👩‍💼 Sofía (Ayudante)</p>
-            <p class="text-base font-extrabold text-slate-900 mt-0.5">S/ ${sofiaTotal.toFixed(2)}</p>
-            <p class="text-[10px] text-cyan-800">${state.transactions.filter(t => t.seller === 'Sofía').length} operaciones</p>
-          </div>
+          ${userSummaryCards}
         </div>
+
         ${pendingCount > 0 ? `
           <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3 flex items-center justify-between">
             <div>
@@ -1209,10 +1495,11 @@
             <p class="text-[11px] text-emerald-800">No tienes cobros digitales pendientes de comprobante.</p>
           </div>
         `}
+
         <div class="space-y-2 pt-1">
-          ${state.transactions.length === 0 ? `
+          ${stall.transactions.length === 0 ? `
             <p class="text-xs text-slate-400 text-center py-6">No hay ventas registradas en el historial.</p>
-          ` : state.transactions.map(tx => `
+          ` : stall.transactions.map(tx => `
             <div class="p-3 rounded-2xl border ${tx.hasBoleta ? 'bg-white border-slate-200' : 'bg-amber-50/40 border-amber-300'} flex items-center justify-between">
               <div>
                 <div class="flex items-center gap-1.5 flex-wrap">
@@ -1223,7 +1510,7 @@
                   <span class="text-[11px] text-slate-500">
                     ${tx.time} • ${tx.hasBoleta ? `<strong class="text-emerald-700">${tx.serie}</strong>` : '<span class="text-amber-700 font-semibold">Pendiente de boleta</span>'}${tx.dniCliente ? ` • ${tx.cliente} (${tx.dniCliente})` : ''}
                   </span>
-                  ${getSellerBadge(tx.seller)}
+                  ${getSellerBadge(tx.seller, tx.sellerRole)}
                 </div>
               </div>
               <div class="text-right">
@@ -1282,68 +1569,8 @@
     `;
   }
 
-  function renderConsumerView() {
-    const issuedBoletas = state.transactions.filter(t => t.hasBoleta);
-    return `
-      <div class="bg-gradient-to-br from-amber-400 via-amber-500 to-orange-500 text-[#0f2952] rounded-3xl p-4 shadow-lg">
-        <div class="flex justify-between items-start">
-          <div>
-            <span class="text-[10px] font-extrabold uppercase bg-white/80 px-2 py-0.5 rounded-full">Municipalidad Provincial de Trujillo</span>
-            <h2 class="text-lg font-extrabold mt-1.5 leading-tight">🎟️ Pide tu Boleta y Gana</h2>
-            <p class="text-xs font-medium mt-0.5 text-amber-950">Cada 50 puntos = 1 ticket para el sorteo mensual de canastas y vales.</p>
-          </div>
-          <div class="bg-[#0f2952] text-white rounded-2xl px-3 py-2 text-center shadow">
-            <span class="block text-xl font-extrabold text-amber-400 leading-none">${state.raffleTickets}</span>
-            <span class="text-[9px] uppercase font-bold">Tickets</span>
-          </div>
-        </div>
-        <div class="mt-3 bg-white/90 rounded-2xl p-3">
-          <div class="flex justify-between text-xs font-extrabold mb-1">
-            <span>Tus puntos: ${state.consumerPoints} / 50 pts</span>
-            <span>Faltan ${50 - state.consumerPoints} pts</span>
-          </div>
-          <div class="w-full h-2.5 bg-amber-200 rounded-full overflow-hidden">
-            <div class="h-full bg-[#0f2952] rounded-full transition-all" style="width: ${(state.consumerPoints / 50) * 100}%"></div>
-          </div>
-        </div>
-      </div>
-      <div class="bg-white rounded-3xl p-4 border border-slate-200 shadow-xs space-y-3">
-        <div>
-          <h3 class="text-sm font-extrabold text-slate-800">📲 Tus Boletas Electrónicas Recibidas</h3>
-          <p class="text-xs text-slate-500">Valida tus compras en mercados de Trujillo para sumar puntos.</p>
-        </div>
-        <div class="space-y-2.5">
-          ${issuedBoletas.length === 0 ? `
-            <p class="text-xs text-slate-400 text-center py-4">Aún no hay boletas emitidas para validar.</p>
-          ` : issuedBoletas.map(b => `
-            <div class="p-3 rounded-2xl border ${b.validatedByClient ? 'bg-slate-50 border-slate-200' : 'bg-emerald-50/60 border-emerald-300'} flex items-center justify-between">
-              <div>
-                <p class="text-xs font-extrabold text-slate-800">Verduras "Doña Rosa"</p>
-                <p class="text-[11px] text-slate-600">${b.concept} • <strong>S/ ${b.amount.toFixed(2)}</strong></p>
-                <p class="text-[10px] font-bold text-[#1e40af] mt-0.5">${b.serie} • ${b.wallet}${b.dniCliente ? ` • ${b.cliente} (${b.dniCliente})` : ''}</p>
-              </div>
-              <div>
-                ${b.validatedByClient
-                  ? `<span class="text-[11px] font-extrabold text-emerald-700 bg-emerald-100 px-2.5 py-1 rounded-xl">✓ Validada</span>`
-                  : `<button onclick="validateClientBoleta(${b.id})" class="bg-[#0f2952] hover:bg-blue-900 text-white text-xs font-extrabold px-3 py-2 rounded-xl shadow">
-                      Validar (+${Math.max(10, Math.round(b.amount))} pts)
-                    </button>`
-                }
-              </div>
-            </div>
-          `).join('')}
-        </div>
-      </div>
-      <div class="bg-blue-50 border border-blue-200 rounded-2xl p-3.5">
-        <p class="text-xs font-extrabold text-[#0f2952]">🏅 Distintivo "Comercio que Cumple"</p>
-        <p class="text-[11px] text-slate-600 mt-1">
-          Comprar en puestos con el sello azul en <strong>La Hermelinda</strong> y <strong>Mercado Central</strong> te otorga doble puntaje en tus boletas mayores a S/ 5.
-        </p>
-      </div>
-    `;
-  }
-
-  // Arranca enfocando el campo de PIN en la pantalla principal de acceso
+  // Inicializa la pantalla de acceso con los puestos y usuarios
+  renderLoginScreen();
   setTimeout(() => document.getElementById('loginPinInput').focus(), 100);
 </script>
 </body>
