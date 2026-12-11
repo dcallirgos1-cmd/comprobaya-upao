@@ -983,12 +983,16 @@
   async function sharePdfToWhatsApp() {
     const b = state.lastIssuedBoleta;
     if (!b) return;
+    const stall = getActiveStall();
     const { doc, pdfFile, fileName } = buildBoletaPdfFile(b);
+
+    // 1. Si estás en celular o navegador compatible con compartir archivos nativo:
     if (navigator.canShare && navigator.canShare({ files: [pdfFile] })) {
       try {
         await navigator.share({
           files: [pdfFile],
-          title: `Boleta ${b.serie}`
+          title: `Boleta ${b.serie}`,
+          text: `Hola ${b.cliente}, aquí tienes tu Boleta Electrónica ${b.serie} de ${stall.businessName} por S/ ${b.amount.toFixed(2)}.`
         });
         closeModal();
         return;
@@ -996,10 +1000,11 @@
         return;
       }
     }
+
+    // 2. En computadora: descarga el PDF limpiamente sin abrir pestañas bloqueadas por firewall
     doc.save(fileName);
-    window.open('https://web.whatsapp.com/', '_blank');
     closeModal();
-    showToast(`📄 PDF ${fileName} descargado. Abre el chat en WhatsApp Web y arrastra el archivo.`);
+    showToast(`✅ PDF "${fileName}" guardado en tus Descargas. Adjúntalo en tu WhatsApp.`);
   }
 
   function closeModal() {
