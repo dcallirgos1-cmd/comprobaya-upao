@@ -32,51 +32,51 @@
   <!-- ========================================================= -->
   <div id="loginScreen" class="flex-1 flex flex-col justify-between bg-gradient-to-b from-[#0f2952] via-[#17366e] to-[#0f2952] text-white p-6">
     <!-- CABECERA INSTITUCIONAL -->
-    <div class="pt-4 text-center">
-      <div class="w-16 h-16 rounded-2xl bg-amber-400 text-[#0f2952] font-extrabold flex items-center justify-center text-3xl shadow-lg mx-auto mb-3">
+    <div class="pt-3 text-center">
+      <div class="w-16 h-16 rounded-2xl bg-amber-400 text-[#0f2952] font-extrabold flex items-center justify-center text-3xl shadow-lg mx-auto mb-2.5">
         CY
       </div>
       <div class="inline-flex items-center gap-1.5 bg-blue-900/80 border border-blue-400/30 px-3 py-1 rounded-full text-[11px] font-bold text-blue-200 mb-2">
         <span>UPAO • SUNAT • Trujillo</span>
       </div>
       <h1 class="text-2xl font-extrabold tracking-tight">ComprobaYa</h1>
-      <p class="text-xs text-blue-200 mt-1">Sistema de Comprobantes Electrónicos • Nuevo RUS</p>
+      <p class="text-xs text-blue-200 mt-1">Emisión Electrónica y Control Tributario • Nuevo RUS</p>
     </div>
 
     <!-- TARJETA CENTRAL DE INICIO DE SESIÓN PRIVADO -->
-    <div class="bg-white text-slate-800 rounded-3xl p-5 shadow-2xl my-5">
+    <div class="bg-white text-slate-800 rounded-3xl p-5 shadow-2xl my-4">
       <h2 class="text-sm font-extrabold text-[#0f2952] text-center uppercase tracking-wider mb-1">
         🔐 Acceso Privado al Puesto
       </h2>
-      <p class="text-xs text-slate-500 text-center mb-4">
+      <p class="text-xs text-slate-500 text-center mb-3.5">
         Ingresa tu usuario y contraseña para entrar a tu negocio
       </p>
 
       <!-- CAMPO 1: USUARIO -->
-      <div class="mb-3.5">
-        <label for="loginUsernameInput" class="block text-xs font-extrabold text-slate-700 mb-1.5">
+      <div class="mb-3">
+        <label for="loginUsernameInput" class="block text-xs font-extrabold text-slate-700 mb-1">
           👤 Usuario:
         </label>
         <input type="text" id="loginUsernameInput" autocomplete="username" autocapitalize="none"
           placeholder="Ej. donarosa"
           oninput="this.value=this.value.replace(/\s+/g,'').toLowerCase()"
           onkeydown="if(event.key==='Enter') document.getElementById('loginPinInput').focus()"
-          class="w-full px-4 py-3 rounded-2xl border-2 border-slate-300 focus:border-[#1e40af] focus:outline-none bg-slate-50 text-sm font-bold text-slate-900" />
+          class="w-full px-4 py-2.5 rounded-2xl border-2 border-slate-300 focus:border-[#1e40af] focus:outline-none bg-slate-50 text-sm font-bold text-slate-900" />
       </div>
 
       <!-- CAMPO 2: CONTRASEÑA / PIN -->
       <div class="mb-3">
-        <label for="loginPinInput" class="block text-xs font-extrabold text-slate-700 mb-1.5">
+        <label for="loginPinInput" class="block text-xs font-extrabold text-slate-700 mb-1">
           🔑 Contraseña (PIN de 4 dígitos):
         </label>
         <input type="password" id="loginPinInput" maxlength="4" inputmode="numeric" autocomplete="current-password"
           placeholder="••••"
           oninput="this.value=this.value.replace(/\D/g,'').slice(0,4)"
           onkeydown="if(event.key==='Enter') handleLoginSubmit()"
-          class="w-full text-center tracking-[0.7em] text-2xl font-extrabold py-3 px-4 rounded-2xl border-2 border-slate-300 focus:border-[#1e40af] focus:outline-none bg-slate-50" />
+          class="w-full text-center tracking-[0.7em] text-2xl font-extrabold py-2.5 px-4 rounded-2xl border-2 border-slate-300 focus:border-[#1e40af] focus:outline-none bg-slate-50" />
       </div>
 
-      <p id="loginErrorMsg" class="hidden text-xs font-bold text-rose-600 text-center mb-3">
+      <p id="loginErrorMsg" class="hidden text-xs font-bold text-rose-600 text-center mb-2.5">
         ❌ Usuario o contraseña incorrectos. Verifica tus datos.
       </p>
 
@@ -85,8 +85,14 @@
         Iniciar Sesión →
       </button>
 
+      <!-- ACCESO DIRECTO DEMO PARA EVALUACIÓN / PRUEBA RÁPIDA -->
+      <button type="button" onclick="quickDemoLogin()"
+        class="w-full mt-2.5 bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-950 font-extrabold py-2.5 rounded-2xl text-xs transition flex items-center justify-center gap-1.5">
+        <span>⚡</span> Entrar en Modo Demo (Evaluación rápida)
+      </button>
+
       <!-- SEPARADOR PARA REGISTRAR NUEVO PUESTO / DUEÑO -->
-      <div class="relative my-4">
+      <div class="relative my-3.5">
         <div class="absolute inset-0 flex items-center">
           <div class="w-full border-t border-slate-200"></div>
         </div>
@@ -96,14 +102,26 @@
       </div>
 
       <button type="button" onclick="openRegisterStallModal()"
-        class="w-full bg-emerald-50 hover:bg-emerald-100 border-2 border-emerald-500/40 text-emerald-900 font-extrabold py-3 rounded-2xl text-xs transition flex items-center justify-center gap-1.5">
+        class="w-full bg-emerald-50 hover:bg-emerald-100 border-2 border-emerald-500/40 text-emerald-900 font-extrabold py-2.5 rounded-2xl text-xs transition flex items-center justify-center gap-1.5">
         <span>➕</span> Crear cuenta de Puesto (Dueño)
       </button>
     </div>
 
-    <p class="text-[11px] text-blue-200/80 text-center pb-2">
-      Acceso confidencial • Cumplimiento tributario Nuevo RUS (D. Leg. 937)
-    </p>
+    <!-- PIE CON BASE LEGAL Y ENLACE A DOCUMENTACIÓN / README -->
+    <div class="text-center pb-2 space-y-1.5">
+      <p class="text-[11px] text-blue-200/90">
+        Base legal: D. Leg. N.° 937 (Nuevo RUS) y R.S. N.° 007-99/SUNAT
+      </p>
+      <div class="flex items-center justify-center gap-3 text-[11px] font-bold">
+        <button type="button" onclick="openReadmeModal()" class="text-amber-300 hover:text-amber-200 underline">
+          📖 Propósito e Instrucciones (README)
+        </button>
+        <span class="text-blue-400">•</span>
+        <a href="https://github.com/dcallirgos1-cmd/comprobaraya-upao" target="_blank" rel="noopener" class="text-blue-200 hover:text-white underline">
+          💻 Repositorio GitHub
+        </a>
+      </div>
+    </div>
   </div>
 
   <!-- ========================================================= -->
@@ -125,10 +143,14 @@
             <p class="text-[11px] text-blue-200 mt-0.5" id="headerSubtitle">Puesto 142 • Mercado La Hermelinda</p>
           </div>
         </div>
-        <!-- BOTÓN CERRAR SESIÓN -->
-        <button onclick="logoutToHome()" class="bg-rose-500/20 hover:bg-rose-500/30 border border-rose-300/40 text-white text-[11px] font-extrabold px-2.5 py-1.5 rounded-xl flex items-center gap-1 transition">
-          <span>🔒</span> Salir
-        </button>
+        <div class="flex items-center gap-1.5">
+          <button onclick="openReadmeModal()" title="Instrucciones y Base Legal" class="bg-blue-900/70 hover:bg-blue-800 border border-blue-400/30 text-white text-[11px] font-bold px-2 py-1.5 rounded-xl">
+            📖 Guía
+          </button>
+          <button onclick="logoutToHome()" class="bg-rose-500/20 hover:bg-rose-500/30 border border-rose-300/40 text-white text-[11px] font-extrabold px-2.5 py-1.5 rounded-xl flex items-center gap-1 transition">
+            <span>🔒</span> Salir
+          </button>
+        </div>
       </div>
       <!-- BARRA DE SESIÓN ACTIVA -->
       <div id="staffBar" class="bg-blue-950/70 border border-blue-400/25 px-3 py-1.5 rounded-xl flex items-center justify-between">
@@ -143,6 +165,43 @@
     <!-- NAVEGACIÓN INFERIOR -->
     <nav id="merchantNav" class="bg-white border-t border-slate-200 px-2 py-2 fixed bottom-0 w-full max-w-[430px] grid grid-cols-4 gap-1 z-30 shadow-lg">
     </nav>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL: README / PROPÓSITO E INSTRUCCIONES DEL PROYECTO    -->
+  <!-- ========================================================= -->
+  <div id="readmeModal" class="hidden fixed inset-0 bg-slate-900/75 backdrop-blur-xs z-50 flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-5 shadow-2xl border border-slate-100 my-auto space-y-3">
+      <div class="flex justify-between items-start">
+        <div>
+          <span class="bg-blue-100 text-[#0f2952] text-[10px] font-extrabold px-2.5 py-0.5 rounded-full uppercase">Documentación • NAF UPAO</span>
+          <h3 class="text-base font-extrabold text-[#0f2952] mt-1">📖 ComprobaYa — Guía de Uso</h3>
+        </div>
+        <button onclick="closeReadmeModal()" class="text-slate-400 hover:text-slate-700 font-bold text-lg leading-none">✕</button>
+      </div>
+      <div class="text-xs text-slate-600 space-y-2 leading-relaxed">
+        <p><strong class="text-slate-800">Propósito:</strong> Facilitar a comerciantes del Nuevo RUS (mercados de Trujillo) la emisión de Boletas de Venta Electrónicas en 1 toque tras recibir pagos por Yape, Plin o efectivo, evitando omisiones tributarias.</p>
+        <div class="bg-slate-50 p-3 rounded-2xl border border-slate-200 space-y-1.5">
+          <p class="font-extrabold text-[#0f2952]">⚖️ Validaciones Legales Activas:</p>
+          <p>• <strong>Monto &gt; S/ 5.00:</strong> Emisión obligatoria según <em>Art. 15° R.S. N.° 007-99/SUNAT</em>.</p>
+          <p>• <strong>Monto &gt; S/ 700.00:</strong> Bloquea emisión sin DNI de 8 dígitos según <em>Art. 8° num. 3.10 R.S. N.° 007-99/SUNAT</em>.</p>
+          <p>• <strong>Topes Nuevo RUS:</strong> Control mensual de Cat. 1 (S/ 5,000) y Cat. 2 (S/ 8,000) según <em>D. Leg. N.° 937</em>.</p>
+        </div>
+        <div class="bg-amber-50 p-3 rounded-2xl border border-amber-200 space-y-1">
+          <p class="font-extrabold text-amber-950">🔑 Credenciales de Prueba:</p>
+          <p>• <strong>Dueño:</strong> Usuario <code class="bg-white px-1 rounded font-bold">donarosa</code> | PIN <code class="bg-white px-1 rounded font-bold">1234</code></p>
+          <p>• <strong>Ayudante:</strong> Usuario <code class="bg-white px-1 rounded font-bold">sofia</code> | PIN <code class="bg-white px-1 rounded font-bold">0000</code></p>
+        </div>
+      </div>
+      <div class="grid grid-cols-2 gap-2 pt-1">
+        <a href="https://github.com/dcallirgos1-cmd/comprobaraya-upao" target="_blank" rel="noopener" class="bg-slate-800 hover:bg-slate-900 text-white font-bold py-2.5 rounded-xl text-xs text-center">
+          Ver en GitHub ↗
+        </a>
+        <button onclick="closeReadmeModal()" class="bg-[#1e40af] text-white font-extrabold py-2.5 rounded-xl text-xs">
+          Entendido
+        </button>
+      </div>
+    </div>
   </div>
 
   <!-- ========================================================= -->
@@ -295,9 +354,8 @@
 </div>
 
 <script>
-  const STORAGE_KEY = 'comprobaya_stalls_v3';
+  const STORAGE_KEY = 'comprobaya_stalls_v4';
 
-  // PADRÓN DE CONSULTA RÁPIDA DE DNI
   const RENIEC_DIRECTORY = {
     '77214127': 'Piero Paolo Landa Cabanilla',
     '72086539': 'Dayanara Aurelea Callirgos Aranda',
@@ -333,10 +391,25 @@
         { id: 'u-rosa', username: 'donarosa', name: 'Doña Rosa', role: 'owner', pin: '1234' },
         { id: 'u-sofia', username: 'sofia', name: 'Sofía', role: 'assistant', pin: '0000' }
       ],
-      monthlyTotal: 0.00,
-      annualTotal: 0.00,
-      correlativo: 1,
-      transactions: []
+      monthlyTotal: 420.00,
+      annualTotal: 4850.00,
+      correlativo: 2,
+      transactions: [
+        {
+          id: 1700000001,
+          time: 'Hoy 09:15',
+          fechaCompleta: '11/12/2026 09:15',
+          wallet: 'Yape',
+          concept: '3 kg Papa amarilla + 2 kg Cebolla',
+          amount: 18.50,
+          hasBoleta: true,
+          serie: 'EB01-000001',
+          seller: 'Doña Rosa',
+          sellerRole: 'owner',
+          dniCliente: '45678912',
+          cliente: 'Ana Torres Ríos'
+        }
+      ]
     }
   ];
 
@@ -367,8 +440,8 @@
     pendingPayment: null,
     lessons: [
       { id: 1, title: '¿La captura de Yape o Plin vale como boleta?', duration: '60 seg', tag: 'Mito #1', summary: 'No. Según el Reglamento de Comprobantes de Pago (R.S. N.° 007-99/SUNAT), la constancia prueba que te pagaron, pero NO reemplaza la boleta electrónica. Emitirla te protege ante cruces de información.', completed: false },
-      { id: 2, title: '¿Cuándo es obligatorio emitir boleta y pedir DNI?', duration: '45 seg', tag: 'Regla SUNAT', summary: 'Es obligatoria en toda venta mayor a S/ 5 (o si el cliente la pide por menos). Es obligatorio pedir DNI si la venta supera los S/ 700, o puedes ingresarlo en cualquier monto si el cliente te lo solicita.', completed: false },
-      { id: 3, title: 'Nuevo RUS: Categorías 1 y 2 sin miedo a declarar', duration: '60 seg', tag: 'Tu Régimen', summary: 'En el Nuevo RUS no emites facturas ni pagas IGV aparte. Hasta S/ 5,000 al mes pagas cuota fija de S/ 20 (Cat. 1), y hasta S/ 8,000 pagas S/ 50 (Cat. 2). El tope anual es S/ 96,000.', completed: false }
+      { id: 2, title: '¿Cuándo es obligatorio emitir boleta y pedir DNI?', duration: '45 seg', tag: 'Regla SUNAT', summary: 'Es obligatoria en toda venta mayor a S/ 5 (Art. 15° R.S. 007-99/SUNAT). Es obligatorio pedir DNI si la venta supera los S/ 700 (Art. 8° num. 3.10 R.S. 007-99/SUNAT).', completed: false },
+      { id: 3, title: 'Nuevo RUS: Categorías 1 y 2 sin miedo a declarar', duration: '60 seg', tag: 'Tu Régimen', summary: 'En el Nuevo RUS (D. Leg. N.° 937) no emites facturas ni pagas IGV aparte. Hasta S/ 5,000 al mes pagas cuota fija de S/ 20 (Cat. 1), y hasta S/ 8,000 pagas S/ 50 (Cat. 2). El tope anual es S/ 96,000.', completed: false }
     ],
     activeLessonId: null
   };
@@ -394,7 +467,127 @@
     const t = document.getElementById('toast');
     t.textContent = msg;
     t.classList.remove('hidden');
-    setTimeout(() => t.classList.add('hidden'), 4500);
+    setTimeout(() => t.classList.add('hidden'), 4800);
+  }
+
+  function openReadmeModal() {
+    document.getElementById('readmeModal').classList.remove('hidden');
+  }
+
+  function closeReadmeModal() {
+    document.getElementById('readmeModal').classList.add('hidden');
+  }
+
+  // --- MOTOR DE VALIDACIÓN TRIBUTARIA EN TIEMPO REAL CON BASE LEGAL ---
+  function evaluateLegalRules(amount, dni, monthlyTotal) {
+    const cleanDni = (dni || '').replace(/\D/g, '');
+    const projectedMonthly = monthlyTotal + (isNaN(amount) || amount <= 0 ? 0 : amount);
+
+    // 1. Bloqueo por exceso del tope mensual Nuevo RUS (S/ 8,000)
+    if (!isNaN(amount) && amount > 0 && projectedMonthly > 8000) {
+      return {
+        level: 'error',
+        canProceed: false,
+        title: '⛔ BLOQUEO LEGAL: Excede tope mensual Nuevo RUS (S/ 8,000)',
+        law: 'Base legal: Art. 2° y Art. 7° del D. Leg. N.° 937 (Ley del Nuevo RUS)',
+        reason: `Con esta venta acumularías S/ ${projectedMonthly.toFixed(2)} en el mes, superando el límite máximo de S/ 8,000 permitido en el Nuevo RUS. Debes migrar al Régimen Especial (RER) o MYPE Tributario.`
+      };
+    }
+
+    // 2. Bloqueo por venta > S/ 700 sin DNI de 8 dígitos
+    if (!isNaN(amount) && amount > 700 && cleanDni.length !== 8) {
+      return {
+        level: 'error',
+        canProceed: false,
+        title: '⛔ VALIDACIÓN SUNAT: DNI obligatorio en ventas mayores a S/ 700',
+        law: 'Base legal: Art. 8° numeral 3.10 del Reglamento de Comprobantes de Pago (R.S. N.° 007-99/SUNAT)',
+        reason: `El monto ingresado (S/ ${amount.toFixed(2)}) supera los S/ 700.00. La norma tributaria exige consignar obligatoriamente el DNI (8 dígitos) y nombre del comprador para emitir la boleta.`
+      };
+    }
+
+    // 3. Validación de DNI incompleto si el usuario empezó a escribirlo
+    if (cleanDni.length > 0 && cleanDni.length < 8) {
+      return {
+        level: 'error',
+        canProceed: false,
+        title: '⚠️ VALIDACIÓN DE IDENTIDAD: DNI incompleto',
+        law: 'Base legal: Art. 8° num. 3.10 R.S. N.° 007-99/SUNAT (Identificación del adquirente)',
+        reason: `Has ingresado ${cleanDni.length} dígitos. Un DNI peruano válido debe tener exactamente 8 dígitos (o déjalo vacío si la venta es ≤ S/ 700 y es Consumidor Final).`
+      };
+    }
+
+    // 4. Alerta preventiva de cambio a Categoría 2 del Nuevo RUS (> S/ 5,000 hasta S/ 8,000)
+    if (!isNaN(amount) && amount > 0 && projectedMonthly > 5000 && projectedMonthly <= 8000) {
+      return {
+        level: 'warning',
+        canProceed: true,
+        title: '⚠️ ALERTA TRIBUTARIA: Cambio a Categoría 2 del Nuevo RUS',
+        law: 'Base legal: Art. 7° del D. Leg. N.° 937 (Tablas de Categorías NRUS)',
+        reason: `Con esta venta tu acumulado mensual será S/ ${projectedMonthly.toFixed(2)} (supera S/ 5,000). Este mes te corresponderá pagar la cuota fija de S/ 50.00 en lugar de S/ 20.00.`
+      };
+    }
+
+    // 5. Regla estándar de emisión obligatoria (> S/ 5.00)
+    if (!isNaN(amount) && amount > 5) {
+      return {
+        level: 'info',
+        canProceed: true,
+        title: '⚖️ VALIDACIÓN SUNAT: Emisión de Boleta Obligatoria (> S/ 5.00)',
+        law: 'Base legal: Art. 15° del Reglamento de Comprobantes de Pago (R.S. N.° 007-99/SUNAT)',
+        reason: `Toda transferencia de bienes mayor a S/ 5.00 obliga a emitir comprobante de pago, aunque el cobro haya sido por Yape, Plin o efectivo.`
+      };
+    }
+
+    // 6. Regla para ventas menores o iguales a S/ 5.00
+    if (!isNaN(amount) && amount > 0 && amount <= 5) {
+      return {
+        level: 'success',
+        canProceed: true,
+        title: '✓ VALIDACIÓN SUNAT: Emisión Facultativa (Venta hasta S/ 5.00)',
+        law: 'Base legal: Art. 15° del Reglamento de Comprobantes de Pago (R.S. N.° 007-99/SUNAT)',
+        reason: `En ventas de hasta S/ 5.00 no es obligatorio emitir boleta, salvo que el comprador la exija; emitirla suma al control de tu cuota mensual NRUS.`
+      };
+    }
+
+    // Estado inicial antes de escribir monto
+    return {
+      level: 'neutral',
+      canProceed: true,
+      title: '⚖️ Control Tributario Activo (SUNAT / Nuevo RUS)',
+      law: 'Base legal: Art. 8° y 15° R.S. N.° 007-99/SUNAT • D. Leg. N.° 937',
+      reason: 'Ingresa un monto para validar automáticamente obligatoriedad de boleta (> S/ 5), requisito de DNI (> S/ 700) y tope mensual NRUS (S/ 5,000 / S/ 8,000).'
+    };
+  }
+
+  function renderValidationBannerHtml(v) {
+    const styles = {
+      error: 'bg-rose-50 border-rose-300 text-rose-950',
+      warning: 'bg-amber-50 border-amber-300 text-amber-950',
+      info: 'bg-blue-50 border-blue-300 text-blue-950',
+      success: 'bg-emerald-50 border-emerald-300 text-emerald-950',
+      neutral: 'bg-slate-50 border-slate-200 text-slate-700'
+    };
+    const cls = styles[v.level] || styles.neutral;
+    return `
+      <div class="rounded-2xl p-3 border ${cls} space-y-1 transition-all">
+        <p class="text-[11px] font-extrabold leading-snug">${v.title}</p>
+        <p class="text-[11px] leading-snug opacity-95">${v.reason}</p>
+        <p class="text-[10px] font-bold opacity-80 pt-0.5">${v.law}</p>
+      </div>
+    `;
+  }
+
+  function updateLiveFormValidation() {
+    const stall = getActiveStall();
+    const amountEl = document.getElementById('customAmountInput');
+    const dniEl = document.getElementById('customDniInput');
+    const boxEl = document.getElementById('liveFormLegalBox');
+    if (!amountEl || !boxEl) return;
+
+    const amount = parseFloat(amountEl.value);
+    const dni = dniEl ? dniEl.value : '';
+    const v = evaluateLegalRules(amount, dni, stall.monthlyTotal);
+    boxEl.innerHTML = renderValidationBannerHtml(v);
   }
 
   // --- AUTOCOMPLETADO DE NOMBRE AL DIGITAR DNI DE 8 DÍGITOS ---
@@ -409,31 +602,33 @@
     inputEl.value = clean;
     const nameInput = document.getElementById('customNameInput');
     const badge = document.getElementById('formDniLookupStatus');
-    if (!nameInput) return;
 
-    if (clean.length === 8) {
-      const foundName = lookupDniName(clean);
-      if (foundName) {
-        nameInput.value = foundName;
-        if (badge) {
-          badge.textContent = `✓ Padrón RENIEC: ${foundName}`;
-          badge.className = 'text-[10px] font-bold text-emerald-700 mt-1';
+    if (nameInput) {
+      if (clean.length === 8) {
+        const foundName = lookupDniName(clean);
+        if (foundName) {
+          nameInput.value = foundName;
+          if (badge) {
+            badge.textContent = `✓ Padrón RENIEC: ${foundName}`;
+            badge.className = 'text-[10px] font-bold text-emerald-700 mt-1';
+          }
+        } else {
+          if (badge) {
+            badge.textContent = 'ℹ️ DNI no registrado en padrón local. Escribe el nombre para guardarlo.';
+            badge.className = 'text-[10px] font-semibold text-slate-500 mt-1';
+          }
         }
       } else {
         if (badge) {
-          badge.textContent = 'ℹ️ DNI no registrado en padrón local. Escribe el nombre para guardarlo.';
-          badge.className = 'text-[10px] font-semibold text-slate-500 mt-1';
+          badge.textContent = '';
+          badge.className = 'hidden';
         }
       }
-    } else {
-      if (badge) {
-        badge.textContent = '';
-        badge.className = 'hidden';
-      }
     }
+    updateLiveFormValidation();
   }
 
-  // --- LÓGICA DE INICIO DE SESIÓN PRIVADO (USUARIO Y CONTRASEÑA) ---
+  // --- LÓGICA DE INICIO DE SESIÓN ---
   function handleLoginSubmit() {
     const enteredUser = document.getElementById('loginUsernameInput').value.trim().toLowerCase();
     const enteredPin = document.getElementById('loginPinInput').value.trim();
@@ -457,29 +652,39 @@
     }
 
     if (matchedStall && matchedUser) {
-      state.isAuthenticated = true;
-      state.activeStallId = matchedStall.id;
-      state.currentUser = matchedUser;
-      state.merchantTab = 'cobrar';
-      state.pendingPayment = null;
-
-      document.getElementById('loginErrorMsg').classList.add('hidden');
-      document.getElementById('loginScreen').classList.add('hidden');
-      document.getElementById('mainAppShell').classList.remove('hidden');
-      document.getElementById('merchantNav').classList.remove('hidden');
-      document.getElementById('staffBar').classList.remove('hidden');
-      document.getElementById('headerSubtitle').textContent = matchedStall.location;
-      updateStaffHeaderUI();
-      showToast(matchedUser.role === 'owner'
-        ? `🔓 Bienvenido(a), ${matchedUser.name} (${matchedStall.businessName})`
-        : `🔓 Bienvenido(a), ${matchedUser.name} (Modo Ayudante)`);
-      render();
+      enterSession(matchedStall, matchedUser);
     } else {
       document.getElementById('loginErrorMsg').textContent = '❌ Usuario o contraseña incorrectos. Verifica tus datos.';
       document.getElementById('loginErrorMsg').classList.remove('hidden');
       document.getElementById('loginPinInput').value = '';
       document.getElementById('loginPinInput').focus();
     }
+  }
+
+  function quickDemoLogin() {
+    const stall = state.stalls[0];
+    const owner = stall.users.find(u => u.role === 'owner') || stall.users[0];
+    enterSession(stall, owner);
+  }
+
+  function enterSession(stall, user) {
+    state.isAuthenticated = true;
+    state.activeStallId = stall.id;
+    state.currentUser = user;
+    state.merchantTab = 'cobrar';
+    state.pendingPayment = null;
+
+    document.getElementById('loginErrorMsg').classList.add('hidden');
+    document.getElementById('loginScreen').classList.add('hidden');
+    document.getElementById('mainAppShell').classList.remove('hidden');
+    document.getElementById('merchantNav').classList.remove('hidden');
+    document.getElementById('staffBar').classList.remove('hidden');
+    document.getElementById('headerSubtitle').textContent = stall.location;
+    updateStaffHeaderUI();
+    showToast(user.role === 'owner'
+      ? `🔓 Bienvenido(a), ${user.name} (${stall.businessName})`
+      : `🔓 Bienvenido(a), ${user.name} (Modo Ayudante)`);
+    render();
   }
 
   // --- MODAL DE REGISTRO DE NUEVO PUESTO Y DUEÑO ---
@@ -509,8 +714,8 @@
       showToast('⚠️ Completa todos los campos obligatorios.');
       return;
     }
-    if (ruc.length !== 11) {
-      showToast('⚠️ El RUC debe tener exactamente 11 dígitos.');
+    if (ruc.length !== 11 || (!ruc.startsWith('10') && !ruc.startsWith('20'))) {
+      showToast('⚠️ RUC inválido: debe tener 11 dígitos e iniciar con 10 o 20 (Art. 2° D. Leg. 943).');
       return;
     }
     if (ownerUsername.length < 3) {
@@ -732,11 +937,12 @@
 
     const icon = wallet === 'Efectivo' ? '💵' : '📲';
     const clientInfo = resolvedName ? ` • ${resolvedName}` : (cleanDni ? ` • DNI: ${cleanDni}` : '');
-    showToast(`${icon} Venta por ${wallet}: S/ ${parseFloat(amount).toFixed(2)}${clientInfo}`);
+    showToast(`${icon} Cobro cargado (${wallet}): S/ ${parseFloat(amount).toFixed(2)}${clientInfo}`);
     render();
   }
 
   function applyCustomSimulation() {
+    const stall = getActiveStall();
     const amountInput = document.getElementById('customAmountInput');
     const conceptInput = document.getElementById('customConceptInput');
     const walletInput = document.getElementById('customWalletInput');
@@ -746,13 +952,16 @@
     const val = parseFloat(amountInput.value);
     if (isNaN(val) || val <= 0) {
       showToast('⚠️ Ingresa un monto válido mayor a S/ 0.00');
+      amountInput.focus();
       return;
     }
 
     const cleanDni = dniInput.value.replace(/\D/g, '');
-    if (cleanDni.length > 0 && cleanDni.length !== 8) {
-      showToast('⚠️ El DNI debe tener exactamente 8 dígitos (o déjalo vacío).');
-      dniInput.focus();
+    const validation = evaluateLegalRules(val, cleanDni, stall.monthlyTotal);
+
+    if (!validation.canProceed) {
+      showToast(`${validation.title} — ${validation.law}`);
+      if (val > 700 || cleanDni.length > 0) dniInput.focus();
       return;
     }
 
@@ -771,6 +980,7 @@
 
     const nameField = document.getElementById('pendingCustomerNameInput');
     const statusLabel = document.getElementById('pendingDniStatus');
+    const pendingBox = document.getElementById('pendingLegalValidationBox');
 
     if (clean.length === 8) {
       const foundName = lookupDniName(clean);
@@ -792,6 +1002,12 @@
         statusLabel.textContent = '';
         statusLabel.className = 'hidden';
       }
+    }
+
+    if (pendingBox) {
+      const stall = getActiveStall();
+      const v = evaluateLegalRules(state.pendingPayment.amount, clean, stall.monthlyTotal);
+      pendingBox.innerHTML = renderValidationBannerHtml(v);
     }
   }
 
@@ -817,18 +1033,13 @@
       return;
     }
 
+    const validation = evaluateLegalRules(p.amount, p.customerDni, stall.monthlyTotal);
+    if (!validation.canProceed) {
+      showToast(`${validation.title} (${validation.law})`);
+      return;
+    }
+
     const cleanDni = (p.customerDni || '').replace(/\D/g, '');
-
-    if (cleanDni.length > 0 && cleanDni.length < 8) {
-      showToast('⚠️ El DNI ingresado debe tener 8 dígitos completos.');
-      return;
-    }
-
-    if (p.amount > 700 && cleanDni.length < 8) {
-      showToast('⚠️ Ventas > S/ 700 requieren DNI de 8 dígitos (R.S. 007-99/SUNAT)');
-      return;
-    }
-
     const serie = `EB01-${formatCorrelativo(stall.correlativo++)}`;
     stall.monthlyTotal += p.amount;
     stall.annualTotal += p.amount;
@@ -866,7 +1077,6 @@
     state.pendingPayment = null;
     saveStallsToStorage();
 
-    // Actualizar Modal con los datos del puesto activo
     document.getElementById('emitTime').textContent = (Math.random() * (2.6 - 1.5) + 1.5).toFixed(1);
     document.getElementById('modalBusinessName').textContent = stall.businessName;
     document.getElementById('modalBusinessAddress').textContent = stall.location.replace('•', '-');
@@ -1088,7 +1298,7 @@
   function getComplianceRate() {
     const stall = getActiveStall();
     const digitalTxs = stall.transactions.filter(t => t.wallet === 'Yape' || t.wallet === 'Plin');
-    if (digitalTxs.length === 0) return 0;
+    if (digitalTxs.length === 0) return 100;
     const backed = digitalTxs.filter(t => t.hasBoleta).length;
     return Math.round((backed / digitalTxs.length) * 100);
   }
@@ -1121,15 +1331,17 @@
     const p = state.pendingPayment;
     const rate = getComplianceRate();
     const isOwner = isCurrentUserOwner();
+    const initialValidation = evaluateLegalRules(NaN, '', stall.monthlyTotal);
 
     let pendingCardHtml = '';
     if (p) {
-      const isMandatory = p.amount > 5;
       const needsDni = p.amount > 700;
       const isCash = p.wallet === 'Efectivo';
+      const pendingValidation = evaluateLegalRules(p.amount, p.customerDni, stall.monthlyTotal);
+
       pendingCardHtml = `
-        <div class="bg-white rounded-3xl p-4 border-2 ${isCash ? 'border-emerald-500/30' : 'border-blue-500/30'} shadow-md relative overflow-hidden">
-          <div class="flex items-center justify-between mb-3">
+        <div class="bg-white rounded-3xl p-4 border-2 ${isCash ? 'border-emerald-500/30' : 'border-blue-500/30'} shadow-md relative overflow-hidden space-y-3">
+          <div class="flex items-center justify-between">
             <div class="flex items-center gap-2">
               <span class="relative flex h-3 w-3">
                 <span class="animate-ping absolute inline-flex h-full w-full rounded-full ${isCash ? 'bg-amber-400' : 'bg-emerald-400'} opacity-75"></span>
@@ -1143,7 +1355,7 @@
               ${p.wallet} • ${p.time}
             </span>
           </div>
-          <div class="bg-slate-50 rounded-2xl p-3.5 mb-3 border border-slate-100">
+          <div class="bg-slate-50 rounded-2xl p-3.5 border border-slate-100">
             <div class="flex justify-between items-center mb-1">
               <span class="text-xs text-slate-500 font-medium">${isCash ? 'Monto cobrado' : 'Monto recibido'}</span>
               <span class="text-2xl font-extrabold text-slate-900">S/ ${p.amount.toFixed(2)}</span>
@@ -1157,23 +1369,13 @@
               <span class="font-bold text-[#0f2952]">${getCurrentSellerName()} (${isOwner ? 'Dueño' : 'Ayudante'})</span>
             </div>
           </div>
-          ${isMandatory ? `
-            <div class="bg-amber-50 border border-amber-200 rounded-xl p-2.5 mb-3 flex items-start gap-2">
-              <span class="text-sm">⚖️</span>
-              <p class="text-[11px] text-amber-900 leading-snug">
-                <strong>Venta mayor a S/ 5:</strong> La boleta es obligatoria (R.S. 007-99/SUNAT) y mantiene al día tu control mensual del Nuevo RUS.
-              </p>
-            </div>
-          ` : `
-            <div class="bg-blue-50 border border-blue-200 rounded-xl p-2.5 mb-3 flex items-start gap-2">
-              <span class="text-sm">ℹ️</span>
-              <p class="text-[11px] text-blue-900 leading-snug">
-                <strong>Venta hasta S/ 5:</strong> Emisión opcional, salvo que el cliente pida su boleta con DNI.
-              </p>
-            </div>
-          `}
 
-          <div class="mb-3 ${needsDni ? 'bg-rose-50 border-rose-200' : 'bg-blue-50/70 border-blue-200'} border rounded-xl p-3">
+          <!-- ALERTA LEGAL DINÁMICA DEL COBRO CARGADO -->
+          <div id="pendingLegalValidationBox">
+            ${renderValidationBannerHtml(pendingValidation)}
+          </div>
+
+          <div class="${needsDni ? 'bg-rose-50 border-rose-200' : 'bg-blue-50/70 border-blue-200'} border rounded-xl p-3">
             <label class="block text-[11px] font-extrabold ${needsDni ? 'text-rose-800' : 'text-[#0f2952]'} mb-1.5">
               🪪 ${needsDni ? 'Venta mayor a S/ 700: DNI obligatorio (8 dígitos)' : 'DNI del cliente (Al escribir 8 dígitos sale su nombre)'}
             </label>
@@ -1198,7 +1400,7 @@
       pendingCardHtml = `
         <div class="bg-white rounded-3xl p-4 border border-dashed border-slate-300 text-center">
           <p class="text-xs font-bold text-slate-500">No hay cobros pendientes de boleta en este momento.</p>
-          <p class="text-[11px] text-slate-400 mt-0.5">Registra un cobro arriba para generar su comprobante.</p>
+          <p class="text-[11px] text-slate-400 mt-0.5">Ingresa un monto arriba para validar la regla SUNAT y emitir comprobante.</p>
         </div>
       `;
     }
@@ -1229,8 +1431,8 @@
             </div>
           </div>
           <div class="text-right">
-            <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Nuevo RUS Cat. 1</p>
-            <p class="text-sm font-extrabold text-slate-700">S/ ${stall.monthlyTotal.toFixed(2)} <span class="text-xs font-normal text-slate-400">/ 5,000</span></p>
+            <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Nuevo RUS (${stall.monthlyTotal > 5000 ? 'Cat. 2' : 'Cat. 1'})</p>
+            <p class="text-sm font-extrabold text-slate-700">S/ ${stall.monthlyTotal.toFixed(2)} <span class="text-xs font-normal text-slate-400">/ ${stall.monthlyTotal > 5000 ? '8,000' : '5,000'}</span></p>
           </div>
         </div>
       ` : `
@@ -1242,7 +1444,7 @@
         </div>
       `}
 
-      <!-- FORMULARIO PARA REGISTRAR NUEVO COBRO -->
+      <!-- FORMULARIO CON VALIDACIÓN TRIBUTARIA EN VIVO -->
       <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-xs space-y-2.5">
         <p class="text-[11px] font-extrabold text-slate-600 uppercase tracking-wider">➕ Registrar nuevo cobro o venta:</p>
         <div class="grid grid-cols-3 gap-2">
@@ -1251,7 +1453,7 @@
             <option value="Plin">Plin</option>
             <option value="Efectivo">Efectivo</option>
           </select>
-          <input type="number" id="customAmountInput" step="0.10" min="0.50" placeholder="Monto S/" class="col-span-2 px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold focus:outline-none focus:border-blue-500">
+          <input type="number" id="customAmountInput" step="0.10" min="0.50" oninput="updateLiveFormValidation()" placeholder="Monto S/" class="col-span-2 px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold focus:outline-none focus:border-blue-500">
         </div>
         <input type="text" id="customConceptInput" placeholder="Producto (ej. 2 kg papa)" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:border-blue-500">
         
@@ -1261,11 +1463,16 @@
             <input type="text" id="customNameInput" placeholder="Nombre automático" class="col-span-3 px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-800 bg-slate-50/60 focus:bg-white focus:outline-none focus:border-blue-500">
           </div>
           <p id="formDniLookupStatus" class="hidden"></p>
-          <p class="text-[10px] text-slate-400 mt-1">Prueba con DNI: <span class="font-semibold text-slate-600">77214127</span>, <span class="font-semibold text-slate-600">72086539</span> o <span class="font-semibold text-slate-600">45678912</span></p>
+          <p class="text-[10px] text-slate-400 mt-1">Prueba montos (ej. <span class="font-semibold text-slate-600">4</span>, <span class="font-semibold text-slate-600">25</span> o <span class="font-semibold text-slate-600">750</span>) o DNI: <span class="font-semibold text-slate-600">77214127</span></p>
+        </div>
+
+        <!-- CAJA DE VALIDACIÓN LEGAL EN TIEMPO REAL -->
+        <div id="liveFormLegalBox">
+          ${renderValidationBannerHtml(initialValidation)}
         </div>
 
         <button onclick="applyCustomSimulation()" class="w-full bg-[#0f2952] hover:bg-blue-900 text-white text-xs font-extrabold py-2.5 rounded-xl shadow-xs transition">
-          Cargar cobro
+          Validar y cargar cobro
         </button>
       </div>
 
@@ -1323,23 +1530,23 @@
     const m = stall.monthlyTotal;
     let statusColor = 'emerald';
     let statusTitle = 'ZONA VERDE • Categoría 1 (Cuota S/ 20)';
-    let statusDesc = 'Tus ventas acumuladas del mes (digitales + efectivo) están dentro del límite de S/ 5,000.';
+    let statusDesc = 'Tus ventas acumuladas del mes (digitales + efectivo) están dentro del límite de S/ 5,000 (Art. 7° D. Leg. N.° 937).';
     let catLabel = 'Categoría 1';
     let quota = 'S/ 20.00';
     if (m > 4200 && m <= 5000) {
       statusColor = 'amber';
       statusTitle = 'ALERTA PREVENTIVA • Cerca al tope Cat. 1';
-      statusDesc = `Te faltan S/ ${(5000 - m).toFixed(2)} para pasar a Categoría 2 (cuota S/ 50).`;
+      statusDesc = `Te faltan S/ ${(5000 - m).toFixed(2)} para pasar a Categoría 2 (cuota S/ 50 según Art. 7° D. Leg. N.° 937).`;
     } else if (m > 5000 && m <= 8000) {
       statusColor = 'amber';
       statusTitle = 'CATEGORÍA 2 ACTIVA • Cuota S/ 50';
-      statusDesc = `Superaste los S/ 5,000. Tu tope mensual ahora es S/ 8,000 (quedan S/ ${(8000 - m).toFixed(2)}).`;
+      statusDesc = `Superaste los S/ 5,000. Tu tope mensual ahora es S/ 8,000 (quedan S/ ${(8000 - m).toFixed(2)}) bajo el D. Leg. N.° 937.`;
       catLabel = 'Categoría 2';
       quota = 'S/ 50.00';
     } else if (m > 8000) {
       statusColor = 'rose';
       statusTitle = 'ZONA ROJA • Tope Nuevo RUS Superado';
-      statusDesc = 'Superaste los S/ 8,000 mensuales. Consulta con el NAF UPAO para evaluar cambio al Régimen Especial (RER).';
+      statusDesc = 'Superaste los S/ 8,000 mensuales (Art. 2° D. Leg. N.° 937). Consulta con el NAF UPAO para evaluar cambio al Régimen Especial (RER).';
       catLabel = 'Excede NRUS';
       quota = 'Evaluar RER';
     }
@@ -1431,7 +1638,6 @@
           <p class="text-xs text-slate-500">Asigna a cada ayudante su propio usuario y contraseña para que ingrese a cobrar.</p>
         </div>
 
-        <!-- LISTA ACTUAL DE USUARIOS DEL PUESTO -->
         <div class="space-y-1.5">
           ${stall.users.map(u => `
             <div class="flex items-center justify-between px-3 py-2 rounded-xl border ${u.role === 'owner' ? 'bg-amber-50/60 border-amber-200' : 'bg-slate-50 border-slate-200'}">
@@ -1451,7 +1657,6 @@
           `).join('')}
         </div>
 
-        <!-- FORMULARIO PARA AGREGAR NUEVO AYUDANTE -->
         <div class="bg-slate-50 p-3 rounded-2xl border border-slate-200 space-y-2">
           <p class="text-[11px] font-extrabold text-slate-700">➕ Registrar nuevo ayudante:</p>
           <input type="text" id="newAssistantNameInput" placeholder="Nombre del ayudante (Ej. Luis Pérez)"
