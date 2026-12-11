@@ -135,7 +135,6 @@
           </div>
         </div>
         <div class="flex items-center gap-1.5">
-          <!-- BOTÓN GUÍA: SOLO VISIBLE EN SESIÓN DEMO -->
           <button id="headerDemoGuideBtn" onclick="openReadmeModal()" title="Documentación Demo" class="hidden bg-amber-400 hover:bg-amber-300 text-[#0f2952] text-[11px] font-extrabold px-2.5 py-1.5 rounded-xl shadow-xs">
             📖 Guía Demo
           </button>
@@ -324,11 +323,11 @@
 
         <div class="border-t border-dashed border-slate-500 pt-2 text-[11px]">
           <div class="flex justify-between font-extrabold text-slate-900 mb-1">
-            <span>CANT DESCRIPCIÓN</span>
+            <span>DESCRIPCIÓN</span>
             <span>IMPORTE</span>
           </div>
           <div class="flex justify-between items-start text-slate-800">
-            <span class="pr-2" id="modalConcepto">1 UND Venta</span>
+            <span class="pr-2" id="modalConcepto">Venta</span>
             <span class="font-medium shrink-0" id="modalSubtotalItem">0.00</span>
           </div>
         </div>
@@ -378,8 +377,7 @@
 </div>
 
 <script>
-  const STORAGE_KEY = 'comprobaya_stalls_v5';
-  // CONTRASEÑA PRIVADA PARA ACCEDER AL MODO DEMO DE EVALUACIÓN
+  const STORAGE_KEY = 'comprobaya_stalls_v6';
   const DEMO_ACCESS_CODE = 'UPAO2026';
 
   const RENIEC_DIRECTORY = {
@@ -407,7 +405,6 @@
     '76091238': 'Fernando Gabriel Cruz'
   };
 
-  // PUESTO AISLADO EXCLUSIVO PARA EL MODO DEMO (NO SE MEZCLA CON DUEÑOS REALES)
   function createFreshDemoStall() {
     return {
       id: 'demo-stall-142',
@@ -452,7 +449,7 @@
   }
 
   function saveStallsToStorage() {
-    if (state.isDemoMode) return; // El modo demo no sobrescribe cuentas reales
+    if (state.isDemoMode) return;
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state.stalls));
     } catch (e) {}
@@ -530,7 +527,7 @@
   }
 
   function openReadmeModal() {
-    if (!state.isDemoMode) return; // Solo accesible en Modo Demo
+    if (!state.isDemoMode) return;
     document.getElementById('readmeModal').classList.remove('hidden');
   }
 
@@ -538,7 +535,7 @@
     document.getElementById('readmeModal').classList.add('hidden');
   }
 
-  // --- MOTOR DE VALIDACIÓN TRIBUTARIA EN TIEMPO REAL CON BASE LEGAL ---
+  // --- VALIDACIÓN TRIBUTARIA INTERNA CON BASE LEGAL ---
   function evaluateLegalRules(amount, dni, monthlyTotal) {
     const cleanDni = (dni || '').replace(/\D/g, '');
     const projectedMonthly = monthlyTotal + (isNaN(amount) || amount <= 0 ? 0 : amount);
@@ -593,22 +590,12 @@
       };
     }
 
-    if (!isNaN(amount) && amount > 0 && amount <= 5) {
-      return {
-        level: 'success',
-        canProceed: true,
-        title: '✓ VALIDACIÓN SUNAT: Emisión Facultativa (Venta hasta S/ 5.00)',
-        law: 'Base legal: Art. 15° del Reglamento de Comprobantes de Pago (R.S. N.° 007-99/SUNAT)',
-        reason: `En ventas de hasta S/ 5.00 no es obligatorio emitir boleta, salvo que el comprador la exija; emitirla suma al control de tu cuota mensual NRUS.`
-      };
-    }
-
     return {
-      level: 'neutral',
+      level: 'success',
       canProceed: true,
-      title: '⚖️ Control Tributario Activo (SUNAT / Nuevo RUS)',
-      law: 'Base legal: Art. 8° y 15° R.S. N.° 007-99/SUNAT • D. Leg. N.° 937',
-      reason: 'Ingresa un monto para validar automáticamente obligatoriedad de boleta (> S/ 5), requisito de DNI (> S/ 700) y tope mensual NRUS (S/ 5,000 / S/ 8,000).'
+      title: '✓ VALIDACIÓN SUNAT: Emisión Facultativa (Venta hasta S/ 5.00)',
+      law: 'Base legal: Art. 15° del Reglamento de Comprobantes de Pago (R.S. N.° 007-99/SUNAT)',
+      reason: `En ventas de hasta S/ 5.00 no es obligatorio emitir boleta, salvo que el comprador la exija; emitirla suma al control de tu cuota mensual NRUS.`
     };
   }
 
@@ -617,10 +604,9 @@
       error: 'bg-rose-50 border-rose-300 text-rose-950',
       warning: 'bg-amber-50 border-amber-300 text-amber-950',
       info: 'bg-blue-50 border-blue-300 text-blue-950',
-      success: 'bg-emerald-50 border-emerald-300 text-emerald-950',
-      neutral: 'bg-slate-50 border-slate-200 text-slate-700'
+      success: 'bg-emerald-50 border-emerald-300 text-emerald-950'
     };
-    const cls = styles[v.level] || styles.neutral;
+    const cls = styles[v.level] || styles.info;
     return `
       <div class="rounded-2xl p-3 border ${cls} space-y-1 transition-all">
         <p class="text-[11px] font-extrabold leading-snug">${v.title}</p>
@@ -628,19 +614,6 @@
         <p class="text-[10px] font-bold opacity-80 pt-0.5">${v.law}</p>
       </div>
     `;
-  }
-
-  function updateLiveFormValidation() {
-    const stall = getActiveStall();
-    const amountEl = document.getElementById('customAmountInput');
-    const dniEl = document.getElementById('customDniInput');
-    const boxEl = document.getElementById('liveFormLegalBox');
-    if (!amountEl || !boxEl) return;
-
-    const amount = parseFloat(amountEl.value);
-    const dni = dniEl ? dniEl.value : '';
-    const v = evaluateLegalRules(amount, dni, stall.monthlyTotal);
-    boxEl.innerHTML = renderValidationBannerHtml(v);
   }
 
   function lookupDniName(dni) {
@@ -677,7 +650,6 @@
         }
       }
     }
-    updateLiveFormValidation();
   }
 
   // --- LÓGICA DE INICIO DE SESIÓN REAL ---
@@ -729,7 +701,6 @@
     document.getElementById('staffBar').classList.remove('hidden');
     document.getElementById('headerSubtitle').textContent = stall.location;
 
-    // Mostrar botón "Guía Demo" ÚNICAMENTE si entró por Modo Demo
     const guideBtn = document.getElementById('headerDemoGuideBtn');
     if (state.isDemoMode) {
       guideBtn.classList.remove('hidden');
@@ -1153,7 +1124,8 @@
     document.getElementById('modalFecha').textContent = fechaStr;
     document.getElementById('modalCliente').textContent = boletaData.cliente;
     document.getElementById('modalDni').textContent = boletaData.dniCliente || '--------';
-    document.getElementById('modalConcepto').textContent = `1 UND ${boletaData.concept}`;
+    // SOLO SALE LO QUE EL USUARIO ESCRIBIÓ (SIN "1 UND")
+    document.getElementById('modalConcepto').textContent = boletaData.concept;
     document.getElementById('modalSubtotalItem').textContent = boletaData.amount.toFixed(2);
     document.getElementById('modalOpInafecta').textContent = `S/ ${boletaData.amount.toFixed(2)}`;
     document.getElementById('modalWallet').textContent = `Medio: ${boletaData.wallet}`;
@@ -1211,13 +1183,13 @@
 
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(8.5);
-    doc.text('CANT DESCRIPCIÓN', 7, 71);
+    doc.text('DESCRIPCIÓN', 7, 71);
     doc.text('IMPORTE', 73, 71, { align: 'right' });
 
     doc.setFont('helvetica', 'normal');
     doc.setFontSize(8.5);
-    const descripcionConUnidad = `1 UND ${b.concept}`;
-    doc.text(descripcionConUnidad, 7, 77, { maxWidth: 48 });
+    // SOLO SALE LO QUE EL USUARIO ESCRIBIÓ (SIN "1 UND")
+    doc.text(b.concept, 7, 77, { maxWidth: 48 });
     doc.text(`${b.amount.toFixed(2)}`, 73, 77, { align: 'right' });
 
     doc.line(7, 90, 73, 90);
@@ -1399,7 +1371,6 @@
     const p = state.pendingPayment;
     const rate = getComplianceRate();
     const isOwner = isCurrentUserOwner();
-    const initialValidation = evaluateLegalRules(NaN, '', stall.monthlyTotal);
 
     let pendingCardHtml = '';
     if (p) {
@@ -1429,7 +1400,7 @@
               <span class="text-2xl font-extrabold text-slate-900">S/ ${p.amount.toFixed(2)}</span>
             </div>
             <div class="flex justify-between items-center text-xs">
-              <span class="text-slate-500">Concepto prellenado:</span>
+              <span class="text-slate-500">Descripción:</span>
               <span class="font-bold text-slate-700">${p.concept}</span>
             </div>
             <div class="flex justify-between items-center text-xs mt-1">
@@ -1467,7 +1438,7 @@
       pendingCardHtml = `
         <div class="bg-white rounded-3xl p-4 border border-dashed border-slate-300 text-center">
           <p class="text-xs font-bold text-slate-500">No hay cobros pendientes de boleta en este momento.</p>
-          <p class="text-[11px] text-slate-400 mt-0.5">Ingresa un monto arriba para validar la regla SUNAT y emitir comprobante.</p>
+          <p class="text-[11px] text-slate-400 mt-0.5">Ingresa un cobro arriba para emitir su comprobante.</p>
         </div>
       `;
     }
@@ -1511,7 +1482,7 @@
         </div>
       `}
 
-      <!-- FORMULARIO CON VALIDACIÓN TRIBUTARIA EN VIVO -->
+      <!-- FORMULARIO LIMPIO PARA REGISTRAR COBRO -->
       <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-xs space-y-2.5">
         <p class="text-[11px] font-extrabold text-slate-600 uppercase tracking-wider">➕ Registrar nuevo cobro o venta:</p>
         <div class="grid grid-cols-3 gap-2">
@@ -1520,7 +1491,7 @@
             <option value="Plin">Plin</option>
             <option value="Efectivo">Efectivo</option>
           </select>
-          <input type="number" id="customAmountInput" step="0.10" min="0.50" oninput="updateLiveFormValidation()" placeholder="Monto S/" class="col-span-2 px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold focus:outline-none focus:border-blue-500">
+          <input type="number" id="customAmountInput" step="0.10" min="0.50" placeholder="Monto S/" class="col-span-2 px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold focus:outline-none focus:border-blue-500">
         </div>
         <input type="text" id="customConceptInput" placeholder="Producto (ej. 2 kg papa)" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:border-blue-500">
         
@@ -1537,13 +1508,8 @@
           ` : ''}
         </div>
 
-        <!-- CAJA DE VALIDACIÓN LEGAL EN TIEMPO REAL -->
-        <div id="liveFormLegalBox">
-          ${renderValidationBannerHtml(initialValidation)}
-        </div>
-
         <button onclick="applyCustomSimulation()" class="w-full bg-[#0f2952] hover:bg-blue-900 text-white text-xs font-extrabold py-2.5 rounded-xl shadow-xs transition">
-          Validar y cargar cobro
+          Cargar cobro
         </button>
       </div>
 
