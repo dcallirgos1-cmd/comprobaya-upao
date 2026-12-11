@@ -28,7 +28,7 @@
 <body class="antialiased text-slate-800">
 <div class="phone-frame" id="app">
   <!-- ========================================================= -->
-  <!-- 1. PANTALLA PRINCIPAL DE ACCESO (MULTI-PUESTO)            -->
+  <!-- 1. PANTALLA PRINCIPAL DE ACCESO PRIVADO (USUARIO Y PIN)   -->
   <!-- ========================================================= -->
   <div id="loginScreen" class="flex-1 flex flex-col justify-between bg-gradient-to-b from-[#0f2952] via-[#17366e] to-[#0f2952] text-white p-6">
     <!-- CABECERA INSTITUCIONAL -->
@@ -40,49 +40,49 @@
         <span>UPAO • SUNAT • Trujillo</span>
       </div>
       <h1 class="text-2xl font-extrabold tracking-tight">ComprobaYa</h1>
-      <p id="loginHeaderStallSubtitle" class="text-xs text-blue-200 mt-1">Puesto 142 • Mercado La Hermelinda</p>
+      <p class="text-xs text-blue-200 mt-1">Sistema de Comprobantes Electrónicos • Nuevo RUS</p>
     </div>
 
-    <!-- TARJETA CENTRAL DE SELECCIÓN DE USUARIO -->
+    <!-- TARJETA CENTRAL DE INICIO DE SESIÓN PRIVADO -->
     <div class="bg-white text-slate-800 rounded-3xl p-5 shadow-2xl my-5">
       <h2 class="text-sm font-extrabold text-[#0f2952] text-center uppercase tracking-wider mb-1">
-        🔐 Acceso al Sistema del Puesto
+        🔐 Acceso Privado al Puesto
       </h2>
-      <p class="text-xs text-slate-500 text-center mb-3">
-        Selecciona el puesto y tu perfil para ingresar
+      <p class="text-xs text-slate-500 text-center mb-4">
+        Ingresa tu usuario y contraseña para entrar a tu negocio
       </p>
 
-      <!-- SELECTOR DE PUESTO / NEGOCIO -->
+      <!-- CAMPO 1: USUARIO -->
       <div class="mb-3.5">
-        <label class="block text-[11px] font-extrabold text-slate-500 uppercase tracking-wider mb-1">
-          🏪 Puesto / Negocio registrado:
+        <label for="loginUsernameInput" class="block text-xs font-extrabold text-slate-700 mb-1.5">
+          👤 Usuario:
         </label>
-        <select id="stallSelect" onchange="handleStallChange(this.value)"
-          class="w-full px-3 py-2.5 rounded-xl border-2 border-slate-200 bg-slate-50 text-xs font-extrabold text-[#0f2952] focus:border-[#1e40af] focus:outline-none">
-        </select>
+        <input type="text" id="loginUsernameInput" autocomplete="username" autocapitalize="none"
+          placeholder="Ej. donarosa"
+          oninput="this.value=this.value.replace(/\s+/g,'').toLowerCase()"
+          onkeydown="if(event.key==='Enter') document.getElementById('loginPinInput').focus()"
+          class="w-full px-4 py-3 rounded-2xl border-2 border-slate-300 focus:border-[#1e40af] focus:outline-none bg-slate-50 text-sm font-bold text-slate-900" />
       </div>
 
-      <!-- PASO A: ELEGIR USUARIO DEL PUESTO (DINÁMICO) -->
-      <div id="loginUsersGrid" class="grid grid-cols-2 gap-2.5 mb-4 max-h-48 overflow-y-auto pr-0.5">
-      </div>
-
-      <!-- PASO B: INGRESAR PIN -->
+      <!-- CAMPO 2: CONTRASEÑA / PIN -->
       <div class="mb-3">
-        <label id="loginPinLabel" class="block text-xs font-bold text-slate-600 text-center mb-2">
-          Ingresa tu PIN de 4 dígitos:
+        <label for="loginPinInput" class="block text-xs font-extrabold text-slate-700 mb-1.5">
+          🔑 Contraseña (PIN de 4 dígitos):
         </label>
-        <input type="password" id="loginPinInput" maxlength="4" inputmode="numeric" placeholder="••••"
+        <input type="password" id="loginPinInput" maxlength="4" inputmode="numeric" autocomplete="current-password"
+          placeholder="••••"
+          oninput="this.value=this.value.replace(/\D/g,'').slice(0,4)"
           onkeydown="if(event.key==='Enter') handleLoginSubmit()"
           class="w-full text-center tracking-[0.7em] text-2xl font-extrabold py-3 px-4 rounded-2xl border-2 border-slate-300 focus:border-[#1e40af] focus:outline-none bg-slate-50" />
       </div>
 
       <p id="loginErrorMsg" class="hidden text-xs font-bold text-rose-600 text-center mb-3">
-        ❌ PIN incorrecto. Verifica tu clave e intenta de nuevo.
+        ❌ Usuario o contraseña incorrectos. Verifica tus datos.
       </p>
 
       <button onclick="handleLoginSubmit()"
         class="w-full bg-gradient-to-r from-[#0f2952] to-[#1e40af] hover:from-blue-950 hover:to-blue-800 text-white font-extrabold py-3.5 rounded-2xl text-sm shadow-lg transition active:scale-[0.99]">
-        Ingresar al Puesto →
+        Iniciar Sesión →
       </button>
 
       <!-- SEPARADOR PARA REGISTRAR NUEVO PUESTO / DUEÑO -->
@@ -91,18 +91,18 @@
           <div class="w-full border-t border-slate-200"></div>
         </div>
         <div class="relative flex justify-center text-[11px]">
-          <span class="bg-white px-2 text-slate-400 font-semibold">¿Tienes otro puesto en el mercado?</span>
+          <span class="bg-white px-2 text-slate-400 font-semibold">¿Eres dueño de un puesto nuevo?</span>
         </div>
       </div>
 
       <button type="button" onclick="openRegisterStallModal()"
         class="w-full bg-emerald-50 hover:bg-emerald-100 border-2 border-emerald-500/40 text-emerald-900 font-extrabold py-3 rounded-2xl text-xs transition flex items-center justify-center gap-1.5">
-        <span>➕</span> Registrar nuevo puesto (Dueño)
+        <span>➕</span> Crear cuenta de Puesto (Dueño)
       </button>
     </div>
 
     <p class="text-[11px] text-blue-200/80 text-center pb-2">
-      Sistema protegido • Cumplimiento tributario Nuevo RUS (D. Leg. 937)
+      Acceso confidencial • Cumplimiento tributario Nuevo RUS (D. Leg. 937)
     </p>
   </div>
 
@@ -125,7 +125,7 @@
             <p class="text-[11px] text-blue-200 mt-0.5" id="headerSubtitle">Puesto 142 • Mercado La Hermelinda</p>
           </div>
         </div>
-        <!-- BOTÓN CERRAR SESIÓN / VOLVER A PANTALLA DE USUARIOS -->
+        <!-- BOTÓN CERRAR SESIÓN -->
         <button onclick="logoutToHome()" class="bg-rose-500/20 hover:bg-rose-500/30 border border-rose-300/40 text-white text-[11px] font-extrabold px-2.5 py-1.5 rounded-xl flex items-center gap-1 transition">
           <span>🔒</span> Salir
         </button>
@@ -140,7 +140,7 @@
     <!-- CONTENIDO DINÁMICO -->
     <main class="flex-1 overflow-y-auto pb-24 px-4 pt-4 space-y-4" id="mainContent">
     </main>
-    <!-- NAVEGACIÓN INFERIOR (COMERCIANTE) -->
+    <!-- NAVEGACIÓN INFERIOR -->
     <nav id="merchantNav" class="bg-white border-t border-slate-200 px-2 py-2 fixed bottom-0 w-full max-w-[430px] grid grid-cols-4 gap-1 z-30 shadow-lg">
     </nav>
   </div>
@@ -157,7 +157,7 @@
         </div>
         <button onclick="closeRegisterStallModal()" class="text-slate-400 hover:text-slate-700 font-bold text-lg leading-none">✕</button>
       </div>
-      <p class="text-xs text-slate-500 mb-3">Crea el perfil de tu negocio para emitir boletas y luego agregar a tus ayudantes.</p>
+      <p class="text-xs text-slate-500 mb-3">Crea tu usuario privado de dueño para gestionar tu puesto y registrar a tus ayudantes.</p>
 
       <div class="space-y-2.5">
         <div>
@@ -178,14 +178,22 @@
           </div>
         </div>
         <div class="border-t border-slate-100 pt-2.5">
-          <label class="block text-[11px] font-bold text-slate-700 mb-1">Nombre del Dueño / Titular *</label>
+          <label class="block text-[11px] font-bold text-slate-700 mb-1">Nombre completo del Dueño / Titular *</label>
           <input type="text" id="regOwnerName" placeholder="Ej. Don Carlos"
             class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold focus:border-[#1e40af] focus:outline-none">
         </div>
-        <div>
-          <label class="block text-[11px] font-bold text-slate-700 mb-1">Crea un PIN de 4 dígitos para el Dueño *</label>
-          <input type="password" id="regOwnerPin" maxlength="4" inputmode="numeric" oninput="this.value=this.value.replace(/\D/g,'').slice(0,4)" placeholder="Ej. 2580"
-            class="w-full text-center tracking-[0.5em] px-3 py-2 rounded-xl border border-slate-300 text-sm font-extrabold focus:border-[#1e40af] focus:outline-none">
+        <div class="grid grid-cols-5 gap-2">
+          <div class="col-span-3">
+            <label class="block text-[11px] font-bold text-slate-700 mb-1">Usuario de acceso *</label>
+            <input type="text" id="regOwnerUsername" autocapitalize="none" placeholder="Ej. doncarlos"
+              oninput="this.value=this.value.replace(/[^a-zA-Z0-9._-]/g,'').toLowerCase()"
+              class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold focus:border-[#1e40af] focus:outline-none">
+          </div>
+          <div class="col-span-2">
+            <label class="block text-[11px] font-bold text-slate-700 mb-1">PIN (4 díg.) *</label>
+            <input type="password" id="regOwnerPin" maxlength="4" inputmode="numeric" oninput="this.value=this.value.replace(/\D/g,'').slice(0,4)" placeholder="2580"
+              class="w-full text-center tracking-[0.3em] px-2 py-2 rounded-xl border border-slate-300 text-xs font-extrabold focus:border-[#1e40af] focus:outline-none">
+          </div>
         </div>
       </div>
 
@@ -194,14 +202,14 @@
           Cancelar
         </button>
         <button type="button" onclick="submitNewStall()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold py-2.5 rounded-xl text-xs shadow">
-          ✓ Crear Puesto
+          ✓ Crear Cuenta
         </button>
       </div>
     </div>
   </div>
 
   <!-- ========================================================= -->
-  <!-- MODAL DE BOLETA EMITIDA (ADAPTADO A LA GUÍA VISUAL)       -->
+  <!-- MODAL DE BOLETA EMITIDA                                   -->
   <!-- ========================================================= -->
   <div id="boletaModal" class="hidden fixed inset-0 bg-slate-900/70 backdrop-blur-xs z-50 flex items-center justify-center p-4 overflow-y-auto">
     <div class="bg-white rounded-3xl max-w-sm w-full p-5 shadow-2xl border border-slate-100 my-auto">
@@ -212,29 +220,25 @@
         <button onclick="closeModal()" class="text-slate-400 hover:text-slate-700 font-bold text-lg leading-none">✕</button>
       </div>
 
-      <!-- TICKET VISUAL ADAPTADO AL FORMATO DE LA IMAGEN GUÍA -->
+      <!-- TICKET VISUAL -->
       <div class="rounded-xl p-4 my-3 bg-[#f8f6f0] text-slate-900 border border-slate-300 shadow-inner">
-        <!-- Encabezado del negocio (dinámico según el puesto activo) -->
         <div class="text-center">
           <p id="modalBusinessName" class="text-sm font-extrabold uppercase tracking-tight text-slate-900">Verduras y Tubérculos "Doña Rosa"</p>
           <p id="modalBusinessAddress" class="text-[11px] text-slate-700 mt-0.5">Puesto 142 - Mercado La Hermelinda, Trujillo</p>
           <p id="modalBusinessRuc" class="text-xs font-extrabold text-slate-900 mt-0.5">RUC 10181459201</p>
         </div>
 
-        <!-- Recuadro redondeado con Serie -->
         <div class="border-[1.5px] border-slate-800 rounded-lg py-1.5 px-3 my-2.5 text-center">
           <p class="text-[11px] font-extrabold tracking-wide text-slate-900">BOLETA DE VENTA ELECTRÓNICA</p>
           <p class="text-sm font-extrabold text-slate-900" id="modalSerie">EB01-000001</p>
         </div>
 
-        <!-- Datos de Fecha y Cliente -->
         <div class="text-left text-[11px] space-y-0.5 text-slate-800 mb-2">
           <p>Fecha: <span id="modalFecha">Hoy</span></p>
           <p>Cliente: <span id="modalCliente" class="font-semibold">Consumidor Final</span></p>
           <p>DNI: <span id="modalDni" class="font-semibold">--------</span></p>
         </div>
 
-        <!-- Tabla de productos -->
         <div class="border-t border-dashed border-slate-500 pt-2 text-[11px]">
           <div class="flex justify-between font-extrabold text-slate-900 mb-1">
             <span>CANT DESCRIPCIÓN</span>
@@ -246,7 +250,6 @@
           </div>
         </div>
 
-        <!-- Totales y régimen Nuevo RUS -->
         <div class="border-t border-dashed border-slate-500 pt-2 mt-2.5 text-[11px] space-y-1">
           <div class="flex justify-between text-slate-700">
             <span>Op. inafecta (Nuevo RUS)</span>
@@ -262,7 +265,6 @@
           </div>
         </div>
 
-        <!-- QR Real Escaneable + Pie SUNAT -->
         <div class="mt-3 flex flex-col items-center">
           <div class="w-24 h-24 bg-white p-1 border border-slate-200 flex items-center justify-center">
             <img id="modalQrImage" alt="QR Oficial SUNAT" class="w-full h-full object-contain" />
@@ -293,7 +295,9 @@
 </div>
 
 <script>
-  // PADRÓN DE CONSULTA RÁPIDA DE DNI (22 CLIENTES DE PRUEBA)
+  const STORAGE_KEY = 'comprobaya_stalls_v3';
+
+  // PADRÓN DE CONSULTA RÁPIDA DE DNI
   const RENIEC_DIRECTORY = {
     '77214127': 'Piero Paolo Landa Cabanilla',
     '72086539': 'Dayanara Aurelea Callirgos Aranda',
@@ -319,27 +323,44 @@
     '76091238': 'Fernando Gabriel Cruz'
   };
 
-  // BASE DE DATOS MULTI-PUESTO (INICIA CON EL PUESTO 142 Y PERMITE REGISTRAR MÁS)
+  const DEFAULT_STALLS = [
+    {
+      id: 'stall-142',
+      businessName: 'Verduras y Tubérculos "Doña Rosa"',
+      location: 'Puesto 142 • Mercado La Hermelinda',
+      ruc: '10181459201',
+      users: [
+        { id: 'u-rosa', username: 'donarosa', name: 'Doña Rosa', role: 'owner', pin: '1234' },
+        { id: 'u-sofia', username: 'sofia', name: 'Sofía', role: 'assistant', pin: '0000' }
+      ],
+      monthlyTotal: 0.00,
+      annualTotal: 0.00,
+      correlativo: 1,
+      transactions: []
+    }
+  ];
+
+  function loadStoredStalls() {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+      }
+    } catch (e) {}
+    return JSON.parse(JSON.stringify(DEFAULT_STALLS));
+  }
+
+  function saveStallsToStorage() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state.stalls));
+    } catch (e) {}
+  }
+
   const state = {
     isAuthenticated: false,
-    stalls: [
-      {
-        id: 'stall-142',
-        businessName: 'Verduras y Tubérculos "Doña Rosa"',
-        location: 'Puesto 142 • Mercado La Hermelinda',
-        ruc: '10181459201',
-        users: [
-          { id: 'u-rosa', name: 'Doña Rosa', role: 'owner', pin: '1234' },
-          { id: 'u-sofia', name: 'Sofía', role: 'assistant', pin: '0000' }
-        ],
-        monthlyTotal: 0.00,
-        annualTotal: 0.00,
-        correlativo: 1,
-        transactions: []
-      }
-    ],
-    selectedStallId: 'stall-142',
-    selectedLoginUserId: 'u-rosa',
+    stalls: loadStoredStalls(),
+    activeStallId: null,
     currentUser: null,
     merchantTab: 'cobrar',
     lastIssuedBoleta: null,
@@ -353,7 +374,7 @@
   };
 
   function getActiveStall() {
-    return state.stalls.find(s => s.id === state.selectedStallId) || state.stalls[0];
+    return state.stalls.find(s => s.id === state.activeStallId) || state.stalls[0];
   }
 
   function isCurrentUserOwner() {
@@ -362,6 +383,11 @@
 
   function getCurrentSellerName() {
     return state.currentUser ? state.currentUser.name : 'Titular';
+  }
+
+  function isUsernameTaken(username) {
+    const clean = username.trim().toLowerCase();
+    return state.stalls.some(s => s.users.some(u => (u.username || '').toLowerCase() === clean));
   }
 
   function showToast(msg) {
@@ -407,97 +433,49 @@
     }
   }
 
-  // --- LÓGICA DE PANTALLA DE INICIO / LOGIN MULTI-PUESTO ---
-  function renderLoginScreen() {
-    const stall = getActiveStall();
-    const selectEl = document.getElementById('stallSelect');
-    const gridEl = document.getElementById('loginUsersGrid');
-    const headerSub = document.getElementById('loginHeaderStallSubtitle');
-
-    if (headerSub) {
-      headerSub.textContent = stall.location;
-    }
-
-    if (selectEl) {
-      selectEl.innerHTML = state.stalls.map(s => `
-        <option value="${s.id}" ${s.id === stall.id ? 'selected' : ''}>
-          ${s.location} — ${s.businessName}
-        </option>
-      `).join('');
-    }
-
-    if (!stall.users.some(u => u.id === state.selectedLoginUserId)) {
-      state.selectedLoginUserId = stall.users[0].id;
-    }
-
-    if (gridEl) {
-      gridEl.innerHTML = stall.users.map(u => {
-        const isSelected = u.id === state.selectedLoginUserId;
-        const isOwner = u.role === 'owner';
-        const activeClasses = isOwner
-          ? 'border-2 border-amber-400 bg-amber-50/80 shadow-xs'
-          : 'border-2 border-cyan-500 bg-cyan-50/80 shadow-xs';
-        const inactiveClasses = 'border-2 border-slate-200 bg-slate-50 hover:bg-slate-100';
-
-        return `
-          <button type="button" onclick="selectLoginUser('${u.id}')"
-            class="p-3 rounded-2xl ${isSelected ? activeClasses : inactiveClasses} text-center transition">
-            <span class="block text-2xl mb-1">${isOwner ? '👑' : '👩‍💼'}</span>
-            <span class="block text-xs font-extrabold text-slate-900 truncate">${u.name}</span>
-            <span class="block text-[10px] font-bold ${isOwner ? 'text-amber-800' : 'text-cyan-800'} mt-0.5">
-              ${isOwner ? 'Dueño (Total)' : 'Ayudante (Caja)'}
-            </span>
-          </button>
-        `;
-      }).join('');
-    }
-
-    const selectedUser = stall.users.find(u => u.id === state.selectedLoginUserId) || stall.users[0];
-    const lbl = document.getElementById('loginPinLabel');
-    if (lbl && selectedUser) {
-      lbl.innerHTML = `Ingresa el PIN de 4 dígitos de <strong class="text-[#0f2952]">${selectedUser.name}</strong>:`;
-    }
-  }
-
-  function handleStallChange(stallId) {
-    state.selectedStallId = stallId;
-    const stall = getActiveStall();
-    state.selectedLoginUserId = stall.users[0].id;
-    document.getElementById('loginErrorMsg').classList.add('hidden');
-    document.getElementById('loginPinInput').value = '';
-    renderLoginScreen();
-    document.getElementById('loginPinInput').focus();
-  }
-
-  function selectLoginUser(userId) {
-    state.selectedLoginUserId = userId;
-    document.getElementById('loginErrorMsg').classList.add('hidden');
-    document.getElementById('loginPinInput').value = '';
-    renderLoginScreen();
-    document.getElementById('loginPinInput').focus();
-  }
-
+  // --- LÓGICA DE INICIO DE SESIÓN PRIVADO (USUARIO Y CONTRASEÑA) ---
   function handleLoginSubmit() {
+    const enteredUser = document.getElementById('loginUsernameInput').value.trim().toLowerCase();
     const enteredPin = document.getElementById('loginPinInput').value.trim();
-    const stall = getActiveStall();
-    const user = stall.users.find(u => u.id === state.selectedLoginUserId);
 
-    if (user && enteredPin === user.pin) {
+    if (!enteredUser || enteredPin.length !== 4) {
+      document.getElementById('loginErrorMsg').textContent = '⚠️ Ingresa tu usuario y tu contraseña de 4 dígitos.';
+      document.getElementById('loginErrorMsg').classList.remove('hidden');
+      return;
+    }
+
+    let matchedStall = null;
+    let matchedUser = null;
+
+    for (const stall of state.stalls) {
+      const found = stall.users.find(u => (u.username || '').toLowerCase() === enteredUser && u.pin === enteredPin);
+      if (found) {
+        matchedStall = stall;
+        matchedUser = found;
+        break;
+      }
+    }
+
+    if (matchedStall && matchedUser) {
       state.isAuthenticated = true;
-      state.currentUser = user;
+      state.activeStallId = matchedStall.id;
+      state.currentUser = matchedUser;
       state.merchantTab = 'cobrar';
       state.pendingPayment = null;
+
+      document.getElementById('loginErrorMsg').classList.add('hidden');
       document.getElementById('loginScreen').classList.add('hidden');
       document.getElementById('mainAppShell').classList.remove('hidden');
       document.getElementById('merchantNav').classList.remove('hidden');
       document.getElementById('staffBar').classList.remove('hidden');
-      document.getElementById('headerSubtitle').textContent = stall.location;
+      document.getElementById('headerSubtitle').textContent = matchedStall.location;
       updateStaffHeaderUI();
-      showToast(user.role === 'owner'
-        ? `🔓 Bienvenido(a), ${user.name} (Control Total)`
-        : `🔓 Bienvenido(a), ${user.name} (Modo Ayudante)`);
+      showToast(matchedUser.role === 'owner'
+        ? `🔓 Bienvenido(a), ${matchedUser.name} (${matchedStall.businessName})`
+        : `🔓 Bienvenido(a), ${matchedUser.name} (Modo Ayudante)`);
       render();
     } else {
+      document.getElementById('loginErrorMsg').textContent = '❌ Usuario o contraseña incorrectos. Verifica tus datos.';
       document.getElementById('loginErrorMsg').classList.remove('hidden');
       document.getElementById('loginPinInput').value = '';
       document.getElementById('loginPinInput').focus();
@@ -510,6 +488,7 @@
     document.getElementById('regStallLocation').value = '';
     document.getElementById('regBusinessRuc').value = '';
     document.getElementById('regOwnerName').value = '';
+    document.getElementById('regOwnerUsername').value = '';
     document.getElementById('regOwnerPin').value = '';
     document.getElementById('registerStallModal').classList.remove('hidden');
   }
@@ -523,14 +502,23 @@
     const location = document.getElementById('regStallLocation').value.trim();
     const ruc = document.getElementById('regBusinessRuc').value.replace(/\D/g, '');
     const ownerName = document.getElementById('regOwnerName').value.trim();
+    const ownerUsername = document.getElementById('regOwnerUsername').value.trim().toLowerCase();
     const ownerPin = document.getElementById('regOwnerPin').value.replace(/\D/g, '');
 
-    if (!businessName || !location || !ownerName) {
-      showToast('⚠️ Completa el nombre del negocio, puesto y nombre del dueño.');
+    if (!businessName || !location || !ownerName || !ownerUsername) {
+      showToast('⚠️ Completa todos los campos obligatorios.');
       return;
     }
     if (ruc.length !== 11) {
       showToast('⚠️ El RUC debe tener exactamente 11 dígitos.');
+      return;
+    }
+    if (ownerUsername.length < 3) {
+      showToast('⚠️ El usuario debe tener al menos 3 caracteres.');
+      return;
+    }
+    if (isUsernameTaken(ownerUsername)) {
+      showToast('⚠️ Ese nombre de usuario ya está en uso. Elige otro.');
       return;
     }
     if (ownerPin.length !== 4) {
@@ -547,7 +535,7 @@
       location: location.includes('Trujillo') ? location : `${location} • Trujillo`,
       ruc,
       users: [
-        { id: newOwnerId, name: ownerName, role: 'owner', pin: ownerPin }
+        { id: newOwnerId, username: ownerUsername, name: ownerName, role: 'owner', pin: ownerPin }
       ],
       monthlyTotal: 0.00,
       annualTotal: 0.00,
@@ -555,11 +543,12 @@
       transactions: []
     });
 
-    state.selectedStallId = newStallId;
-    state.selectedLoginUserId = newOwnerId;
+    saveStallsToStorage();
     closeRegisterStallModal();
-    renderLoginScreen();
-    showToast(`✅ ¡${businessName} registrado! Ingresa con el PIN de ${ownerName}.`);
+    document.getElementById('loginUsernameInput').value = ownerUsername;
+    document.getElementById('loginPinInput').value = '';
+    document.getElementById('loginErrorMsg').classList.add('hidden');
+    showToast(`✅ Puesto creado. Inicia sesión con usuario "${ownerUsername}".`);
     document.getElementById('loginPinInput').focus();
   }
 
@@ -570,13 +559,26 @@
       return;
     }
     const nameInput = document.getElementById('newAssistantNameInput');
+    const userInput = document.getElementById('newAssistantUsernameInput');
     const pinInput = document.getElementById('newAssistantPinInput');
+
     const name = nameInput.value.trim();
+    const username = userInput.value.trim().toLowerCase();
     const pin = pinInput.value.replace(/\D/g, '');
 
     if (!name) {
       showToast('⚠️ Ingresa el nombre del ayudante.');
       nameInput.focus();
+      return;
+    }
+    if (username.length < 3) {
+      showToast('⚠️ El usuario del ayudante debe tener al menos 3 letras.');
+      userInput.focus();
+      return;
+    }
+    if (isUsernameTaken(username)) {
+      showToast('⚠️ Ese usuario ya existe. Escribe otro usuario.');
+      userInput.focus();
       return;
     }
     if (pin.length !== 4) {
@@ -588,14 +590,17 @@
     const stall = getActiveStall();
     stall.users.push({
       id: 'u-' + Date.now(),
+      username,
       name,
       role: 'assistant',
       pin
     });
 
+    saveStallsToStorage();
     nameInput.value = '';
+    userInput.value = '';
     pinInput.value = '';
-    showToast(`✅ Ayudante "${name}" agregado al puesto con su PIN.`);
+    showToast(`✅ Ayudante "${name}" creado (Usuario: ${username}).`);
     render();
   }
 
@@ -605,22 +610,25 @@
     const target = stall.users.find(u => u.id === userId);
     if (!target || target.role === 'owner') return;
 
-    if (!confirm(`¿Quitar acceso al ayudante "${target.name}" de este puesto?`)) return;
+    if (!confirm(`¿Quitar acceso al ayudante "${target.name}" (@${target.username}) de este puesto?`)) return;
 
     stall.users = stall.users.filter(u => u.id !== userId);
-    showToast(`🗑️ Usuario "${target.name}" eliminado del puesto.`);
+    saveStallsToStorage();
+    showToast(`🗑️ Ayudante "${target.name}" eliminado del puesto.`);
     render();
   }
 
   function logoutToHome() {
     state.isAuthenticated = false;
+    state.activeStallId = null;
     state.currentUser = null;
     state.pendingPayment = null;
+    document.getElementById('loginUsernameInput').value = '';
     document.getElementById('loginPinInput').value = '';
     document.getElementById('loginErrorMsg').classList.add('hidden');
     document.getElementById('mainAppShell').classList.add('hidden');
     document.getElementById('loginScreen').classList.remove('hidden');
-    renderLoginScreen();
+    setTimeout(() => document.getElementById('loginUsernameInput').focus(), 100);
   }
 
   function updateStaffHeaderUI() {
@@ -856,6 +864,7 @@
     state.lastIssuedBoleta = boletaData;
     stall.transactions.unshift(boletaData);
     state.pendingPayment = null;
+    saveStallsToStorage();
 
     // Actualizar Modal con los datos del puesto activo
     document.getElementById('emitTime').textContent = (Math.random() * (2.6 - 1.5) + 1.5).toFixed(1);
@@ -886,12 +895,10 @@
       format: [80, 152]
     });
 
-    // Fondo ligeramente cálido tipo ticket
     doc.setFillColor(248, 246, 240);
     doc.rect(0, 0, 80, 152, 'F');
     doc.setTextColor(25, 25, 25);
 
-    // 1. ENCABEZADO DEL NEGOCIO (DINÁMICO)
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(11);
     doc.text(stall.businessName.toUpperCase(), 40, 11, { align: 'center', maxWidth: 72 });
@@ -904,7 +911,6 @@
     doc.setFontSize(9.5);
     doc.text(`RUC ${stall.ruc}`, 40, 25.5, { align: 'center' });
 
-    // 2. RECUADRO REDONDEADO PARA SERIE DE BOLETA
     doc.setDrawColor(40, 40, 40);
     doc.setLineWidth(0.4);
     doc.roundedRect(8, 29, 64, 14, 2, 2, 'S');
@@ -915,19 +921,16 @@
     doc.setFontSize(10.5);
     doc.text(b.serie, 40, 40.5, { align: 'center' });
 
-    // 3. DATOS DE FECHA Y CLIENTE
     doc.setFont('helvetica', 'normal');
     doc.setFontSize(8.5);
     doc.text(`Fecha: ${b.fechaCompleta || 'Hoy'}`, 7, 50);
     doc.text(`Cliente: ${b.cliente || 'Consumidor Final'}`, 7, 55.5);
     doc.text(`DNI: ${b.dniCliente || '--------'}`, 7, 61);
 
-    // Línea punteada separadora
     doc.setLineDashPattern([1.2, 1.2], 0);
     doc.setLineWidth(0.35);
     doc.line(7, 65.5, 73, 65.5);
 
-    // 4. TABLA DE PRODUCTOS
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(8.5);
     doc.text('CANT DESCRIPCIÓN', 7, 71);
@@ -939,10 +942,8 @@
     doc.text(descripcionConUnidad, 7, 77, { maxWidth: 48 });
     doc.text(`${b.amount.toFixed(2)}`, 73, 77, { align: 'right' });
 
-    // Línea punteada separadora
     doc.line(7, 90, 73, 90);
 
-    // 5. SUBTOTALES (NUEVO RUS) Y TOTAL
     doc.setFont('helvetica', 'normal');
     doc.setFontSize(8.5);
     doc.text('Op. inafecta (Nuevo RUS)', 7, 95.5);
@@ -956,7 +957,6 @@
     doc.text('TOTAL', 7, 108.5);
     doc.text(`S/ ${b.amount.toFixed(2)}`, 73, 108.5, { align: 'right' });
 
-    // 6. CÓDIGO QR Y PIE DE PÁGINA OFICIAL
     const qrImg = b.qrDataUrl || generateRealQrDataUrl(b);
     doc.addImage(qrImg, 'PNG', 27, 113, 26, 26);
 
@@ -986,7 +986,6 @@
     const stall = getActiveStall();
     const { doc, pdfFile, fileName } = buildBoletaPdfFile(b);
 
-    // 1. Si estás en celular o navegador compatible con compartir archivos nativo:
     if (navigator.canShare && navigator.canShare({ files: [pdfFile] })) {
       try {
         await navigator.share({
@@ -1001,7 +1000,6 @@
       }
     }
 
-    // 2. En computadora: descarga el PDF limpiamente sin abrir pestañas bloqueadas por firewall
     doc.save(fileName);
     closeModal();
     showToast(`✅ PDF "${fileName}" guardado en tus Descargas. Adjúntalo en tu WhatsApp.`);
@@ -1021,6 +1019,7 @@
       tx.sellerRole = state.currentUser.role;
       stall.monthlyTotal += tx.amount;
       stall.annualTotal += tx.amount;
+      saveStallsToStorage();
       showToast(`✓ Cobro de S/ ${tx.amount.toFixed(2)} respaldado con ${tx.serie} (${tx.seller})`);
       render();
     }
@@ -1045,6 +1044,7 @@
     }
     tx.hasBoleta = false;
     tx.serie = null;
+    saveStallsToStorage();
     showToast(`⚠️ Boleta ${oldSerie} anulada. Cobro listo para volver a emitir.`);
     render();
   }
@@ -1067,6 +1067,7 @@
       stall.annualTotal = Math.max(0, stall.annualTotal - tx.amount);
     }
     stall.transactions.splice(idx, 1);
+    saveStallsToStorage();
     showToast(`🗑️ Venta de S/ ${tx.amount.toFixed(2)} eliminada por completo.`);
     render();
   }
@@ -1172,7 +1173,6 @@
             </div>
           `}
 
-          <!-- BLOQUE DE DNI DEL CLIENTE CON AUTOCOMPLETADO DE NOMBRE -->
           <div class="mb-3 ${needsDni ? 'bg-rose-50 border-rose-200' : 'bg-blue-50/70 border-blue-200'} border rounded-xl p-3">
             <label class="block text-[11px] font-extrabold ${needsDni ? 'text-rose-800' : 'text-[#0f2952]'} mb-1.5">
               🪪 ${needsDni ? 'Venta mayor a S/ 700: DNI obligatorio (8 dígitos)' : 'DNI del cliente (Al escribir 8 dígitos sale su nombre)'}
@@ -1242,7 +1242,7 @@
         </div>
       `}
 
-      <!-- FORMULARIO LIMPIO PARA REGISTRAR NUEVO COBRO CON AUTOCOMPLETADO DE DNI -->
+      <!-- FORMULARIO PARA REGISTRAR NUEVO COBRO -->
       <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-xs space-y-2.5">
         <p class="text-[11px] font-extrabold text-slate-600 uppercase tracking-wider">➕ Registrar nuevo cobro o venta:</p>
         <div class="grid grid-cols-3 gap-2">
@@ -1255,7 +1255,6 @@
         </div>
         <input type="text" id="customConceptInput" placeholder="Producto (ej. 2 kg papa)" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:border-blue-500">
         
-        <!-- FILA PARA DNI CON BÚSQUEDA AUTOMÁTICA DE NOMBRE -->
         <div>
           <div class="grid grid-cols-5 gap-2">
             <input type="text" id="customDniInput" maxlength="8" inputmode="numeric" oninput="handleFormDniInput(this)" placeholder="DNI (8 díg.)" class="col-span-2 px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold focus:outline-none focus:border-blue-500">
@@ -1409,7 +1408,6 @@
     const rate = getComplianceRate();
     const pendingCount = stall.transactions.filter(t => !t.hasBoleta).length;
 
-    // Resumen dinámico por cada usuario del puesto
     const userSummaryCards = stall.users.map(u => {
       const userTxs = stall.transactions.filter(t => t.seller === u.name);
       const userTotal = userTxs.reduce((acc, t) => acc + t.amount, 0);
@@ -1430,7 +1428,7 @@
       <div class="bg-white rounded-3xl p-4 border border-slate-200 shadow-xs space-y-3">
         <div>
           <h2 class="text-sm font-extrabold text-[#0f2952]">👥 Equipo y Ayudantes del Puesto</h2>
-          <p class="text-xs text-slate-500">Registra a tus ayudantes con su propio PIN para que puedan cobrar y emitir boletas.</p>
+          <p class="text-xs text-slate-500">Asigna a cada ayudante su propio usuario y contraseña para que ingrese a cobrar.</p>
         </div>
 
         <!-- LISTA ACTUAL DE USUARIOS DEL PUESTO -->
@@ -1440,7 +1438,7 @@
               <div class="flex items-center gap-2">
                 <span class="text-base">${u.role === 'owner' ? '👑' : '👩‍💼'}</span>
                 <div>
-                  <p class="text-xs font-extrabold text-slate-800">${u.name}</p>
+                  <p class="text-xs font-extrabold text-slate-800">${u.name} <span class="text-[10px] font-semibold text-slate-500">(@${u.username})</span></p>
                   <p class="text-[10px] text-slate-500">${u.role === 'owner' ? 'Dueño • Control Total' : 'Ayudante • Solo Cobros'} • PIN: ••••</p>
                 </div>
               </div>
@@ -1456,14 +1454,17 @@
         <!-- FORMULARIO PARA AGREGAR NUEVO AYUDANTE -->
         <div class="bg-slate-50 p-3 rounded-2xl border border-slate-200 space-y-2">
           <p class="text-[11px] font-extrabold text-slate-700">➕ Registrar nuevo ayudante:</p>
+          <input type="text" id="newAssistantNameInput" placeholder="Nombre del ayudante (Ej. Luis Pérez)"
+            class="w-full px-2.5 py-2 rounded-xl border border-slate-300 text-xs font-semibold bg-white focus:border-[#1e40af] focus:outline-none">
           <div class="grid grid-cols-5 gap-2">
-            <input type="text" id="newAssistantNameInput" placeholder="Nombre ayudante"
-              class="col-span-3 px-2.5 py-2 rounded-xl border border-slate-300 text-xs font-semibold bg-white focus:border-[#1e40af] focus:outline-none">
+            <input type="text" id="newAssistantUsernameInput" autocapitalize="none" placeholder="Usuario (Ej. luisp)"
+              oninput="this.value=this.value.replace(/[^a-zA-Z0-9._-]/g,'').toLowerCase()"
+              class="col-span-3 px-2.5 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white focus:border-[#1e40af] focus:outline-none">
             <input type="password" id="newAssistantPinInput" maxlength="4" inputmode="numeric" oninput="this.value=this.value.replace(/\D/g,'').slice(0,4)" placeholder="PIN 4 díg."
               class="col-span-2 text-center tracking-widest px-2 py-2 rounded-xl border border-slate-300 text-xs font-extrabold bg-white focus:border-[#1e40af] focus:outline-none">
           </div>
           <button onclick="addAssistantToStall()" class="w-full bg-[#0f2952] hover:bg-blue-900 text-white text-xs font-extrabold py-2 rounded-xl transition">
-            Agregar Ayudante al Puesto
+            Crear Usuario de Ayudante
           </button>
         </div>
       </div>
@@ -1569,9 +1570,7 @@
     `;
   }
 
-  // Inicializa la pantalla de acceso con los puestos y usuarios
-  renderLoginScreen();
-  setTimeout(() => document.getElementById('loginPinInput').focus(), 100);
+  setTimeout(() => document.getElementById('loginUsernameInput').focus(), 100);
 </script>
 </body>
 </html>
