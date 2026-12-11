@@ -13,103 +13,124 @@
       font-family: 'Plus Jakarta Sans', sans-serif;
       background-color: #e2e8f0;
     }
-    .phone-frame {
-      max-width: 430px;
+    .app-shell {
+      width: 100%;
+      max-width: 1024px;
       margin: 0 auto;
       min-height: 100vh;
       background-color: #f8fafc;
-      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.22);
       display: flex;
       flex-direction: column;
       position: relative;
     }
+    @media (min-width: 768px) {
+      body {
+        padding: 1.5rem 1rem;
+      }
+      .app-shell {
+        min-height: calc(100vh - 3rem);
+        border-radius: 1.75rem;
+        overflow: hidden;
+      }
+    }
   </style>
 </head>
 <body class="antialiased text-slate-800">
-<div class="phone-frame" id="app">
+<div class="app-shell" id="app">
   <!-- ========================================================= -->
   <!-- 1. PANTALLA PRINCIPAL DE ACCESO PRIVADO (USUARIO Y PIN)   -->
   <!-- ========================================================= -->
-  <div id="loginScreen" class="flex-1 flex flex-col justify-between bg-gradient-to-b from-[#0f2952] via-[#17366e] to-[#0f2952] text-white p-6">
-    <!-- CABECERA INSTITUCIONAL -->
-    <div class="pt-3 text-center">
-      <div class="w-16 h-16 rounded-2xl bg-amber-400 text-[#0f2952] font-extrabold flex items-center justify-center text-3xl shadow-lg mx-auto mb-2.5">
-        CY
-      </div>
-      <div class="inline-flex items-center gap-1.5 bg-blue-900/80 border border-blue-400/30 px-3 py-1 rounded-full text-[11px] font-bold text-blue-200 mb-2">
-        <span>UPAO • SUNAT • Trujillo</span>
-      </div>
-      <h1 class="text-2xl font-extrabold tracking-tight">ComprobaYa</h1>
-      <p class="text-xs text-blue-200 mt-1">Emisión Electrónica y Control Tributario • Nuevo RUS</p>
-    </div>
-
-    <!-- TARJETA CENTRAL DE INICIO DE SESIÓN PRIVADO -->
-    <div class="bg-white text-slate-800 rounded-3xl p-5 shadow-2xl my-4">
-      <h2 class="text-sm font-extrabold text-[#0f2952] text-center uppercase tracking-wider mb-1">
-        🔐 Acceso Privado al Puesto
-      </h2>
-      <p class="text-xs text-slate-500 text-center mb-3.5">
-        Ingresa tu usuario y contraseña para entrar a tu negocio
-      </p>
-
-      <!-- CAMPO 1: USUARIO -->
-      <div class="mb-3">
-        <label for="loginUsernameInput" class="block text-xs font-extrabold text-slate-700 mb-1">
-          👤 Usuario:
-        </label>
-        <input type="text" id="loginUsernameInput" autocomplete="username" autocapitalize="none"
-          placeholder="Ingresa tu usuario"
-          oninput="this.value=this.value.replace(/\s+/g,'').toLowerCase()"
-          onkeydown="if(event.key==='Enter') document.getElementById('loginPinInput').focus()"
-          class="w-full px-4 py-2.5 rounded-2xl border-2 border-slate-300 focus:border-[#1e40af] focus:outline-none bg-slate-50 text-sm font-bold text-slate-900" />
-      </div>
-
-      <!-- CAMPO 2: CONTRASEÑA / PIN -->
-      <div class="mb-3">
-        <label for="loginPinInput" class="block text-xs font-extrabold text-slate-700 mb-1">
-          🔑 Contraseña (PIN de 4 dígitos):
-        </label>
-        <input type="password" id="loginPinInput" maxlength="4" inputmode="numeric" autocomplete="current-password"
-          placeholder="••••"
-          oninput="this.value=this.value.replace(/\D/g,'').slice(0,4)"
-          onkeydown="if(event.key==='Enter') handleLoginSubmit()"
-          class="w-full text-center tracking-[0.7em] text-2xl font-extrabold py-2.5 px-4 rounded-2xl border-2 border-slate-300 focus:border-[#1e40af] focus:outline-none bg-slate-50" />
-      </div>
-
-      <p id="loginErrorMsg" class="hidden text-xs font-bold text-rose-600 text-center mb-2.5">
-        ❌ Usuario o contraseña incorrectos. Verifica tus datos.
-      </p>
-
-      <button onclick="handleLoginSubmit()"
-        class="w-full bg-gradient-to-r from-[#0f2952] to-[#1e40af] hover:from-blue-950 hover:to-blue-800 text-white font-extrabold py-3.5 rounded-2xl text-sm shadow-lg transition active:scale-[0.99]">
-        Iniciar Sesión →
-      </button>
-
-      <!-- SEPARADOR PARA REGISTRAR NUEVO PUESTO / DUEÑO -->
-      <div class="relative my-3.5">
-        <div class="absolute inset-0 flex items-center">
-          <div class="w-full border-t border-slate-200"></div>
+  <div id="loginScreen" class="flex-1 flex flex-col justify-between bg-gradient-to-br from-[#0f2952] via-[#17366e] to-[#0f2952] text-white p-6 md:p-10">
+    <div class="flex-1 flex flex-col md:grid md:grid-cols-12 md:gap-8 md:items-center max-w-4xl w-full mx-auto">
+      <!-- COLUMNA IZQUIERDA: CABECERA INSTITUCIONAL -->
+      <div class="pt-3 md:pt-0 text-center md:text-left md:col-span-6 space-y-3">
+        <div class="w-16 h-16 md:w-20 md:h-20 rounded-2xl bg-amber-400 text-[#0f2952] font-extrabold flex items-center justify-center text-3xl md:text-4xl shadow-lg mx-auto md:mx-0">
+          CY
         </div>
-        <div class="relative flex justify-center text-[11px]">
-          <span class="bg-white px-2 text-slate-400 font-semibold">¿Eres dueño de un puesto nuevo?</span>
+        <div class="inline-flex items-center gap-1.5 bg-blue-900/80 border border-blue-400/30 px-3 py-1 rounded-full text-[11px] md:text-xs font-bold text-blue-200">
+          <span>UPAO • SUNAT • Trujillo</span>
+        </div>
+        <h1 class="text-2xl md:text-4xl font-extrabold tracking-tight">ComprobaYa</h1>
+        <p class="text-xs md:text-sm text-blue-200 leading-relaxed">
+          Emisión Electrónica en 1 toque y Control Tributario para microcomerciantes del Nuevo RUS.
+        </p>
+        <div class="hidden md:block bg-blue-950/50 border border-blue-400/20 rounded-2xl p-4 space-y-2 text-xs text-blue-100 mt-4">
+          <p class="font-extrabold text-amber-300">✓ Diseñado para puestos de mercado y bodegas:</p>
+          <p>• Respalda cobros de Yape, Plin y efectivo al instante.</p>
+          <p>• Control automático de categorías Nuevo RUS (S/ 5,000 y S/ 8,000).</p>
+          <p>• Perfiles independientes con PIN para Dueño y Ayudantes.</p>
         </div>
       </div>
 
-      <button type="button" onclick="openRegisterStallModal()"
-        class="w-full bg-emerald-50 hover:bg-emerald-100 border-2 border-emerald-500/40 text-emerald-900 font-extrabold py-2.5 rounded-2xl text-xs transition flex items-center justify-center gap-1.5">
-        <span>➕</span> Crear cuenta de Puesto (Dueño)
-      </button>
+      <!-- COLUMNA DERECHA: TARJETA DE INICIO DE SESIÓN PRIVADO -->
+      <div class="bg-white text-slate-800 rounded-3xl p-5 md:p-7 shadow-2xl my-4 md:my-0 md:col-span-6">
+        <h2 class="text-sm md:text-base font-extrabold text-[#0f2952] text-center uppercase tracking-wider mb-1">
+          🔐 Acceso Privado al Puesto
+        </h2>
+        <p class="text-xs text-slate-500 text-center mb-4">
+          Ingresa tu usuario y contraseña para entrar a tu negocio
+        </p>
 
-      <!-- ACCESO DEMO PROTEGIDO POR CONTRASEÑA -->
-      <button type="button" onclick="openDemoAuthModal()"
-        class="w-full mt-2.5 bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-700 font-bold py-2 rounded-2xl text-[11px] transition flex items-center justify-center gap-1.5">
-        <span>🛡️</span> Acceso Demo (Solo Evaluación)
-      </button>
+        <!-- CAMPO 1: USUARIO -->
+        <div class="mb-3">
+          <label for="loginUsernameInput" class="block text-xs font-extrabold text-slate-700 mb-1">
+            👤 Usuario:
+          </label>
+          <input type="text" id="loginUsernameInput" autocomplete="username" autocapitalize="none"
+            placeholder="Ingresa tu usuario"
+            oninput="this.value=this.value.replace(/\s+/g,'').toLowerCase()"
+            onkeydown="if(event.key==='Enter') document.getElementById('loginPinInput').focus()"
+            class="w-full px-4 py-2.5 rounded-2xl border-2 border-slate-300 focus:border-[#1e40af] focus:outline-none bg-slate-50 text-sm font-bold text-slate-900" />
+        </div>
+
+        <!-- CAMPO 2: CONTRASEÑA / PIN -->
+        <div class="mb-3">
+          <label for="loginPinInput" class="block text-xs font-extrabold text-slate-700 mb-1">
+            🔑 Contraseña (PIN de 4 dígitos):
+          </label>
+          <input type="password" id="loginPinInput" maxlength="4" inputmode="numeric" autocomplete="current-password"
+            placeholder="••••"
+            oninput="this.value=this.value.replace(/\D/g,'').slice(0,4)"
+            onkeydown="if(event.key==='Enter') handleLoginSubmit()"
+            class="w-full text-center tracking-[0.7em] text-2xl font-extrabold py-2.5 px-4 rounded-2xl border-2 border-slate-300 focus:border-[#1e40af] focus:outline-none bg-slate-50" />
+        </div>
+
+        <p id="loginErrorMsg" class="hidden text-xs font-bold text-rose-600 text-center mb-2.5">
+          ❌ Usuario o contraseña incorrectos. Verifica tus datos.
+        </p>
+
+        <button onclick="handleLoginSubmit()"
+          class="w-full bg-gradient-to-r from-[#0f2952] to-[#1e40af] hover:from-blue-950 hover:to-blue-800 text-white font-extrabold py-3.5 rounded-2xl text-sm shadow-lg transition active:scale-[0.99]">
+          Iniciar Sesión →
+        </button>
+
+        <!-- SEPARADOR PARA REGISTRAR NUEVO PUESTO / DUEÑO -->
+        <div class="relative my-3.5">
+          <div class="absolute inset-0 flex items-center">
+            <div class="w-full border-t border-slate-200"></div>
+          </div>
+          <div class="relative flex justify-center text-[11px]">
+            <span class="bg-white px-2 text-slate-400 font-semibold">¿Eres dueño de un puesto nuevo?</span>
+          </div>
+        </div>
+
+        <button type="button" onclick="openRegisterStallModal()"
+          class="w-full bg-emerald-50 hover:bg-emerald-100 border-2 border-emerald-500/40 text-emerald-900 font-extrabold py-2.5 rounded-2xl text-xs transition flex items-center justify-center gap-1.5">
+          <span>➕</span> Crear cuenta de Puesto (Dueño)
+        </button>
+
+        <!-- ACCESO DEMO PROTEGIDO POR CONTRASEÑA -->
+        <button type="button" onclick="openDemoAuthModal()"
+          class="w-full mt-2.5 bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-700 font-bold py-2 rounded-2xl text-[11px] transition flex items-center justify-center gap-1.5">
+          <span>🛡️</span> Acceso Demo (Solo Evaluación)
+        </button>
+      </div>
     </div>
 
     <!-- PIE CON BASE LEGAL -->
-    <div class="text-center pb-2 space-y-1">
-      <p class="text-[11px] text-blue-200/90">
+    <div class="text-center pt-3 pb-1">
+      <p class="text-[11px] md:text-xs text-blue-200/90">
         Base legal: D. Leg. N.° 937 (Nuevo RUS) y R.S. N.° 007-99/SUNAT
       </p>
     </div>
@@ -120,41 +141,41 @@
   <!-- ========================================================= -->
   <div id="mainAppShell" class="hidden flex-1 flex flex-col">
     <!-- HEADER INSTITUCIONAL -->
-    <header class="bg-gradient-to-r from-[#0f2952] to-[#1e40af] text-white px-4 pt-4 pb-3 sticky top-0 z-30 shadow-md">
+    <header class="bg-gradient-to-r from-[#0f2952] to-[#1e40af] text-white px-4 md:px-6 pt-4 pb-3 sticky top-0 z-30 shadow-md">
       <div class="flex items-center justify-between mb-2.5">
-        <div class="flex items-center gap-2.5">
-          <div class="w-9 h-9 rounded-xl bg-amber-400 text-[#0f2952] font-extrabold flex items-center justify-center text-lg shadow">
+        <div class="flex items-center gap-2.5 md:gap-3">
+          <div class="w-9 h-9 md:w-10 md:h-10 rounded-xl bg-amber-400 text-[#0f2952] font-extrabold flex items-center justify-center text-lg shadow">
             CY
           </div>
           <div>
             <div class="flex items-center gap-1.5">
-              <h1 class="font-extrabold text-base tracking-tight leading-none">ComprobaYa</h1>
+              <h1 class="font-extrabold text-base md:text-lg tracking-tight leading-none">ComprobaYa</h1>
               <span class="text-[10px] bg-blue-800/80 border border-blue-400/30 px-1.5 py-0.5 rounded font-semibold">UPAO • SUNAT</span>
             </div>
-            <p class="text-[11px] text-blue-200 mt-0.5" id="headerSubtitle">Puesto 142 • Mercado La Hermelinda</p>
+            <p class="text-[11px] md:text-xs text-blue-200 mt-0.5" id="headerSubtitle">Puesto 142 • Mercado La Hermelinda</p>
           </div>
         </div>
-        <div class="flex items-center gap-1.5">
-          <button id="headerDemoGuideBtn" onclick="openReadmeModal()" title="Documentación Demo" class="hidden bg-amber-400 hover:bg-amber-300 text-[#0f2952] text-[11px] font-extrabold px-2.5 py-1.5 rounded-xl shadow-xs">
+        <div class="flex items-center gap-2">
+          <button id="headerDemoGuideBtn" onclick="openReadmeModal()" title="Documentación Demo" class="hidden bg-amber-400 hover:bg-amber-300 text-[#0f2952] text-[11px] md:text-xs font-extrabold px-2.5 py-1.5 rounded-xl shadow-xs">
             📖 Guía Demo
           </button>
-          <button onclick="logoutToHome()" class="bg-rose-500/20 hover:bg-rose-500/30 border border-rose-300/40 text-white text-[11px] font-extrabold px-2.5 py-1.5 rounded-xl flex items-center gap-1 transition">
+          <button onclick="logoutToHome()" class="bg-rose-500/20 hover:bg-rose-500/30 border border-rose-300/40 text-white text-[11px] md:text-xs font-extrabold px-3 py-1.5 rounded-xl flex items-center gap-1 transition">
             <span>🔒</span> Salir
           </button>
         </div>
       </div>
       <!-- BARRA DE SESIÓN ACTIVA -->
       <div id="staffBar" class="bg-blue-950/70 border border-blue-400/25 px-3 py-1.5 rounded-xl flex items-center justify-between">
-        <div class="flex items-center gap-2 text-[11px]" id="activeStaffLabel">
+        <div class="flex items-center gap-2 text-[11px] md:text-xs" id="activeStaffLabel">
         </div>
-        <span id="badgeCumple" class="text-emerald-300 text-[10px] font-bold">★ Comercio que Cumple</span>
+        <span id="badgeCumple" class="text-emerald-300 text-[10px] md:text-xs font-bold">★ Comercio que Cumple</span>
       </div>
     </header>
     <!-- CONTENIDO DINÁMICO -->
-    <main class="flex-1 overflow-y-auto pb-24 px-4 pt-4 space-y-4" id="mainContent">
+    <main class="flex-1 overflow-y-auto pb-24 px-4 md:px-6 pt-4 md:pt-6" id="mainContent">
     </main>
     <!-- NAVEGACIÓN INFERIOR -->
-    <nav id="merchantNav" class="bg-white border-t border-slate-200 px-2 py-2 fixed bottom-0 w-full max-w-[430px] grid grid-cols-4 gap-1 z-30 shadow-lg">
+    <nav id="merchantNav" class="bg-white border-t border-slate-200 px-2 md:px-6 py-2 sticky bottom-0 w-full grid grid-cols-4 gap-1 md:gap-3 z-30 shadow-lg">
     </nav>
   </div>
 
@@ -162,7 +183,7 @@
   <!-- MODAL: CONTRASEÑA PARA ENTRAR AL MODO DEMO                -->
   <!-- ========================================================= -->
   <div id="demoAuthModal" class="hidden fixed inset-0 bg-slate-900/75 backdrop-blur-xs z-50 flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-xs w-full p-5 shadow-2xl border border-slate-100 space-y-3">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-5 md:p-6 shadow-2xl border border-slate-100 space-y-3">
       <div class="flex justify-between items-start">
         <div>
           <span class="bg-amber-100 text-amber-900 text-[10px] font-extrabold px-2.5 py-0.5 rounded-full uppercase">Acceso Restringido</span>
@@ -194,7 +215,7 @@
   <!-- MODAL: README / GUÍA (EXCLUSIVO DEL MODO DEMO)            -->
   <!-- ========================================================= -->
   <div id="readmeModal" class="hidden fixed inset-0 bg-slate-900/75 backdrop-blur-xs z-50 flex items-center justify-center p-4 overflow-y-auto">
-    <div class="bg-white rounded-3xl max-w-sm w-full p-5 shadow-2xl border border-slate-100 my-auto space-y-3">
+    <div class="bg-white rounded-3xl max-w-md w-full p-5 md:p-6 shadow-2xl border border-slate-100 my-auto space-y-3">
       <div class="flex justify-between items-start">
         <div>
           <span class="bg-amber-100 text-amber-900 text-[10px] font-extrabold px-2.5 py-0.5 rounded-full uppercase">Modo Demo • NAF UPAO</span>
@@ -231,7 +252,7 @@
   <!-- MODAL: REGISTRAR NUEVO PUESTO Y DUEÑO                     -->
   <!-- ========================================================= -->
   <div id="registerStallModal" class="hidden fixed inset-0 bg-slate-900/75 backdrop-blur-xs z-50 flex items-center justify-center p-4 overflow-y-auto">
-    <div class="bg-white rounded-3xl max-w-sm w-full p-5 shadow-2xl border border-slate-100 my-auto">
+    <div class="bg-white rounded-3xl max-w-md w-full p-5 md:p-6 shadow-2xl border border-slate-100 my-auto">
       <div class="flex justify-between items-start mb-2">
         <div>
           <span class="bg-emerald-100 text-emerald-800 text-[10px] font-extrabold px-2.5 py-0.5 rounded-full uppercase">Nuevo Comercio</span>
@@ -500,7 +521,6 @@
     setTimeout(() => t.classList.add('hidden'), 4800);
   }
 
-  // --- MODAL DE AUTENTICACIÓN DEL MODO DEMO ---
   function openDemoAuthModal() {
     document.getElementById('demoPasswordInput').value = '';
     document.getElementById('demoAuthError').classList.add('hidden');
@@ -535,7 +555,6 @@
     document.getElementById('readmeModal').classList.add('hidden');
   }
 
-  // --- VALIDACIÓN TRIBUTARIA INTERNA CON BASE LEGAL ---
   function evaluateLegalRules(amount, dni, monthlyTotal) {
     const cleanDni = (dni || '').replace(/\D/g, '');
     const projectedMonthly = monthlyTotal + (isNaN(amount) || amount <= 0 ? 0 : amount);
@@ -652,7 +671,6 @@
     }
   }
 
-  // --- LÓGICA DE INICIO DE SESIÓN REAL ---
   function handleLoginSubmit() {
     const enteredUser = document.getElementById('loginUsernameInput').value.trim().toLowerCase();
     const enteredPin = document.getElementById('loginPinInput').value.trim();
@@ -717,7 +735,6 @@
     render();
   }
 
-  // --- MODAL DE REGISTRO DE NUEVO PUESTO Y DUEÑO ---
   function openRegisterStallModal() {
     document.getElementById('regBusinessName').value = '';
     document.getElementById('regStallLocation').value = '';
@@ -788,7 +805,6 @@
     document.getElementById('loginPinInput').focus();
   }
 
-  // --- AGREGAR O ELIMINAR AYUDANTES DESDE EL PANEL DEL DUEÑO ---
   function addAssistantToStall() {
     if (!isCurrentUserOwner()) {
       showToast('🔒 Solo el dueño del puesto puede registrar ayudantes.');
@@ -877,17 +893,17 @@
     if (state.isDemoMode) {
       label.innerHTML = `
         <span class="bg-amber-400 text-[#0f2952] font-extrabold px-2 py-0.5 rounded-md">🛡️ Modo Demo</span>
-        <span class="text-blue-200 text-[10px]">Entorno de prueba</span>
+        <span class="text-blue-200 text-[10px] md:text-xs">Entorno de prueba</span>
       `;
     } else if (u.role === 'owner') {
       label.innerHTML = `
         <span class="bg-amber-400 text-[#0f2952] font-extrabold px-2 py-0.5 rounded-md">👑 Dueño: ${u.name}</span>
-        <span class="text-blue-200 text-[10px]">🔓 Acceso total</span>
+        <span class="text-blue-200 text-[10px] md:text-xs">🔓 Acceso total</span>
       `;
     } else {
       label.innerHTML = `
         <span class="bg-cyan-300 text-[#0f2952] font-extrabold px-2 py-0.5 rounded-md">👩‍💼 Ayudante: ${u.name}</span>
-        <span class="text-blue-200 text-[10px]">🔒 Solo cobros</span>
+        <span class="text-blue-200 text-[10px] md:text-xs">🔒 Solo cobros</span>
       `;
     }
   }
@@ -920,35 +936,35 @@
     const nav = document.getElementById('merchantNav');
     const isOwner = isCurrentUserOwner();
     if (isOwner) {
-      nav.className = 'bg-white border-t border-slate-200 px-2 py-2 fixed bottom-0 w-full max-w-[430px] grid grid-cols-4 gap-1 z-30 shadow-lg';
+      nav.className = 'bg-white border-t border-slate-200 px-2 md:px-6 py-2 sticky bottom-0 w-full grid grid-cols-4 gap-1 md:gap-3 z-30 shadow-lg';
       nav.innerHTML = `
-        <button onclick="setMerchantTab('cobrar')" class="flex flex-col items-center justify-center py-1 rounded-xl ${state.merchantTab === 'cobrar' ? 'text-[#1e40af] bg-blue-50 font-bold' : 'text-slate-500 hover:bg-slate-50 font-semibold'} text-[11px]">
-          <span class="text-lg leading-none mb-0.5">⚡</span>
-          Cobrar
+        <button onclick="setMerchantTab('cobrar')" class="flex flex-col md:flex-row items-center justify-center gap-1.5 py-1.5 rounded-xl ${state.merchantTab === 'cobrar' ? 'text-[#1e40af] bg-blue-50 font-bold' : 'text-slate-500 hover:bg-slate-50 font-semibold'} text-[11px] md:text-xs">
+          <span class="text-lg leading-none">⚡</span>
+          <span>Cobrar</span>
         </button>
-        <button onclick="setMerchantTab('semaforo')" class="flex flex-col items-center justify-center py-1 rounded-xl ${state.merchantTab === 'semaforo' ? 'text-[#1e40af] bg-blue-50 font-bold' : 'text-slate-500 hover:bg-slate-50 font-semibold'} text-[11px]">
-          <span class="text-lg leading-none mb-0.5">🚦</span>
-          Nuevo RUS
+        <button onclick="setMerchantTab('semaforo')" class="flex flex-col md:flex-row items-center justify-center gap-1.5 py-1.5 rounded-xl ${state.merchantTab === 'semaforo' ? 'text-[#1e40af] bg-blue-50 font-bold' : 'text-slate-500 hover:bg-slate-50 font-semibold'} text-[11px] md:text-xs">
+          <span class="text-lg leading-none">🚦</span>
+          <span>Nuevo RUS</span>
         </button>
-        <button onclick="setMerchantTab('conciliar')" class="flex flex-col items-center justify-center py-1 rounded-xl ${state.merchantTab === 'conciliar' ? 'text-[#1e40af] bg-blue-50 font-bold' : 'text-slate-500 hover:bg-slate-50 font-semibold'} text-[11px]">
-          <span class="text-lg leading-none mb-0.5">📊</span>
-          Conciliar
+        <button onclick="setMerchantTab('conciliar')" class="flex flex-col md:flex-row items-center justify-center gap-1.5 py-1.5 rounded-xl ${state.merchantTab === 'conciliar' ? 'text-[#1e40af] bg-blue-50 font-bold' : 'text-slate-500 hover:bg-slate-50 font-semibold'} text-[11px] md:text-xs">
+          <span class="text-lg leading-none">📊</span>
+          <span>Conciliar</span>
         </button>
-        <button onclick="setMerchantTab('aprender')" class="flex flex-col items-center justify-center py-1 rounded-xl ${state.merchantTab === 'aprender' ? 'text-[#1e40af] bg-blue-50 font-bold' : 'text-slate-500 hover:bg-slate-50 font-semibold'} text-[11px]">
-          <span class="text-lg leading-none mb-0.5">🎓</span>
-          Guía 60s
+        <button onclick="setMerchantTab('aprender')" class="flex flex-col md:flex-row items-center justify-center gap-1.5 py-1.5 rounded-xl ${state.merchantTab === 'aprender' ? 'text-[#1e40af] bg-blue-50 font-bold' : 'text-slate-500 hover:bg-slate-50 font-semibold'} text-[11px] md:text-xs">
+          <span class="text-lg leading-none">🎓</span>
+          <span>Guía 60s</span>
         </button>
       `;
     } else {
-      nav.className = 'bg-white border-t border-slate-200 px-2 py-2 fixed bottom-0 w-full max-w-[430px] grid grid-cols-2 gap-2 z-30 shadow-lg';
+      nav.className = 'bg-white border-t border-slate-200 px-2 md:px-6 py-2 sticky bottom-0 w-full grid grid-cols-2 gap-2 md:gap-4 z-30 shadow-lg';
       nav.innerHTML = `
-        <button onclick="setMerchantTab('cobrar')" class="flex flex-col items-center justify-center py-1 rounded-xl ${state.merchantTab === 'cobrar' ? 'text-[#1e40af] bg-blue-50 font-bold' : 'text-slate-500 hover:bg-slate-50 font-semibold'} text-[11px]">
-          <span class="text-lg leading-none mb-0.5">⚡</span>
-          Cobrar y Emitir
+        <button onclick="setMerchantTab('cobrar')" class="flex flex-col md:flex-row items-center justify-center gap-1.5 py-1.5 rounded-xl ${state.merchantTab === 'cobrar' ? 'text-[#1e40af] bg-blue-50 font-bold' : 'text-slate-500 hover:bg-slate-50 font-semibold'} text-[11px] md:text-xs">
+          <span class="text-lg leading-none">⚡</span>
+          <span>Cobrar y Emitir</span>
         </button>
-        <button onclick="setMerchantTab('aprender')" class="flex flex-col items-center justify-center py-1 rounded-xl ${state.merchantTab === 'aprender' ? 'text-[#1e40af] bg-blue-50 font-bold' : 'text-slate-500 hover:bg-slate-50 font-semibold'} text-[11px]">
-          <span class="text-lg leading-none mb-0.5">🎓</span>
-          Guía 60s (Capacitación)
+        <button onclick="setMerchantTab('aprender')" class="flex flex-col md:flex-row items-center justify-center gap-1.5 py-1.5 rounded-xl ${state.merchantTab === 'aprender' ? 'text-[#1e40af] bg-blue-50 font-bold' : 'text-slate-500 hover:bg-slate-50 font-semibold'} text-[11px] md:text-xs">
+          <span class="text-lg leading-none">🎓</span>
+          <span>Guía 60s (Capacitación)</span>
         </button>
       `;
     }
@@ -1124,7 +1140,6 @@
     document.getElementById('modalFecha').textContent = fechaStr;
     document.getElementById('modalCliente').textContent = boletaData.cliente;
     document.getElementById('modalDni').textContent = boletaData.dniCliente || '--------';
-    // SOLO SALE LO QUE EL USUARIO ESCRIBIÓ (SIN "1 UND")
     document.getElementById('modalConcepto').textContent = boletaData.concept;
     document.getElementById('modalSubtotalItem').textContent = boletaData.amount.toFixed(2);
     document.getElementById('modalOpInafecta').textContent = `S/ ${boletaData.amount.toFixed(2)}`;
@@ -1188,7 +1203,6 @@
 
     doc.setFont('helvetica', 'normal');
     doc.setFontSize(8.5);
-    // SOLO SALE LO QUE EL USUARIO ESCRIBIÓ (SIN "1 UND")
     doc.text(b.concept, 7, 77, { maxWidth: 48 });
     doc.text(`${b.amount.toFixed(2)}`, 73, 77, { align: 'right' });
 
@@ -1379,7 +1393,7 @@
       const pendingValidation = evaluateLegalRules(p.amount, p.customerDni, stall.monthlyTotal);
 
       pendingCardHtml = `
-        <div class="bg-white rounded-3xl p-4 border-2 ${isCash ? 'border-emerald-500/30' : 'border-blue-500/30'} shadow-md relative overflow-hidden space-y-3">
+        <div class="bg-white rounded-3xl p-4 md:p-5 border-2 ${isCash ? 'border-emerald-500/30' : 'border-blue-500/30'} shadow-md relative overflow-hidden space-y-3">
           <div class="flex items-center justify-between">
             <div class="flex items-center gap-2">
               <span class="relative flex h-3 w-3">
@@ -1436,9 +1450,9 @@
       `;
     } else {
       pendingCardHtml = `
-        <div class="bg-white rounded-3xl p-4 border border-dashed border-slate-300 text-center">
-          <p class="text-xs font-bold text-slate-500">No hay cobros pendientes de boleta en este momento.</p>
-          <p class="text-[11px] text-slate-400 mt-0.5">Ingresa un cobro arriba para emitir su comprobante.</p>
+        <div class="bg-white rounded-3xl p-4 md:p-6 border border-dashed border-slate-300 text-center flex flex-col justify-center">
+          <p class="text-xs md:text-sm font-bold text-slate-500">No hay cobros pendientes de boleta en este momento.</p>
+          <p class="text-[11px] md:text-xs text-slate-400 mt-0.5">Ingresa un cobro en el formulario para emitir su comprobante.</p>
         </div>
       `;
     }
@@ -1446,117 +1460,125 @@
     const ownerName = stall.users.find(u => u.role === 'owner')?.name || 'el dueño';
 
     return `
-      <!-- BANNER DEL NEGOCIO ACTIVO -->
-      <div class="bg-blue-950 text-white rounded-2xl px-3.5 py-2.5 flex items-center justify-between shadow-xs">
-        <div>
-          <p class="text-xs font-extrabold leading-tight">${stall.businessName}</p>
-          <p class="text-[10px] text-blue-200">RUC ${stall.ruc}</p>
-        </div>
-        ${isOwner ? `
-          <button onclick="setMerchantTab('conciliar')" class="text-[10px] font-extrabold bg-amber-400 text-[#0f2952] px-2.5 py-1 rounded-lg">
-            👥 Equipo (${stall.users.length})
-          </button>
-        ` : ''}
-      </div>
-
-      ${isOwner ? `
-        <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-xs flex items-center justify-between">
+      <div class="space-y-4">
+        <!-- BANNER DEL NEGOCIO ACTIVO -->
+        <div class="bg-blue-950 text-white rounded-2xl px-4 py-3 flex items-center justify-between shadow-xs">
           <div>
-            <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Respaldo QR Hoy</p>
-            <div class="flex items-baseline gap-2">
-              <span class="text-2xl font-extrabold text-[#0f2952]">${rate}%</span>
-              <span class="text-xs font-semibold text-emerald-600">Meta: ≥ 60%</span>
-            </div>
+            <p class="text-xs md:text-sm font-extrabold leading-tight">${stall.businessName}</p>
+            <p class="text-[10px] md:text-xs text-blue-200">RUC ${stall.ruc}</p>
           </div>
-          <div class="text-right">
-            <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Nuevo RUS (${stall.monthlyTotal > 5000 ? 'Cat. 2' : 'Cat. 1'})</p>
-            <p class="text-sm font-extrabold text-slate-700">S/ ${stall.monthlyTotal.toFixed(2)} <span class="text-xs font-normal text-slate-400">/ ${stall.monthlyTotal > 5000 ? '8,000' : '5,000'}</span></p>
-          </div>
-        </div>
-      ` : `
-        <div class="bg-cyan-50 border border-cyan-200 rounded-2xl p-3 flex items-center justify-between">
-          <div>
-            <p class="text-xs font-extrabold text-cyan-950">👩‍💼 Turno de ${getCurrentSellerName()} (Ayudante)</p>
-            <p class="text-[11px] text-cyan-800">Tus ventas se registran a tu nombre. Anulaciones restringidas a ${ownerName}.</p>
-          </div>
-        </div>
-      `}
-
-      <!-- FORMULARIO LIMPIO PARA REGISTRAR COBRO -->
-      <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-xs space-y-2.5">
-        <p class="text-[11px] font-extrabold text-slate-600 uppercase tracking-wider">➕ Registrar nuevo cobro o venta:</p>
-        <div class="grid grid-cols-3 gap-2">
-          <select id="customWalletInput" class="px-2.5 py-2 rounded-xl border border-slate-200 text-xs font-bold bg-slate-50 focus:outline-none focus:border-blue-500">
-            <option value="Yape">Yape</option>
-            <option value="Plin">Plin</option>
-            <option value="Efectivo">Efectivo</option>
-          </select>
-          <input type="number" id="customAmountInput" step="0.10" min="0.50" placeholder="Monto S/" class="col-span-2 px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold focus:outline-none focus:border-blue-500">
-        </div>
-        <input type="text" id="customConceptInput" placeholder="Producto (ej. 2 kg papa)" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:border-blue-500">
-        
-        <div>
-          <div class="grid grid-cols-5 gap-2">
-            <input type="text" id="customDniInput" maxlength="8" inputmode="numeric" oninput="handleFormDniInput(this)" placeholder="DNI (8 díg.)" class="col-span-2 px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold focus:outline-none focus:border-blue-500">
-            <input type="text" id="customNameInput" placeholder="Nombre del cliente" class="col-span-3 px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-800 bg-slate-50/60 focus:bg-white focus:outline-none focus:border-blue-500">
-          </div>
-          <p id="formDniLookupStatus" class="hidden"></p>
-          ${state.isDemoMode ? `
-            <p class="text-[10px] text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-2 py-1 mt-1.5 font-medium">
-              🧪 Pista Demo: Prueba montos <span class="font-bold">4</span>, <span class="font-bold">25</span> o <span class="font-bold">750</span>, o DNI <span class="font-bold">77214127</span>.
-            </p>
+          ${isOwner ? `
+            <button onclick="setMerchantTab('conciliar')" class="text-[10px] md:text-xs font-extrabold bg-amber-400 hover:bg-amber-300 text-[#0f2952] px-3 py-1.5 rounded-lg transition">
+              👥 Equipo (${stall.users.length})
+            </button>
           ` : ''}
         </div>
 
-        <button onclick="applyCustomSimulation()" class="w-full bg-[#0f2952] hover:bg-blue-900 text-white text-xs font-extrabold py-2.5 rounded-xl shadow-xs transition">
-          Cargar cobro
-        </button>
-      </div>
-
-      ${pendingCardHtml}
-
-      <div>
-        <div class="flex justify-between items-center mb-2">
-          <h2 class="text-xs font-extrabold text-slate-700 uppercase">Últimas ventas registradas</h2>
-          ${isOwner ? `<button onclick="setMerchantTab('conciliar')" class="text-xs font-bold text-[#1e40af]">Ver cuadre →</button>` : ''}
-        </div>
-        <div class="space-y-2">
-          ${stall.transactions.length === 0 ? `
-            <p class="text-xs text-slate-400 text-center py-4 bg-white rounded-xl border border-slate-200">No hay ventas registradas aún.</p>
-          ` : stall.transactions.slice(0, 3).map(tx => `
-            <div class="bg-white p-3 rounded-xl border border-slate-200/80 flex items-center justify-between">
-              <div class="flex items-center gap-2.5">
-                <div class="w-8 h-8 rounded-lg font-extrabold text-xs flex items-center justify-center ${getWalletBadgeStyle(tx.wallet)}">
-                  ${tx.wallet === 'Efectivo' ? 'S/' : tx.wallet[0]}
-                </div>
-                <div>
-                  <div class="flex items-center gap-1.5">
-                    <p class="text-xs font-bold text-slate-800">${tx.concept}</p>
-                  </div>
-                  <div class="flex items-center gap-1.5 mt-0.5 flex-wrap">
-                    <p class="text-[10px] text-slate-400">${tx.time} • ${tx.hasBoleta ? tx.serie : 'Sin comprobante'}${tx.dniCliente ? ` • ${tx.cliente} (${tx.dniCliente})` : ''}</p>
-                    ${getSellerBadge(tx.seller, tx.sellerRole)}
-                  </div>
-                </div>
-              </div>
-              <div class="text-right">
-                <p class="text-xs font-extrabold text-slate-900">S/ ${tx.amount.toFixed(2)}</p>
-                ${tx.hasBoleta
-                  ? `<div class="flex items-center justify-end gap-1 mt-0.5">
-                      <span class="text-[10px] font-bold text-emerald-600 bg-emerald-50 px-1.5 py-0.5 rounded">✓ Boleta</span>
-                      ${isOwner ? `
-                        <button onclick="annulBoletaOnly(${tx.id})" title="Anular solo la boleta" class="text-[10px] font-bold text-amber-700 bg-amber-50 hover:bg-amber-100 px-1.5 py-0.5 rounded">Anular</button>
-                        <button onclick="deleteTransaction(${tx.id})" title="Eliminar venta completa" class="text-[10px] font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 px-1.5 py-0.5 rounded">🗑️</button>
-                      ` : ''}
-                    </div>`
-                  : `<div class="flex items-center justify-end gap-1 mt-0.5">
-                      <button onclick="reconcileSingle(${tx.id})" class="text-[10px] font-bold text-amber-700 bg-amber-100 hover:bg-amber-200 px-1.5 py-0.5 rounded">Emitir ahora</button>
-                      ${isOwner ? `<button onclick="deleteTransaction(${tx.id})" title="Eliminar venta completa" class="text-[10px] font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 px-1.5 py-0.5 rounded">🗑️</button>` : ''}
-                    </div>`
-                }
+        ${isOwner ? `
+          <div class="bg-white rounded-2xl p-3.5 md:p-4 border border-slate-200/80 shadow-xs flex items-center justify-between">
+            <div>
+              <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Respaldo QR Hoy</p>
+              <div class="flex items-baseline gap-2">
+                <span class="text-2xl font-extrabold text-[#0f2952]">${rate}%</span>
+                <span class="text-xs font-semibold text-emerald-600">Meta: ≥ 60%</span>
               </div>
             </div>
-          `).join('')}
+            <div class="text-right">
+              <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Nuevo RUS (${stall.monthlyTotal > 5000 ? 'Cat. 2' : 'Cat. 1'})</p>
+              <p class="text-sm md:text-base font-extrabold text-slate-700">S/ ${stall.monthlyTotal.toFixed(2)} <span class="text-xs font-normal text-slate-400">/ ${stall.monthlyTotal > 5000 ? '8,000' : '5,000'}</span></p>
+            </div>
+          </div>
+        ` : `
+          <div class="bg-cyan-50 border border-cyan-200 rounded-2xl p-3 flex items-center justify-between">
+            <div>
+              <p class="text-xs font-extrabold text-cyan-950">👩‍💼 Turno de ${getCurrentSellerName()} (Ayudante)</p>
+              <p class="text-[11px] text-cyan-800">Tus ventas se registran a tu nombre. Anulaciones restringidas a ${ownerName}.</p>
+            </div>
+          </div>
+        `}
+
+        <!-- GRID DE 2 COLUMNAS EN LAPTOP / 1 COLUMNA EN CELULAR -->
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-start">
+          <!-- COLUMNA IZQUIERDA: FORMULARIO -->
+          <div class="md:col-span-6 bg-white p-4 rounded-2xl border border-slate-200 shadow-xs space-y-2.5">
+            <p class="text-[11px] font-extrabold text-slate-600 uppercase tracking-wider">➕ Registrar nuevo cobro o venta:</p>
+            <div class="grid grid-cols-3 gap-2">
+              <select id="customWalletInput" class="px-2.5 py-2 rounded-xl border border-slate-200 text-xs font-bold bg-slate-50 focus:outline-none focus:border-blue-500">
+                <option value="Yape">Yape</option>
+                <option value="Plin">Plin</option>
+                <option value="Efectivo">Efectivo</option>
+              </select>
+              <input type="number" id="customAmountInput" step="0.10" min="0.50" placeholder="Monto S/" class="col-span-2 px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold focus:outline-none focus:border-blue-500">
+            </div>
+            <input type="text" id="customConceptInput" placeholder="Producto (ej. 2 kg papa)" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:border-blue-500">
+            
+            <div>
+              <div class="grid grid-cols-5 gap-2">
+                <input type="text" id="customDniInput" maxlength="8" inputmode="numeric" oninput="handleFormDniInput(this)" placeholder="DNI (8 díg.)" class="col-span-2 px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold focus:outline-none focus:border-blue-500">
+                <input type="text" id="customNameInput" placeholder="Nombre del cliente" class="col-span-3 px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-800 bg-slate-50/60 focus:bg-white focus:outline-none focus:border-blue-500">
+              </div>
+              <p id="formDniLookupStatus" class="hidden"></p>
+              ${state.isDemoMode ? `
+                <p class="text-[10px] text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-2 py-1 mt-1.5 font-medium">
+                  🧪 Pista Demo: Prueba montos <span class="font-bold">4</span>, <span class="font-bold">25</span> o <span class="font-bold">750</span>, o DNI <span class="font-bold">77214127</span>.
+                </p>
+              ` : ''}
+            </div>
+
+            <button onclick="applyCustomSimulation()" class="w-full bg-[#0f2952] hover:bg-blue-900 text-white text-xs font-extrabold py-2.5 rounded-xl shadow-xs transition">
+              Cargar cobro
+            </button>
+          </div>
+
+          <!-- COLUMNA DERECHA: COBRO PENDIENTE + ÚLTIMAS VENTAS -->
+          <div class="md:col-span-6 space-y-4">
+            ${pendingCardHtml}
+
+            <div>
+              <div class="flex justify-between items-center mb-2">
+                <h2 class="text-xs font-extrabold text-slate-700 uppercase">Últimas ventas registradas</h2>
+                ${isOwner ? `<button onclick="setMerchantTab('conciliar')" class="text-xs font-bold text-[#1e40af] hover:underline">Ver cuadre →</button>` : ''}
+              </div>
+              <div class="space-y-2">
+                ${stall.transactions.length === 0 ? `
+                  <p class="text-xs text-slate-400 text-center py-4 bg-white rounded-xl border border-slate-200">No hay ventas registradas aún.</p>
+                ` : stall.transactions.slice(0, 3).map(tx => `
+                  <div class="bg-white p-3 rounded-xl border border-slate-200/80 flex items-center justify-between">
+                    <div class="flex items-center gap-2.5">
+                      <div class="w-8 h-8 rounded-lg font-extrabold text-xs flex items-center justify-center ${getWalletBadgeStyle(tx.wallet)}">
+                        ${tx.wallet === 'Efectivo' ? 'S/' : tx.wallet[0]}
+                      </div>
+                      <div>
+                        <div class="flex items-center gap-1.5">
+                          <p class="text-xs font-bold text-slate-800">${tx.concept}</p>
+                        </div>
+                        <div class="flex items-center gap-1.5 mt-0.5 flex-wrap">
+                          <p class="text-[10px] text-slate-400">${tx.time} • ${tx.hasBoleta ? tx.serie : 'Sin comprobante'}${tx.dniCliente ? ` • ${tx.cliente} (${tx.dniCliente})` : ''}</p>
+                          ${getSellerBadge(tx.seller, tx.sellerRole)}
+                        </div>
+                      </div>
+                    </div>
+                    <div class="text-right">
+                      <p class="text-xs font-extrabold text-slate-900">S/ ${tx.amount.toFixed(2)}</p>
+                      ${tx.hasBoleta
+                        ? `<div class="flex items-center justify-end gap-1 mt-0.5">
+                            <span class="text-[10px] font-bold text-emerald-600 bg-emerald-50 px-1.5 py-0.5 rounded">✓ Boleta</span>
+                            ${isOwner ? `
+                              <button onclick="annulBoletaOnly(${tx.id})" title="Anular solo la boleta" class="text-[10px] font-bold text-amber-700 bg-amber-50 hover:bg-amber-100 px-1.5 py-0.5 rounded">Anular</button>
+                              <button onclick="deleteTransaction(${tx.id})" title="Eliminar venta completa" class="text-[10px] font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 px-1.5 py-0.5 rounded">🗑️</button>
+                            ` : ''}
+                          </div>`
+                        : `<div class="flex items-center justify-end gap-1 mt-0.5">
+                            <button onclick="reconcileSingle(${tx.id})" class="text-[10px] font-bold text-amber-700 bg-amber-100 hover:bg-amber-200 px-1.5 py-0.5 rounded">Emitir ahora</button>
+                            ${isOwner ? `<button onclick="deleteTransaction(${tx.id})" title="Eliminar venta completa" class="text-[10px] font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 px-1.5 py-0.5 rounded">🗑️</button>` : ''}
+                          </div>`
+                      }
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     `;
@@ -1589,9 +1611,9 @@
     }
     const pct = Math.min(100, Math.round((m / 8000) * 100));
     return `
-      <div class="bg-white rounded-3xl p-4 border border-slate-200 shadow-xs space-y-4">
+      <div class="max-w-2xl mx-auto bg-white rounded-3xl p-4 md:p-6 border border-slate-200 shadow-xs space-y-4">
         <div>
-          <h2 class="text-base font-extrabold text-[#0f2952]">🚦 Semáforo del Nuevo RUS</h2>
+          <h2 class="text-base md:text-lg font-extrabold text-[#0f2952]">🚦 Semáforo del Nuevo RUS</h2>
           <p class="text-xs text-slate-500">Control automático de ingresos digitales y en efectivo (D. Leg. N.° 937).</p>
         </div>
         <div class="rounded-2xl p-4 border ${
@@ -1604,7 +1626,7 @@
               statusColor === 'emerald' ? 'bg-emerald-500' :
               statusColor === 'amber' ? 'bg-amber-500' : 'bg-rose-600'
             }"></span>
-            <p class="text-xs font-extrabold">${statusTitle}</p>
+            <p class="text-xs md:text-sm font-extrabold">${statusTitle}</p>
           </div>
           <p class="text-xs leading-relaxed opacity-90">${statusDesc}</p>
         </div>
@@ -1625,13 +1647,13 @@
             <span class="text-rose-600">▲ S/ 8,000 (Cat. 2)</span>
           </div>
         </div>
-        <div class="grid grid-cols-2 gap-2.5">
-          <div class="bg-slate-50 p-3 rounded-2xl border border-slate-200/70">
+        <div class="grid grid-cols-2 gap-3">
+          <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200/70">
             <p class="text-[10px] font-bold text-slate-400 uppercase">Tu Categoría Actual</p>
             <p class="text-base font-extrabold text-slate-800 mt-0.5">${catLabel}</p>
             <p class="text-xs font-bold text-[#1e40af]">Cuota: ${quota}</p>
           </div>
-          <div class="bg-slate-50 p-3 rounded-2xl border border-slate-200/70">
+          <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200/70">
             <p class="text-[10px] font-bold text-slate-400 uppercase">Tope Anual NRUS</p>
             <p class="text-base font-extrabold text-slate-800 mt-0.5">S/ ${stall.annualTotal.toLocaleString('es-PE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>
             <p class="text-xs text-slate-500">Límite: S/ 96,000</p>
@@ -1670,110 +1692,112 @@
     }).join('');
 
     return `
-      <!-- MÓDULO EXCLUSIVO DEL DUEÑO: GESTIÓN DE EQUIPO Y AYUDANTES -->
-      <div class="bg-white rounded-3xl p-4 border border-slate-200 shadow-xs space-y-3">
-        <div>
-          <h2 class="text-sm font-extrabold text-[#0f2952]">👥 Equipo y Ayudantes del Puesto</h2>
-          <p class="text-xs text-slate-500">Asigna a cada ayudante su propio usuario y contraseña para que ingrese a cobrar.</p>
-        </div>
-
-        <div class="space-y-1.5">
-          ${stall.users.map(u => `
-            <div class="flex items-center justify-between px-3 py-2 rounded-xl border ${u.role === 'owner' ? 'bg-amber-50/60 border-amber-200' : 'bg-slate-50 border-slate-200'}">
-              <div class="flex items-center gap-2">
-                <span class="text-base">${u.role === 'owner' ? '👑' : '👩‍💼'}</span>
-                <div>
-                  <p class="text-xs font-extrabold text-slate-800">${u.name} <span class="text-[10px] font-semibold text-slate-500">(@${u.username})</span></p>
-                  <p class="text-[10px] text-slate-500">${u.role === 'owner' ? 'Dueño • Control Total' : 'Ayudante • Solo Cobros'} • PIN: ••••</p>
-                </div>
-              </div>
-              ${u.role === 'assistant' ? `
-                <button onclick="removeAssistantFromStall('${u.id}')" class="text-[10px] font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 border border-rose-200 px-2 py-1 rounded-lg">
-                  Quitar
-                </button>
-              ` : `<span class="text-[10px] font-bold text-amber-800 bg-amber-100 px-2 py-0.5 rounded">Titular</span>`}
-            </div>
-          `).join('')}
-        </div>
-
-        <div class="bg-slate-50 p-3 rounded-2xl border border-slate-200 space-y-2">
-          <p class="text-[11px] font-extrabold text-slate-700">➕ Registrar nuevo ayudante:</p>
-          <input type="text" id="newAssistantNameInput" placeholder="Nombre del ayudante (Ej. Luis Pérez)"
-            class="w-full px-2.5 py-2 rounded-xl border border-slate-300 text-xs font-semibold bg-white focus:border-[#1e40af] focus:outline-none">
-          <div class="grid grid-cols-5 gap-2">
-            <input type="text" id="newAssistantUsernameInput" autocapitalize="none" placeholder="Usuario (Ej. luisp)"
-              oninput="this.value=this.value.replace(/[^a-zA-Z0-9._-]/g,'').toLowerCase()"
-              class="col-span-3 px-2.5 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white focus:border-[#1e40af] focus:outline-none">
-            <input type="password" id="newAssistantPinInput" maxlength="4" inputmode="numeric" oninput="this.value=this.value.replace(/\D/g,'').slice(0,4)" placeholder="PIN 4 díg."
-              class="col-span-2 text-center tracking-widest px-2 py-2 rounded-xl border border-slate-300 text-xs font-extrabold bg-white focus:border-[#1e40af] focus:outline-none">
-          </div>
-          <button onclick="addAssistantToStall()" class="w-full bg-[#0f2952] hover:bg-blue-900 text-white text-xs font-extrabold py-2 rounded-xl transition">
-            Crear Usuario de Ayudante
-          </button>
-        </div>
-      </div>
-
-      <!-- CUADRE Y CONCILIACIÓN -->
-      <div class="bg-white rounded-3xl p-4 border border-slate-200 shadow-xs space-y-3">
-        <div class="flex justify-between items-start">
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-start">
+        <!-- COLUMNA IZQUIERDA: EQUIPO Y AYUDANTES -->
+        <div class="md:col-span-5 bg-white rounded-3xl p-4 md:p-5 border border-slate-200 shadow-xs space-y-3">
           <div>
-            <h2 class="text-base font-extrabold text-[#0f2952]">📊 Conciliación y Cuadre por Turno</h2>
-            <p class="text-xs text-slate-500">Control exclusivo del dueño: ventas por usuario y respaldo SUNAT.</p>
+            <h2 class="text-sm font-extrabold text-[#0f2952]">👥 Equipo y Ayudantes del Puesto</h2>
+            <p class="text-xs text-slate-500">Asigna a cada ayudante su propio usuario y contraseña para que ingrese a cobrar.</p>
           </div>
-          <span class="bg-emerald-100 text-emerald-800 text-xs font-extrabold px-2.5 py-1 rounded-full">${rate}% QR cubierto</span>
+
+          <div class="space-y-1.5">
+            ${stall.users.map(u => `
+              <div class="flex items-center justify-between px-3 py-2 rounded-xl border ${u.role === 'owner' ? 'bg-amber-50/60 border-amber-200' : 'bg-slate-50 border-slate-200'}">
+                <div class="flex items-center gap-2">
+                  <span class="text-base">${u.role === 'owner' ? '👑' : '👩‍💼'}</span>
+                  <div>
+                    <p class="text-xs font-extrabold text-slate-800">${u.name} <span class="text-[10px] font-semibold text-slate-500">(@${u.username})</span></p>
+                    <p class="text-[10px] text-slate-500">${u.role === 'owner' ? 'Dueño • Control Total' : 'Ayudante • Solo Cobros'} • PIN: ••••</p>
+                  </div>
+                </div>
+                ${u.role === 'assistant' ? `
+                  <button onclick="removeAssistantFromStall('${u.id}')" class="text-[10px] font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 border border-rose-200 px-2 py-1 rounded-lg">
+                    Quitar
+                  </button>
+                ` : `<span class="text-[10px] font-bold text-amber-800 bg-amber-100 px-2 py-0.5 rounded">Titular</span>`}
+              </div>
+            `).join('')}
+          </div>
+
+          <div class="bg-slate-50 p-3 rounded-2xl border border-slate-200 space-y-2">
+            <p class="text-[11px] font-extrabold text-slate-700">➕ Registrar nuevo ayudante:</p>
+            <input type="text" id="newAssistantNameInput" placeholder="Nombre del ayudante (Ej. Luis Pérez)"
+              class="w-full px-2.5 py-2 rounded-xl border border-slate-300 text-xs font-semibold bg-white focus:border-[#1e40af] focus:outline-none">
+            <div class="grid grid-cols-5 gap-2">
+              <input type="text" id="newAssistantUsernameInput" autocapitalize="none" placeholder="Usuario (Ej. luisp)"
+                oninput="this.value=this.value.replace(/[^a-zA-Z0-9._-]/g,'').toLowerCase()"
+                class="col-span-3 px-2.5 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white focus:border-[#1e40af] focus:outline-none">
+              <input type="password" id="newAssistantPinInput" maxlength="4" inputmode="numeric" oninput="this.value=this.value.replace(/\D/g,'').slice(0,4)" placeholder="PIN 4 díg."
+                class="col-span-2 text-center tracking-widest px-2 py-2 rounded-xl border border-slate-300 text-xs font-extrabold bg-white focus:border-[#1e40af] focus:outline-none">
+            </div>
+            <button onclick="addAssistantToStall()" class="w-full bg-[#0f2952] hover:bg-blue-900 text-white text-xs font-extrabold py-2 rounded-xl transition">
+              Crear Usuario de Ayudante
+            </button>
+          </div>
         </div>
 
-        <div class="grid grid-cols-2 gap-2 pt-1">
-          ${userSummaryCards}
-        </div>
-
-        ${pendingCount > 0 ? `
-          <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3 flex items-center justify-between">
+        <!-- COLUMNA DERECHA: CUADRE Y CONCILIACIÓN -->
+        <div class="md:col-span-7 bg-white rounded-3xl p-4 md:p-5 border border-slate-200 shadow-xs space-y-3">
+          <div class="flex justify-between items-start">
             <div>
-              <p class="text-xs font-extrabold text-amber-900">Tienes ${pendingCount} cobros QR sin boleta</p>
-              <p class="text-[11px] text-amber-800">Regularízalos en 1 toque antes del cierre del día.</p>
+              <h2 class="text-base font-extrabold text-[#0f2952]">📊 Conciliación y Cuadre por Turno</h2>
+              <p class="text-xs text-slate-500">Control exclusivo del dueño: ventas por usuario y respaldo SUNAT.</p>
             </div>
+            <span class="bg-emerald-100 text-emerald-800 text-xs font-extrabold px-2.5 py-1 rounded-full">${rate}% QR cubierto</span>
           </div>
-        ` : `
-          <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3">
-            <p class="text-xs font-extrabold text-emerald-900">✨ Todo al día</p>
-            <p class="text-[11px] text-emerald-800">No tienes cobros digitales pendientes de comprobante.</p>
-          </div>
-        `}
 
-        <div class="space-y-2 pt-1">
-          ${stall.transactions.length === 0 ? `
-            <p class="text-xs text-slate-400 text-center py-6">No hay ventas registradas en el historial.</p>
-          ` : stall.transactions.map(tx => `
-            <div class="p-3 rounded-2xl border ${tx.hasBoleta ? 'bg-white border-slate-200' : 'bg-amber-50/40 border-amber-300'} flex items-center justify-between">
+          <div class="grid grid-cols-2 gap-2 pt-1">
+            ${userSummaryCards}
+          </div>
+
+          ${pendingCount > 0 ? `
+            <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3 flex items-center justify-between">
               <div>
-                <div class="flex items-center gap-1.5 flex-wrap">
-                  <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded ${getWalletBadgeStyle(tx.wallet)}">${tx.wallet}</span>
-                  <span class="text-xs font-bold text-slate-800">${tx.concept}</span>
-                </div>
-                <div class="flex items-center gap-1.5 mt-1 flex-wrap">
-                  <span class="text-[11px] text-slate-500">
-                    ${tx.time} • ${tx.hasBoleta ? `<strong class="text-emerald-700">${tx.serie}</strong>` : '<span class="text-amber-700 font-semibold">Pendiente de boleta</span>'}${tx.dniCliente ? ` • ${tx.cliente} (${tx.dniCliente})` : ''}
-                  </span>
-                  ${getSellerBadge(tx.seller, tx.sellerRole)}
-                </div>
-              </div>
-              <div class="text-right">
-                <p class="text-xs font-extrabold text-slate-900">S/ ${tx.amount.toFixed(2)}</p>
-                ${tx.hasBoleta
-                  ? `<div class="flex items-center justify-end gap-1 mt-1">
-                      <span class="text-[10px] font-bold text-emerald-600">✓ Respaldado</span>
-                      <button onclick="annulBoletaOnly(${tx.id})" class="bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 text-[10px] font-bold px-2 py-0.5 rounded-lg">Anular</button>
-                      <button onclick="deleteTransaction(${tx.id})" title="Eliminar venta" class="bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 text-[10px] font-bold px-2 py-0.5 rounded-lg">🗑️</button>
-                    </div>`
-                  : `<div class="flex items-center justify-end gap-1 mt-1">
-                      <button onclick="reconcileSingle(${tx.id})" class="bg-[#1e40af] text-white text-[10px] font-bold px-2.5 py-1 rounded-lg shadow-xs">Emitir Boleta</button>
-                      <button onclick="deleteTransaction(${tx.id})" title="Eliminar venta" class="bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 text-[10px] font-bold px-2 py-1 rounded-lg">🗑️</button>
-                    </div>`
-                }
+                <p class="text-xs font-extrabold text-amber-900">Tienes ${pendingCount} cobros QR sin boleta</p>
+                <p class="text-[11px] text-amber-800">Regularízalos en 1 toque antes del cierre del día.</p>
               </div>
             </div>
-          `).join('')}
+          ` : `
+            <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3">
+              <p class="text-xs font-extrabold text-emerald-900">✨ Todo al día</p>
+              <p class="text-[11px] text-emerald-800">No tienes cobros digitales pendientes de comprobante.</p>
+            </div>
+          `}
+
+          <div class="space-y-2 pt-1">
+            ${stall.transactions.length === 0 ? `
+              <p class="text-xs text-slate-400 text-center py-6">No hay ventas registradas en el historial.</p>
+            ` : stall.transactions.map(tx => `
+              <div class="p-3 rounded-2xl border ${tx.hasBoleta ? 'bg-white border-slate-200' : 'bg-amber-50/40 border-amber-300'} flex items-center justify-between">
+                <div>
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded ${getWalletBadgeStyle(tx.wallet)}">${tx.wallet}</span>
+                    <span class="text-xs font-bold text-slate-800">${tx.concept}</span>
+                  </div>
+                  <div class="flex items-center gap-1.5 mt-1 flex-wrap">
+                    <span class="text-[11px] text-slate-500">
+                      ${tx.time} • ${tx.hasBoleta ? `<strong class="text-emerald-700">${tx.serie}</strong>` : '<span class="text-amber-700 font-semibold">Pendiente de boleta</span>'}${tx.dniCliente ? ` • ${tx.cliente} (${tx.dniCliente})` : ''}
+                    </span>
+                    ${getSellerBadge(tx.seller, tx.sellerRole)}
+                  </div>
+                </div>
+                <div class="text-right">
+                  <p class="text-xs font-extrabold text-slate-900">S/ ${tx.amount.toFixed(2)}</p>
+                  ${tx.hasBoleta
+                    ? `<div class="flex items-center justify-end gap-1 mt-1">
+                        <span class="text-[10px] font-bold text-emerald-600">✓ Respaldado</span>
+                        <button onclick="annulBoletaOnly(${tx.id})" class="bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 text-[10px] font-bold px-2 py-0.5 rounded-lg">Anular</button>
+                        <button onclick="deleteTransaction(${tx.id})" title="Eliminar venta" class="bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 text-[10px] font-bold px-2 py-0.5 rounded-lg">🗑️</button>
+                      </div>`
+                    : `<div class="flex items-center justify-end gap-1 mt-1">
+                        <button onclick="reconcileSingle(${tx.id})" class="bg-[#1e40af] text-white text-[10px] font-bold px-2.5 py-1 rounded-lg shadow-xs">Emitir Boleta</button>
+                        <button onclick="deleteTransaction(${tx.id})" title="Eliminar venta" class="bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 text-[10px] font-bold px-2 py-1 rounded-lg">🗑️</button>
+                      </div>`
+                  }
+                </div>
+              </div>
+            `).join('')}
+          </div>
         </div>
       </div>
     `;
@@ -1781,35 +1805,39 @@
 
   function renderAprenderTab() {
     return `
-      <div class="space-y-3">
-        <div class="bg-gradient-to-br from-[#0f2952] to-[#1e40af] text-white rounded-3xl p-4 shadow-md">
+      <div class="space-y-4">
+        <div class="bg-gradient-to-br from-[#0f2952] to-[#1e40af] text-white rounded-3xl p-4 md:p-6 shadow-md">
           <span class="text-[10px] font-extrabold uppercase tracking-wider bg-amber-400 text-[#0f2952] px-2 py-0.5 rounded-full">NAF UPAO • Trujillo</span>
-          <h2 class="text-base font-extrabold mt-2">🎓 Microlecciones de 60 segundos</h2>
-          <p class="text-xs text-blue-100 mt-0.5">Capacitación rápida para titulares y ayudantes de puestos de mercado.</p>
+          <h2 class="text-base md:text-lg font-extrabold mt-2">🎓 Microlecciones de 60 segundos</h2>
+          <p class="text-xs md:text-sm text-blue-100 mt-0.5">Capacitación rápida para titulares y ayudantes de puestos de mercado.</p>
         </div>
-        ${state.lessons.map(l => `
-          <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs">
-            <div class="flex justify-between items-start gap-2">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+          ${state.lessons.map(l => `
+            <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs flex flex-col justify-between">
               <div>
-                <span class="text-[10px] font-extrabold text-[#1e40af] bg-blue-50 px-2 py-0.5 rounded-md">${l.tag} • ${l.duration}</span>
-                <h3 class="text-sm font-extrabold text-slate-800 mt-1.5">${l.title}</h3>
-              </div>
-              <span class="text-xs font-bold ${l.completed ? 'text-emerald-600' : 'text-slate-300'}">${l.completed ? '✓ Visto' : '●'}</span>
-            </div>
-            ${state.activeLessonId === l.id ? `
-              <div class="mt-3 pt-3 border-t border-slate-100 text-xs text-slate-600 leading-relaxed space-y-2">
-                <p>${l.summary}</p>
-                <div class="bg-slate-50 p-2.5 rounded-xl flex items-center justify-between border border-slate-200">
-                  <span class="font-bold text-slate-700">🔊 Audio-guía en español claro</span>
-                  <button onclick="showToast('🔊 Reproduciendo audio de 60s del NAF UPAO...')" class="bg-[#1e40af] text-white px-2.5 py-1 rounded-lg font-bold text-[11px]">▶ Escuchar</button>
+                <div class="flex justify-between items-start gap-2">
+                  <div>
+                    <span class="text-[10px] font-extrabold text-[#1e40af] bg-blue-50 px-2 py-0.5 rounded-md">${l.tag} • ${l.duration}</span>
+                    <h3 class="text-sm font-extrabold text-slate-800 mt-1.5">${l.title}</h3>
+                  </div>
+                  <span class="text-xs font-bold ${l.completed ? 'text-emerald-600' : 'text-slate-300'}">${l.completed ? '✓ Visto' : '●'}</span>
                 </div>
+                ${state.activeLessonId === l.id ? `
+                  <div class="mt-3 pt-3 border-t border-slate-100 text-xs text-slate-600 leading-relaxed space-y-2">
+                    <p>${l.summary}</p>
+                    <div class="bg-slate-50 p-2.5 rounded-xl flex items-center justify-between border border-slate-200">
+                      <span class="font-bold text-slate-700 text-[11px]">🔊 Audio-guía</span>
+                      <button onclick="showToast('🔊 Reproduciendo audio de 60s del NAF UPAO...')" class="bg-[#1e40af] text-white px-2.5 py-1 rounded-lg font-bold text-[11px]">▶ Escuchar</button>
+                    </div>
+                  </div>
+                ` : ''}
               </div>
-            ` : ''}
-            <button onclick="toggleLesson(${l.id})" class="mt-3 w-full py-2 rounded-xl text-xs font-bold border border-slate-200 hover:bg-slate-50 text-slate-700">
-              ${state.activeLessonId === l.id ? 'Ocultar lección' : 'Leer y escuchar en 60s'}
-            </button>
-          </div>
-        `).join('')}
+              <button onclick="toggleLesson(${l.id})" class="mt-3 w-full py-2 rounded-xl text-xs font-bold border border-slate-200 hover:bg-slate-50 text-slate-700">
+                ${state.activeLessonId === l.id ? 'Ocultar lección' : 'Leer y escuchar en 60s'}
+              </button>
+            </div>
+          `).join('')}
+        </div>
       </div>
     `;
   }
