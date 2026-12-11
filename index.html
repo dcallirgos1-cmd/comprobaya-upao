@@ -58,7 +58,7 @@
           👤 Usuario:
         </label>
         <input type="text" id="loginUsernameInput" autocomplete="username" autocapitalize="none"
-          placeholder="Ej. donarosa"
+          placeholder="Ingresa tu usuario"
           oninput="this.value=this.value.replace(/\s+/g,'').toLowerCase()"
           onkeydown="if(event.key==='Enter') document.getElementById('loginPinInput').focus()"
           class="w-full px-4 py-2.5 rounded-2xl border-2 border-slate-300 focus:border-[#1e40af] focus:outline-none bg-slate-50 text-sm font-bold text-slate-900" />
@@ -85,12 +85,6 @@
         Iniciar Sesión →
       </button>
 
-      <!-- ACCESO DIRECTO DEMO PARA EVALUACIÓN / PRUEBA RÁPIDA -->
-      <button type="button" onclick="quickDemoLogin()"
-        class="w-full mt-2.5 bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-950 font-extrabold py-2.5 rounded-2xl text-xs transition flex items-center justify-center gap-1.5">
-        <span>⚡</span> Entrar en Modo Demo (Evaluación rápida)
-      </button>
-
       <!-- SEPARADOR PARA REGISTRAR NUEVO PUESTO / DUEÑO -->
       <div class="relative my-3.5">
         <div class="absolute inset-0 flex items-center">
@@ -105,22 +99,19 @@
         class="w-full bg-emerald-50 hover:bg-emerald-100 border-2 border-emerald-500/40 text-emerald-900 font-extrabold py-2.5 rounded-2xl text-xs transition flex items-center justify-center gap-1.5">
         <span>➕</span> Crear cuenta de Puesto (Dueño)
       </button>
+
+      <!-- ACCESO DEMO PROTEGIDO POR CONTRASEÑA -->
+      <button type="button" onclick="openDemoAuthModal()"
+        class="w-full mt-2.5 bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-700 font-bold py-2 rounded-2xl text-[11px] transition flex items-center justify-center gap-1.5">
+        <span>🛡️</span> Acceso Demo (Solo Evaluación)
+      </button>
     </div>
 
-    <!-- PIE CON BASE LEGAL Y ENLACE A DOCUMENTACIÓN / README -->
-    <div class="text-center pb-2 space-y-1.5">
+    <!-- PIE CON BASE LEGAL -->
+    <div class="text-center pb-2 space-y-1">
       <p class="text-[11px] text-blue-200/90">
         Base legal: D. Leg. N.° 937 (Nuevo RUS) y R.S. N.° 007-99/SUNAT
       </p>
-      <div class="flex items-center justify-center gap-3 text-[11px] font-bold">
-        <button type="button" onclick="openReadmeModal()" class="text-amber-300 hover:text-amber-200 underline">
-          📖 Propósito e Instrucciones (README)
-        </button>
-        <span class="text-blue-400">•</span>
-        <a href="https://github.com/dcallirgos1-cmd/comprobaraya-upao" target="_blank" rel="noopener" class="text-blue-200 hover:text-white underline">
-          💻 Repositorio GitHub
-        </a>
-      </div>
     </div>
   </div>
 
@@ -144,8 +135,9 @@
           </div>
         </div>
         <div class="flex items-center gap-1.5">
-          <button onclick="openReadmeModal()" title="Instrucciones y Base Legal" class="bg-blue-900/70 hover:bg-blue-800 border border-blue-400/30 text-white text-[11px] font-bold px-2 py-1.5 rounded-xl">
-            📖 Guía
+          <!-- BOTÓN GUÍA: SOLO VISIBLE EN SESIÓN DEMO -->
+          <button id="headerDemoGuideBtn" onclick="openReadmeModal()" title="Documentación Demo" class="hidden bg-amber-400 hover:bg-amber-300 text-[#0f2952] text-[11px] font-extrabold px-2.5 py-1.5 rounded-xl shadow-xs">
+            📖 Guía Demo
           </button>
           <button onclick="logoutToHome()" class="bg-rose-500/20 hover:bg-rose-500/30 border border-rose-300/40 text-white text-[11px] font-extrabold px-2.5 py-1.5 rounded-xl flex items-center gap-1 transition">
             <span>🔒</span> Salir
@@ -168,14 +160,46 @@
   </div>
 
   <!-- ========================================================= -->
-  <!-- MODAL: README / PROPÓSITO E INSTRUCCIONES DEL PROYECTO    -->
+  <!-- MODAL: CONTRASEÑA PARA ENTRAR AL MODO DEMO                -->
+  <!-- ========================================================= -->
+  <div id="demoAuthModal" class="hidden fixed inset-0 bg-slate-900/75 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-xs w-full p-5 shadow-2xl border border-slate-100 space-y-3">
+      <div class="flex justify-between items-start">
+        <div>
+          <span class="bg-amber-100 text-amber-900 text-[10px] font-extrabold px-2.5 py-0.5 rounded-full uppercase">Acceso Restringido</span>
+          <h3 class="text-base font-extrabold text-[#0f2952] mt-1">🛡️ Clave de Evaluación Demo</h3>
+        </div>
+        <button onclick="closeDemoAuthModal()" class="text-slate-400 hover:text-slate-700 font-bold text-lg leading-none">✕</button>
+      </div>
+      <p class="text-xs text-slate-500">Ingresa la contraseña de evaluación para acceder al entorno de prueba con datos precargados.</p>
+      <div>
+        <input type="password" id="demoPasswordInput" placeholder="Contraseña del demo"
+          onkeydown="if(event.key==='Enter') verifyDemoPassword()"
+          class="w-full px-3.5 py-2.5 rounded-xl border-2 border-slate-300 focus:border-[#1e40af] focus:outline-none text-sm font-bold text-center" />
+        <p id="demoAuthError" class="hidden text-[11px] font-bold text-rose-600 text-center mt-1.5">
+          ❌ Contraseña de demo incorrecta.
+        </p>
+      </div>
+      <div class="grid grid-cols-2 gap-2 pt-1">
+        <button type="button" onclick="closeDemoAuthModal()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-2.5 rounded-xl text-xs">
+          Cancelar
+        </button>
+        <button type="button" onclick="verifyDemoPassword()" class="bg-[#0f2952] hover:bg-blue-900 text-white font-extrabold py-2.5 rounded-xl text-xs">
+          Ingresar →
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL: README / GUÍA (EXCLUSIVO DEL MODO DEMO)            -->
   <!-- ========================================================= -->
   <div id="readmeModal" class="hidden fixed inset-0 bg-slate-900/75 backdrop-blur-xs z-50 flex items-center justify-center p-4 overflow-y-auto">
     <div class="bg-white rounded-3xl max-w-sm w-full p-5 shadow-2xl border border-slate-100 my-auto space-y-3">
       <div class="flex justify-between items-start">
         <div>
-          <span class="bg-blue-100 text-[#0f2952] text-[10px] font-extrabold px-2.5 py-0.5 rounded-full uppercase">Documentación • NAF UPAO</span>
-          <h3 class="text-base font-extrabold text-[#0f2952] mt-1">📖 ComprobaYa — Guía de Uso</h3>
+          <span class="bg-amber-100 text-amber-900 text-[10px] font-extrabold px-2.5 py-0.5 rounded-full uppercase">Modo Demo • NAF UPAO</span>
+          <h3 class="text-base font-extrabold text-[#0f2952] mt-1">📖 ComprobaYa — Guía de Evaluación</h3>
         </div>
         <button onclick="closeReadmeModal()" class="text-slate-400 hover:text-slate-700 font-bold text-lg leading-none">✕</button>
       </div>
@@ -188,14 +212,14 @@
           <p>• <strong>Topes Nuevo RUS:</strong> Control mensual de Cat. 1 (S/ 5,000) y Cat. 2 (S/ 8,000) según <em>D. Leg. N.° 937</em>.</p>
         </div>
         <div class="bg-amber-50 p-3 rounded-2xl border border-amber-200 space-y-1">
-          <p class="font-extrabold text-amber-950">🔑 Credenciales de Prueba:</p>
-          <p>• <strong>Dueño:</strong> Usuario <code class="bg-white px-1 rounded font-bold">donarosa</code> | PIN <code class="bg-white px-1 rounded font-bold">1234</code></p>
-          <p>• <strong>Ayudante:</strong> Usuario <code class="bg-white px-1 rounded font-bold">sofia</code> | PIN <code class="bg-white px-1 rounded font-bold">0000</code></p>
+          <p class="font-extrabold text-amber-950">🧪 Datos de Prueba del Entorno Demo:</p>
+          <p>• <strong>DNI de ejemplo:</strong> <code class="bg-white px-1 rounded font-bold">77214127</code>, <code class="bg-white px-1 rounded font-bold">72086539</code> o <code class="bg-white px-1 rounded font-bold">45678912</code></p>
+          <p>• <strong>Montos de prueba:</strong> <code class="bg-white px-1 rounded font-bold">4</code> (facultativa), <code class="bg-white px-1 rounded font-bold">25</code> (obligatoria) o <code class="bg-white px-1 rounded font-bold">750</code> (exige DNI).</p>
         </div>
       </div>
       <div class="grid grid-cols-2 gap-2 pt-1">
         <a href="https://github.com/dcallirgos1-cmd/comprobaraya-upao" target="_blank" rel="noopener" class="bg-slate-800 hover:bg-slate-900 text-white font-bold py-2.5 rounded-xl text-xs text-center">
-          Ver en GitHub ↗
+          Ver README GitHub ↗
         </a>
         <button onclick="closeReadmeModal()" class="bg-[#1e40af] text-white font-extrabold py-2.5 rounded-xl text-xs">
           Entendido
@@ -354,7 +378,9 @@
 </div>
 
 <script>
-  const STORAGE_KEY = 'comprobaya_stalls_v4';
+  const STORAGE_KEY = 'comprobaya_stalls_v5';
+  // CONTRASEÑA PRIVADA PARA ACCEDER AL MODO DEMO DE EVALUACIÓN
+  const DEMO_ACCESS_CODE = 'UPAO2026';
 
   const RENIEC_DIRECTORY = {
     '77214127': 'Piero Paolo Landa Cabanilla',
@@ -381,15 +407,16 @@
     '76091238': 'Fernando Gabriel Cruz'
   };
 
-  const DEFAULT_STALLS = [
-    {
-      id: 'stall-142',
-      businessName: 'Verduras y Tubérculos "Doña Rosa"',
+  // PUESTO AISLADO EXCLUSIVO PARA EL MODO DEMO (NO SE MEZCLA CON DUEÑOS REALES)
+  function createFreshDemoStall() {
+    return {
+      id: 'demo-stall-142',
+      businessName: 'Verduras y Tubérculos "Doña Rosa" (Demo)',
       location: 'Puesto 142 • Mercado La Hermelinda',
       ruc: '10181459201',
       users: [
-        { id: 'u-rosa', username: 'donarosa', name: 'Doña Rosa', role: 'owner', pin: '1234' },
-        { id: 'u-sofia', username: 'sofia', name: 'Sofía', role: 'assistant', pin: '0000' }
+        { id: 'demo-owner', username: 'demo_dueno', name: 'Doña Rosa (Demo)', role: 'owner', pin: '0000' },
+        { id: 'demo-assist', username: 'demo_ayudante', name: 'Sofía (Demo)', role: 'assistant', pin: '0000' }
       ],
       monthlyTotal: 420.00,
       annualTotal: 4850.00,
@@ -404,27 +431,28 @@
           amount: 18.50,
           hasBoleta: true,
           serie: 'EB01-000001',
-          seller: 'Doña Rosa',
+          seller: 'Doña Rosa (Demo)',
           sellerRole: 'owner',
           dniCliente: '45678912',
           cliente: 'Ana Torres Ríos'
         }
       ]
-    }
-  ];
+    };
+  }
 
   function loadStoredStalls() {
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
       if (saved) {
         const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        if (Array.isArray(parsed)) return parsed;
       }
     } catch (e) {}
-    return JSON.parse(JSON.stringify(DEFAULT_STALLS));
+    return [];
   }
 
   function saveStallsToStorage() {
+    if (state.isDemoMode) return; // El modo demo no sobrescribe cuentas reales
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state.stalls));
     } catch (e) {}
@@ -432,6 +460,8 @@
 
   const state = {
     isAuthenticated: false,
+    isDemoMode: false,
+    demoStall: null,
     stalls: loadStoredStalls(),
     activeStallId: null,
     currentUser: null,
@@ -447,6 +477,9 @@
   };
 
   function getActiveStall() {
+    if (state.isDemoMode && state.demoStall) {
+      return state.demoStall;
+    }
     return state.stalls.find(s => s.id === state.activeStallId) || state.stalls[0];
   }
 
@@ -470,7 +503,34 @@
     setTimeout(() => t.classList.add('hidden'), 4800);
   }
 
+  // --- MODAL DE AUTENTICACIÓN DEL MODO DEMO ---
+  function openDemoAuthModal() {
+    document.getElementById('demoPasswordInput').value = '';
+    document.getElementById('demoAuthError').classList.add('hidden');
+    document.getElementById('demoAuthModal').classList.remove('hidden');
+    setTimeout(() => document.getElementById('demoPasswordInput').focus(), 100);
+  }
+
+  function closeDemoAuthModal() {
+    document.getElementById('demoAuthModal').classList.add('hidden');
+  }
+
+  function verifyDemoPassword() {
+    const input = document.getElementById('demoPasswordInput').value.trim();
+    if (input === DEMO_ACCESS_CODE) {
+      closeDemoAuthModal();
+      const demoStall = createFreshDemoStall();
+      const demoOwner = demoStall.users[0];
+      enterSession(demoStall, demoOwner, true);
+    } else {
+      document.getElementById('demoAuthError').classList.remove('hidden');
+      document.getElementById('demoPasswordInput').value = '';
+      document.getElementById('demoPasswordInput').focus();
+    }
+  }
+
   function openReadmeModal() {
+    if (!state.isDemoMode) return; // Solo accesible en Modo Demo
     document.getElementById('readmeModal').classList.remove('hidden');
   }
 
@@ -483,7 +543,6 @@
     const cleanDni = (dni || '').replace(/\D/g, '');
     const projectedMonthly = monthlyTotal + (isNaN(amount) || amount <= 0 ? 0 : amount);
 
-    // 1. Bloqueo por exceso del tope mensual Nuevo RUS (S/ 8,000)
     if (!isNaN(amount) && amount > 0 && projectedMonthly > 8000) {
       return {
         level: 'error',
@@ -494,7 +553,6 @@
       };
     }
 
-    // 2. Bloqueo por venta > S/ 700 sin DNI de 8 dígitos
     if (!isNaN(amount) && amount > 700 && cleanDni.length !== 8) {
       return {
         level: 'error',
@@ -505,7 +563,6 @@
       };
     }
 
-    // 3. Validación de DNI incompleto si el usuario empezó a escribirlo
     if (cleanDni.length > 0 && cleanDni.length < 8) {
       return {
         level: 'error',
@@ -516,7 +573,6 @@
       };
     }
 
-    // 4. Alerta preventiva de cambio a Categoría 2 del Nuevo RUS (> S/ 5,000 hasta S/ 8,000)
     if (!isNaN(amount) && amount > 0 && projectedMonthly > 5000 && projectedMonthly <= 8000) {
       return {
         level: 'warning',
@@ -527,7 +583,6 @@
       };
     }
 
-    // 5. Regla estándar de emisión obligatoria (> S/ 5.00)
     if (!isNaN(amount) && amount > 5) {
       return {
         level: 'info',
@@ -538,7 +593,6 @@
       };
     }
 
-    // 6. Regla para ventas menores o iguales a S/ 5.00
     if (!isNaN(amount) && amount > 0 && amount <= 5) {
       return {
         level: 'success',
@@ -549,7 +603,6 @@
       };
     }
 
-    // Estado inicial antes de escribir monto
     return {
       level: 'neutral',
       canProceed: true,
@@ -590,7 +643,6 @@
     boxEl.innerHTML = renderValidationBannerHtml(v);
   }
 
-  // --- AUTOCOMPLETADO DE NOMBRE AL DIGITAR DNI DE 8 DÍGITOS ---
   function lookupDniName(dni) {
     const clean = (dni || '').replace(/\D/g, '');
     if (clean.length !== 8) return null;
@@ -628,7 +680,7 @@
     updateLiveFormValidation();
   }
 
-  // --- LÓGICA DE INICIO DE SESIÓN ---
+  // --- LÓGICA DE INICIO DE SESIÓN REAL ---
   function handleLoginSubmit() {
     const enteredUser = document.getElementById('loginUsernameInput').value.trim().toLowerCase();
     const enteredPin = document.getElementById('loginPinInput').value.trim();
@@ -652,7 +704,7 @@
     }
 
     if (matchedStall && matchedUser) {
-      enterSession(matchedStall, matchedUser);
+      enterSession(matchedStall, matchedUser, false);
     } else {
       document.getElementById('loginErrorMsg').textContent = '❌ Usuario o contraseña incorrectos. Verifica tus datos.';
       document.getElementById('loginErrorMsg').classList.remove('hidden');
@@ -661,14 +713,10 @@
     }
   }
 
-  function quickDemoLogin() {
-    const stall = state.stalls[0];
-    const owner = stall.users.find(u => u.role === 'owner') || stall.users[0];
-    enterSession(stall, owner);
-  }
-
-  function enterSession(stall, user) {
+  function enterSession(stall, user, isDemo) {
     state.isAuthenticated = true;
+    state.isDemoMode = Boolean(isDemo);
+    state.demoStall = isDemo ? stall : null;
     state.activeStallId = stall.id;
     state.currentUser = user;
     state.merchantTab = 'cobrar';
@@ -680,10 +728,21 @@
     document.getElementById('merchantNav').classList.remove('hidden');
     document.getElementById('staffBar').classList.remove('hidden');
     document.getElementById('headerSubtitle').textContent = stall.location;
+
+    // Mostrar botón "Guía Demo" ÚNICAMENTE si entró por Modo Demo
+    const guideBtn = document.getElementById('headerDemoGuideBtn');
+    if (state.isDemoMode) {
+      guideBtn.classList.remove('hidden');
+    } else {
+      guideBtn.classList.add('hidden');
+    }
+
     updateStaffHeaderUI();
-    showToast(user.role === 'owner'
-      ? `🔓 Bienvenido(a), ${user.name} (${stall.businessName})`
-      : `🔓 Bienvenido(a), ${user.name} (Modo Ayudante)`);
+    showToast(isDemo
+      ? '🛡️ Entorno Demo activado (Datos aislados de evaluación)'
+      : (user.role === 'owner'
+        ? `🔓 Bienvenido(a), ${user.name} (${stall.businessName})`
+        : `🔓 Bienvenido(a), ${user.name} (Modo Ayudante)`));
     render();
   }
 
@@ -748,12 +807,13 @@
       transactions: []
     });
 
+    state.isDemoMode = false;
     saveStallsToStorage();
     closeRegisterStallModal();
     document.getElementById('loginUsernameInput').value = ownerUsername;
     document.getElementById('loginPinInput').value = '';
     document.getElementById('loginErrorMsg').classList.add('hidden');
-    showToast(`✅ Puesto creado. Inicia sesión con usuario "${ownerUsername}".`);
+    showToast(`✅ Cuenta creada. Inicia sesión con usuario "${ownerUsername}".`);
     document.getElementById('loginPinInput').focus();
   }
 
@@ -825,9 +885,12 @@
 
   function logoutToHome() {
     state.isAuthenticated = false;
+    state.isDemoMode = false;
+    state.demoStall = null;
     state.activeStallId = null;
     state.currentUser = null;
     state.pendingPayment = null;
+    document.getElementById('headerDemoGuideBtn').classList.add('hidden');
     document.getElementById('loginUsernameInput').value = '';
     document.getElementById('loginPinInput').value = '';
     document.getElementById('loginErrorMsg').classList.add('hidden');
@@ -840,7 +903,12 @@
     const label = document.getElementById('activeStaffLabel');
     const u = state.currentUser;
     if (!u) return;
-    if (u.role === 'owner') {
+    if (state.isDemoMode) {
+      label.innerHTML = `
+        <span class="bg-amber-400 text-[#0f2952] font-extrabold px-2 py-0.5 rounded-md">🛡️ Modo Demo</span>
+        <span class="text-blue-200 text-[10px]">Entorno de prueba</span>
+      `;
+    } else if (u.role === 'owner') {
       label.innerHTML = `
         <span class="bg-amber-400 text-[#0f2952] font-extrabold px-2 py-0.5 rounded-md">👑 Dueño: ${u.name}</span>
         <span class="text-blue-200 text-[10px]">🔓 Acceso total</span>
@@ -1370,19 +1438,18 @@
             </div>
           </div>
 
-          <!-- ALERTA LEGAL DINÁMICA DEL COBRO CARGADO -->
           <div id="pendingLegalValidationBox">
             ${renderValidationBannerHtml(pendingValidation)}
           </div>
 
           <div class="${needsDni ? 'bg-rose-50 border-rose-200' : 'bg-blue-50/70 border-blue-200'} border rounded-xl p-3">
             <label class="block text-[11px] font-extrabold ${needsDni ? 'text-rose-800' : 'text-[#0f2952]'} mb-1.5">
-              🪪 ${needsDni ? 'Venta mayor a S/ 700: DNI obligatorio (8 dígitos)' : 'DNI del cliente (Al escribir 8 dígitos sale su nombre)'}
+              🪪 ${needsDni ? 'Venta mayor a S/ 700: DNI obligatorio (8 dígitos)' : 'DNI del cliente (opcional en ventas hasta S/ 700)'}
             </label>
             <div class="grid grid-cols-5 gap-2">
               <input type="text" maxlength="8" inputmode="numeric" oninput="updateDni(this)" value="${p.customerDni}" placeholder="DNI (8 díg.)"
                 class="col-span-2 px-2.5 py-2 rounded-lg border ${needsDni ? 'border-rose-300' : 'border-blue-300'} text-xs font-bold bg-white focus:outline-none">
-              <input type="text" id="pendingCustomerNameInput" oninput="updateCustomerName(this.value)" value="${p.customerName || ''}" placeholder="Nombre automático"
+              <input type="text" id="pendingCustomerNameInput" oninput="updateCustomerName(this.value)" value="${p.customerName || ''}" placeholder="Nombre del cliente"
                 class="col-span-3 px-2.5 py-2 rounded-lg border ${needsDni ? 'border-rose-300' : 'border-blue-300'} text-xs font-semibold text-slate-800 bg-white focus:outline-none">
             </div>
             <span id="pendingDniStatus" class="${p.customerName ? 'text-[10px] font-bold text-emerald-700 mt-1 block' : 'hidden'}">
@@ -1460,10 +1527,14 @@
         <div>
           <div class="grid grid-cols-5 gap-2">
             <input type="text" id="customDniInput" maxlength="8" inputmode="numeric" oninput="handleFormDniInput(this)" placeholder="DNI (8 díg.)" class="col-span-2 px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold focus:outline-none focus:border-blue-500">
-            <input type="text" id="customNameInput" placeholder="Nombre automático" class="col-span-3 px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-800 bg-slate-50/60 focus:bg-white focus:outline-none focus:border-blue-500">
+            <input type="text" id="customNameInput" placeholder="Nombre del cliente" class="col-span-3 px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-800 bg-slate-50/60 focus:bg-white focus:outline-none focus:border-blue-500">
           </div>
           <p id="formDniLookupStatus" class="hidden"></p>
-          <p class="text-[10px] text-slate-400 mt-1">Prueba montos (ej. <span class="font-semibold text-slate-600">4</span>, <span class="font-semibold text-slate-600">25</span> o <span class="font-semibold text-slate-600">750</span>) o DNI: <span class="font-semibold text-slate-600">77214127</span></p>
+          ${state.isDemoMode ? `
+            <p class="text-[10px] text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-2 py-1 mt-1.5 font-medium">
+              🧪 Pista Demo: Prueba montos <span class="font-bold">4</span>, <span class="font-bold">25</span> o <span class="font-bold">750</span>, o DNI <span class="font-bold">77214127</span>.
+            </p>
+          ` : ''}
         </div>
 
         <!-- CAJA DE VALIDACIÓN LEGAL EN TIEMPO REAL -->
@@ -1600,12 +1671,14 @@
             <p class="text-xs text-slate-500">Límite: S/ 96,000</p>
           </div>
         </div>
-        <div class="bg-blue-50/70 border border-blue-200 rounded-2xl p-3">
-          <label class="block text-[11px] font-extrabold text-[#0f2952] mb-1">
-            🎛️ Simular ingresos mensuales (Demo exposición):
-          </label>
-          <input type="range" min="0" max="8600" step="100" value="${m}" oninput="adjustDemoSales(this.value)" class="w-full accent-[#1e40af]">
-        </div>
+        ${state.isDemoMode ? `
+          <div class="bg-blue-50/70 border border-blue-200 rounded-2xl p-3">
+            <label class="block text-[11px] font-extrabold text-[#0f2952] mb-1">
+              🎛️ Simular ingresos mensuales (Solo Modo Demo):
+            </label>
+            <input type="range" min="0" max="8600" step="100" value="${m}" oninput="adjustDemoSales(this.value)" class="w-full accent-[#1e40af]">
+          </div>
+        ` : ''}
       </div>
     `;
   }
