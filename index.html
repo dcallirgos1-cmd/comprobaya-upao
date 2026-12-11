@@ -169,8 +169,8 @@
         <!-- Datos de Fecha y Cliente -->
         <div class="text-left text-[11px] space-y-0.5 text-slate-800 mb-2">
           <p>Fecha: <span id="modalFecha">Hoy</span></p>
-          <p>Cliente: <span id="modalCliente">Consumidor Final</span></p>
-          <p>DNI: <span id="modalDni">--------</span></p>
+          <p>Cliente: <span id="modalCliente" class="font-semibold">Consumidor Final</span></p>
+          <p>DNI: <span id="modalDni" class="font-semibold">--------</span></p>
         </div>
 
         <!-- Tabla de productos -->
@@ -237,6 +237,32 @@
     assistant: '0000'
   };
 
+  // PADRÓN DE CONSULTA RÁPIDA DE DNI (22 CLIENTES DE PRUEBA)
+  const RENIEC_DIRECTORY = {
+    '77214127': 'Piero Paolo Landa Cabanilla',
+    '72086539': 'Dayanara Aurelea Callirgos Aranda',
+    '45678912': 'Ana Torres Ríos',
+    '71234568': 'Carlos Mendoza Quispe',
+    '18145920': 'María Elena Paredes',
+    '40891234': 'Jorge Luis Vargas',
+    '74561230': 'Lucía Fernanda Castillo',
+    '46123789': 'Pedro Pablo Huamán',
+    '18094512': 'Rosa María Alvarado',
+    '72983410': 'Diego Alejandro Rojas',
+    '41239876': 'Sofía Gabriela Salazar',
+    '17894561': 'Luis Alberto Guzmán',
+    '70458912': 'Valeria Nicole Chávez',
+    '43981205': 'Miguel Ángel Espinoza',
+    '18234901': 'Carmen Rosa Villanueva',
+    '75120984': 'Andrés Felipe Morales',
+    '42671890': 'Patricia Isabel Flores',
+    '17903452': 'José Antonio Ramírez',
+    '73890124': 'Camila Andrea Soto',
+    '44512098': 'Ricardo Javier Benites',
+    '18012934': 'Elena Beatriz León',
+    '76091238': 'Fernando Gabriel Cruz'
+  };
+
   // ESTADO INICIAL EN CERO (SIN REGISTROS PRECARGADOS)
   const state = {
     isAuthenticated: false,
@@ -250,11 +276,11 @@
     consumerPoints: 0,
     raffleTickets: 0,
     lastIssuedBoleta: null,
-    pendingPayment: null, // Inicia vacío hasta registrar el primer cobro
-    transactions: [],     // Historial completamente vacío al inicio
+    pendingPayment: null,
+    transactions: [],
     lessons: [
       { id: 1, title: '¿La captura de Yape o Plin vale como boleta?', duration: '60 seg', tag: 'Mito #1', summary: 'No. Según el Reglamento de Comprobantes de Pago (R.S. N.° 007-99/SUNAT), la constancia prueba que te pagaron, pero NO reemplaza la boleta electrónica. Emitirla te protege ante cruces de información.', completed: false },
-      { id: 2, title: '¿Cuándo es obligatorio emitir boleta y pedir DNI?', duration: '45 seg', tag: 'Regla SUNAT', summary: 'Es obligatoria en toda venta mayor a S/ 5 (o si el cliente la pide por menos). Solo debes pedir el DNI del comprador si la venta supera los S/ 700, para no frenar tu atención.', completed: false },
+      { id: 2, title: '¿Cuándo es obligatorio emitir boleta y pedir DNI?', duration: '45 seg', tag: 'Regla SUNAT', summary: 'Es obligatoria en toda venta mayor a S/ 5 (o si el cliente la pide por menos). Es obligatorio pedir DNI si la venta supera los S/ 700, o puedes ingresarlo en cualquier monto si el cliente te lo solicita.', completed: false },
       { id: 3, title: 'Nuevo RUS: Categorías 1 y 2 sin miedo a declarar', duration: '60 seg', tag: 'Tu Régimen', summary: 'En el Nuevo RUS no emites facturas ni pagas IGV aparte. Hasta S/ 5,000 al mes pagas cuota fija de S/ 20 (Cat. 1), y hasta S/ 8,000 pagas S/ 50 (Cat. 2). El tope anual es S/ 96,000.', completed: false }
     ],
     activeLessonId: null
@@ -269,6 +295,42 @@
     t.textContent = msg;
     t.classList.remove('hidden');
     setTimeout(() => t.classList.add('hidden'), 4500);
+  }
+
+  // --- AUTOCOMPLETADO DE NOMBRE AL DIGITAR DNI DE 8 DÍGITOS ---
+  function lookupDniName(dni) {
+    const clean = (dni || '').replace(/\D/g, '');
+    if (clean.length !== 8) return null;
+    return RENIEC_DIRECTORY[clean] || null;
+  }
+
+  function handleFormDniInput(inputEl) {
+    const clean = inputEl.value.replace(/\D/g, '').slice(0, 8);
+    inputEl.value = clean;
+    const nameInput = document.getElementById('customNameInput');
+    const badge = document.getElementById('formDniLookupStatus');
+    if (!nameInput) return;
+
+    if (clean.length === 8) {
+      const foundName = lookupDniName(clean);
+      if (foundName) {
+        nameInput.value = foundName;
+        if (badge) {
+          badge.textContent = `✓ Padrón RENIEC: ${foundName}`;
+          badge.className = 'text-[10px] font-bold text-emerald-700 mt-1';
+        }
+      } else {
+        if (badge) {
+          badge.textContent = 'ℹ️ DNI no registrado en padrón local. Escribe el nombre para guardarlo.';
+          badge.className = 'text-[10px] font-semibold text-slate-500 mt-1';
+        }
+      }
+    } else {
+      if (badge) {
+        badge.textContent = '';
+        badge.className = 'hidden';
+      }
+    }
   }
 
   // --- LÓGICA DE PANTALLA DE INICIO / LOGIN ---
@@ -412,16 +474,29 @@
     }
   }
 
-  function simulateIncoming(wallet, amount, concept) {
+  function simulateIncoming(wallet, amount, concept, customerDni = '', customerName = '') {
+    const cleanDni = customerDni.replace(/\D/g, '').slice(0, 8);
+    let resolvedName = customerName.trim();
+
+    if (cleanDni.length === 8 && !resolvedName) {
+      resolvedName = lookupDniName(cleanDni) || '';
+    }
+    if (cleanDni.length === 8 && resolvedName && !RENIEC_DIRECTORY[cleanDni]) {
+      RENIEC_DIRECTORY[cleanDni] = resolvedName;
+    }
+
     state.pendingPayment = {
       wallet,
       amount: parseFloat(amount),
       concept,
       time: wallet === 'Efectivo' ? 'Registro manual en puesto' : 'Recibido ahora mismo',
-      customerDni: ''
+      customerDni: cleanDni,
+      customerName: resolvedName
     };
+
     const icon = wallet === 'Efectivo' ? '💵' : '📲';
-    showToast(`${icon} Venta por ${wallet}: S/ ${parseFloat(amount).toFixed(2)}`);
+    const clientInfo = resolvedName ? ` • ${resolvedName}` : (cleanDni ? ` • DNI: ${cleanDni}` : '');
+    showToast(`${icon} Venta por ${wallet}: S/ ${parseFloat(amount).toFixed(2)}${clientInfo}`);
     render();
   }
 
@@ -429,19 +504,68 @@
     const amountInput = document.getElementById('customAmountInput');
     const conceptInput = document.getElementById('customConceptInput');
     const walletInput = document.getElementById('customWalletInput');
+    const dniInput = document.getElementById('customDniInput');
+    const nameInput = document.getElementById('customNameInput');
+
     const val = parseFloat(amountInput.value);
     if (isNaN(val) || val <= 0) {
       showToast('⚠️ Ingresa un monto válido mayor a S/ 0.00');
       return;
     }
+
+    const cleanDni = dniInput.value.replace(/\D/g, '');
+    if (cleanDni.length > 0 && cleanDni.length !== 8) {
+      showToast('⚠️ El DNI debe tener exactamente 8 dígitos (o déjalo vacío).');
+      dniInput.focus();
+      return;
+    }
+
     const concept = conceptInput.value.trim() || 'Venta de productos del puesto';
     const wallet = walletInput.value;
-    simulateIncoming(wallet, val, concept);
+    const customerName = nameInput ? nameInput.value.trim() : '';
+
+    simulateIncoming(wallet, val, concept, cleanDni, customerName);
   }
 
-  function updateDni(val) {
+  function updateDni(inputEl) {
+    if (!state.pendingPayment) return;
+    const clean = inputEl.value.replace(/\D/g, '').slice(0, 8);
+    inputEl.value = clean;
+    state.pendingPayment.customerDni = clean;
+
+    const nameField = document.getElementById('pendingCustomerNameInput');
+    const statusLabel = document.getElementById('pendingDniStatus');
+
+    if (clean.length === 8) {
+      const foundName = lookupDniName(clean);
+      if (foundName) {
+        state.pendingPayment.customerName = foundName;
+        if (nameField) nameField.value = foundName;
+        if (statusLabel) {
+          statusLabel.textContent = `✓ Encontrado: ${foundName}`;
+          statusLabel.className = 'text-[10px] font-bold text-emerald-700 mt-1 block';
+        }
+      } else {
+        if (statusLabel) {
+          statusLabel.textContent = 'ℹ️ DNI nuevo: escribe el nombre al lado para registrarlo.';
+          statusLabel.className = 'text-[10px] font-semibold text-slate-600 mt-1 block';
+        }
+      }
+    } else {
+      if (statusLabel) {
+        statusLabel.textContent = '';
+        statusLabel.className = 'hidden';
+      }
+    }
+  }
+
+  function updateCustomerName(val) {
     if (state.pendingPayment) {
-      state.pendingPayment.customerDni = val;
+      state.pendingPayment.customerName = val;
+      const clean = state.pendingPayment.customerDni;
+      if (clean && clean.length === 8 && val.trim()) {
+        RENIEC_DIRECTORY[clean] = val.trim();
+      }
     }
   }
 
@@ -455,16 +579,36 @@
       showToast('⚠️ Primero registra un cobro o venta para emitir boleta.');
       return;
     }
-    if (p.amount > 700 && (!p.customerDni || p.customerDni.length < 8)) {
+
+    const cleanDni = (p.customerDni || '').replace(/\D/g, '');
+
+    if (cleanDni.length > 0 && cleanDni.length < 8) {
+      showToast('⚠️ El DNI ingresado debe tener 8 dígitos completos.');
+      return;
+    }
+
+    if (p.amount > 700 && cleanDni.length < 8) {
       showToast('⚠️ Ventas > S/ 700 requieren DNI de 8 dígitos (R.S. 007-99/SUNAT)');
       return;
     }
+
     const serie = `EB01-${formatCorrelativo(state.correlativo++)}`;
     state.monthlyTotal += p.amount;
     state.annualTotal += p.amount;
     const now = new Date();
     const fechaStr = now.toLocaleDateString('es-PE') + ' ' + now.toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit' });
     const sellerName = getCurrentSellerName();
+
+    const tieneDni = cleanDni.length === 8;
+    const autoName = tieneDni ? (p.customerName && p.customerName.trim() ? p.customerName.trim() : lookupDniName(cleanDni)) : '';
+    const nombreFinal = tieneDni
+      ? (autoName || 'Cliente Identificado')
+      : 'Consumidor Final';
+
+    if (tieneDni && autoName) {
+      RENIEC_DIRECTORY[cleanDni] = autoName;
+    }
+
     const boletaData = {
       id: Date.now(),
       time: 'Ahora',
@@ -475,14 +619,14 @@
       hasBoleta: true,
       serie,
       seller: sellerName,
-      dniCliente: p.amount > 700 ? p.customerDni : '',
-      cliente: p.amount > 700 ? 'Cliente Identificado' : 'Consumidor Final',
+      dniCliente: tieneDni ? cleanDni : '',
+      cliente: nombreFinal,
       validatedByClient: false
     };
     boletaData.qrDataUrl = generateRealQrDataUrl(boletaData);
     state.lastIssuedBoleta = boletaData;
     state.transactions.unshift(boletaData);
-    state.pendingPayment = null; // Limpia el cobro pendiente tras emitir
+    state.pendingPayment = null;
 
     // Actualizar Modal con el formato de la imagen guía
     document.getElementById('emitTime').textContent = (Math.random() * (2.6 - 1.5) + 1.5).toFixed(1);
@@ -538,13 +682,11 @@
     doc.setFontSize(10.5);
     doc.text(b.serie, 40, 40.5, { align: 'center' });
 
-    // 3. DATOS DE FECHA Y CLIENTE
+    // 3. DATOS DE FECHA Y CLIENTE (CON NOMBRE Y DNI AUTOMÁTICO)
     doc.setFont('helvetica', 'normal');
     doc.setFontSize(8.5);
     doc.text(`Fecha: ${b.fechaCompleta || 'Hoy'}`, 7, 50);
-
-    const nombreCliente = b.dniCliente ? 'Cliente Identificado' : 'Consumidor Final';
-    doc.text(`Cliente: ${nombreCliente}`, 7, 55.5);
+    doc.text(`Cliente: ${b.cliente || 'Consumidor Final'}`, 7, 55.5);
     doc.text(`DNI: ${b.dniCliente || '--------'}`, 7, 61);
 
     // Línea punteada separadora
@@ -806,14 +948,23 @@
               </p>
             </div>
           `}
-          ${needsDni ? `
-            <div class="mb-3 bg-rose-50 border border-rose-200 rounded-xl p-3">
-              <label class="block text-[11px] font-extrabold text-rose-800 mb-1">
-                🪪 Venta mayor a S/ 700: Ingresa DNI del comprador
-              </label>
-              <input type="text" maxlength="8" oninput="updateDni(this.value)" value="${p.customerDni}" placeholder="Ej. 45891234" class="w-full px-3 py-2 rounded-lg border border-rose-300 text-sm font-bold bg-white focus:outline-none">
+
+          <!-- BLOQUE DE DNI DEL CLIENTE CON AUTOCOMPLETADO DE NOMBRE -->
+          <div class="mb-3 ${needsDni ? 'bg-rose-50 border-rose-200' : 'bg-blue-50/70 border-blue-200'} border rounded-xl p-3">
+            <label class="block text-[11px] font-extrabold ${needsDni ? 'text-rose-800' : 'text-[#0f2952]'} mb-1.5">
+              🪪 ${needsDni ? 'Venta mayor a S/ 700: DNI obligatorio (8 dígitos)' : 'DNI del cliente (Al escribir 8 dígitos sale su nombre)'}
+            </label>
+            <div class="grid grid-cols-5 gap-2">
+              <input type="text" maxlength="8" inputmode="numeric" oninput="updateDni(this)" value="${p.customerDni}" placeholder="DNI (8 díg.)"
+                class="col-span-2 px-2.5 py-2 rounded-lg border ${needsDni ? 'border-rose-300' : 'border-blue-300'} text-xs font-bold bg-white focus:outline-none">
+              <input type="text" id="pendingCustomerNameInput" oninput="updateCustomerName(this.value)" value="${p.customerName || ''}" placeholder="Nombre automático"
+                class="col-span-3 px-2.5 py-2 rounded-lg border ${needsDni ? 'border-rose-300' : 'border-blue-300'} text-xs font-semibold text-slate-800 bg-white focus:outline-none">
             </div>
-          ` : ''}
+            <span id="pendingDniStatus" class="${p.customerName ? 'text-[10px] font-bold text-emerald-700 mt-1 block' : 'hidden'}">
+              ${p.customerName ? `✓ Encontrado: ${p.customerName}` : ''}
+            </span>
+          </div>
+
           <button onclick="emitOneTouchBoleta()" class="w-full bg-gradient-to-r from-emerald-600 to-emerald-500 hover:from-emerald-700 hover:to-emerald-600 text-white font-extrabold py-3.5 px-4 rounded-2xl shadow-lg shadow-emerald-600/20 flex items-center justify-center gap-2 transition active:scale-[0.99]">
             <span class="text-lg">⚡</span>
             <span>Emitir Boleta en 1 Toque (Sin papel)</span>
@@ -824,7 +975,7 @@
       pendingCardHtml = `
         <div class="bg-white rounded-3xl p-4 border border-dashed border-slate-300 text-center">
           <p class="text-xs font-bold text-slate-500">No hay cobros pendientes de boleta en este momento.</p>
-          <p class="text-[11px] text-slate-400 mt-0.5">Registra un cobro abajo para generar su comprobante.</p>
+          <p class="text-[11px] text-slate-400 mt-0.5">Registra un cobro arriba para generar su comprobante.</p>
         </div>
       `;
     }
@@ -853,7 +1004,7 @@
         </div>
       `}
 
-      <!-- FORMULARIO LIMPIO PARA REGISTRAR NUEVO COBRO -->
+      <!-- FORMULARIO LIMPIO PARA REGISTRAR NUEVO COBRO CON AUTOCOMPLETADO DE DNI -->
       <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-xs space-y-2.5">
         <p class="text-[11px] font-extrabold text-slate-600 uppercase tracking-wider">➕ Registrar nuevo cobro o venta:</p>
         <div class="grid grid-cols-3 gap-2">
@@ -864,12 +1015,21 @@
           </select>
           <input type="number" id="customAmountInput" step="0.10" min="0.50" placeholder="Monto S/" class="col-span-2 px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold focus:outline-none focus:border-blue-500">
         </div>
-        <div class="flex gap-2">
-          <input type="text" id="customConceptInput" placeholder="Producto (ej. 2 kg papa)" class="flex-1 px-3 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:border-blue-500">
-          <button onclick="applyCustomSimulation()" class="bg-[#0f2952] hover:bg-blue-900 text-white text-xs font-extrabold px-4 py-2 rounded-xl shadow-xs">
-            Cargar
-          </button>
+        <input type="text" id="customConceptInput" placeholder="Producto (ej. 2 kg papa)" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:border-blue-500">
+        
+        <!-- FILA PARA DNI CON BÚSQUEDA AUTOMÁTICA DE NOMBRE -->
+        <div>
+          <div class="grid grid-cols-5 gap-2">
+            <input type="text" id="customDniInput" maxlength="8" inputmode="numeric" oninput="handleFormDniInput(this)" placeholder="DNI (8 díg.)" class="col-span-2 px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold focus:outline-none focus:border-blue-500">
+            <input type="text" id="customNameInput" placeholder="Nombre automático" class="col-span-3 px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-800 bg-slate-50/60 focus:bg-white focus:outline-none focus:border-blue-500">
+          </div>
+          <p id="formDniLookupStatus" class="hidden"></p>
+          <p class="text-[10px] text-slate-400 mt-1">Prueba con DNI: <span class="font-semibold text-slate-600">77214127</span>, <span class="font-semibold text-slate-600">72086539</span> o <span class="font-semibold text-slate-600">45678912</span></p>
         </div>
+
+        <button onclick="applyCustomSimulation()" class="w-full bg-[#0f2952] hover:bg-blue-900 text-white text-xs font-extrabold py-2.5 rounded-xl shadow-xs transition">
+          Cargar cobro
+        </button>
       </div>
 
       ${pendingCardHtml}
@@ -892,8 +1052,8 @@
                   <div class="flex items-center gap-1.5">
                     <p class="text-xs font-bold text-slate-800">${tx.concept}</p>
                   </div>
-                  <div class="flex items-center gap-1.5 mt-0.5">
-                    <p class="text-[10px] text-slate-400">${tx.time} • ${tx.hasBoleta ? tx.serie : 'Sin comprobante'}</p>
+                  <div class="flex items-center gap-1.5 mt-0.5 flex-wrap">
+                    <p class="text-[10px] text-slate-400">${tx.time} • ${tx.hasBoleta ? tx.serie : 'Sin comprobante'}${tx.dniCliente ? ` • ${tx.cliente} (${tx.dniCliente})` : ''}</p>
                     ${getSellerBadge(tx.seller)}
                   </div>
                 </div>
@@ -1061,7 +1221,7 @@
                 </div>
                 <div class="flex items-center gap-1.5 mt-1 flex-wrap">
                   <span class="text-[11px] text-slate-500">
-                    ${tx.time} • ${tx.hasBoleta ? `<strong class="text-emerald-700">${tx.serie}</strong>` : '<span class="text-amber-700 font-semibold">Pendiente de boleta</span>'}
+                    ${tx.time} • ${tx.hasBoleta ? `<strong class="text-emerald-700">${tx.serie}</strong>` : '<span class="text-amber-700 font-semibold">Pendiente de boleta</span>'}${tx.dniCliente ? ` • ${tx.cliente} (${tx.dniCliente})` : ''}
                   </span>
                   ${getSellerBadge(tx.seller)}
                 </div>
@@ -1160,7 +1320,7 @@
               <div>
                 <p class="text-xs font-extrabold text-slate-800">Verduras "Doña Rosa"</p>
                 <p class="text-[11px] text-slate-600">${b.concept} • <strong>S/ ${b.amount.toFixed(2)}</strong></p>
-                <p class="text-[10px] font-bold text-[#1e40af] mt-0.5">${b.serie} • ${b.wallet}</p>
+                <p class="text-[10px] font-bold text-[#1e40af] mt-0.5">${b.serie} • ${b.wallet}${b.dniCliente ? ` • ${b.cliente} (${b.dniCliente})` : ''}</p>
               </div>
               <div>
                 ${b.validatedByClient
